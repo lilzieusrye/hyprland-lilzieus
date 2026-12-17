@@ -42,7 +42,7 @@ Sau khi cài xong:
 | Phím tắt | Chức năng |
 | --- | --- |
 | `SUPER + T` | Mở terminal (`kitty`) |
-| `SUPER + Z` | Bật/ẩn ngăn kéo Scratchpad `kitty` floating (`special:scratch`) |
+| `SUPER + Z` | Bật/ẩn ngăn kéo Scratchpad `kitty` floating góc phải (`553×711`) |
 | `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) |
 | `SUPER + V` | Mở Clipboard History (`cliphist` + ảnh preview) |
 | `SUPER + G` / Vuốt 3 ngón lên | Mở Workspace Overview toàn màn hình (vuốt 3 ngón xuống để đóng) |
@@ -50,7 +50,7 @@ Sau khi cài xong:
 | `SUPER + SHIFT + S` / `Print` | Mở LucidShot (Chụp / Vẽ / Ghim nổi / Quay màn hình + GIF) |
 | `SUPER + B` | Mở trình duyệt |
 | `SUPER + X` | Mở quản lý file (`nautilus`) |
-| `SUPER + E` | Mở Text Editor |
+| `SUPER + E` | Bật/ẩn ngăn kéo Scratchpad Text Editor floating góc trái (đối xứng `kitty`, mở song song được) |
 | `SUPER + Q` | Đóng cửa sổ |
 | `SUPER + F` | Toàn màn hình |
 | `SUPER + Space` | Bật/tắt floating |

@@ -142,37 +142,78 @@ end
 local home = os.getenv("HOME")
 local menu = "rofi -show drun"
 
-local scratch_pending_at = 0
-hl.on("window.open", function(w)
-    if scratch_pending_at > 0 and w ~= nil and w.class == "kitty-scratch" then
-        scratch_pending_at = 0
-        local active_sp = hl.get_active_special_workspace()
-        if active_sp == nil or active_sp.name ~= "special:scratch" then
-            hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
-        end
-    end
-end)
+-- Reusable floating scratchpad drawer toggle (supports opening multiple drawers side-by-side)
+local scratch_pending = {}
 
-local function toggle_scratch_kitty()
-    local scratch = nil
-    for _, w in ipairs(hl.get_windows()) do
-        if w.class == "kitty-scratch" then
-            scratch = w
-            break
+local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
+    return function()
+        local target = nil
+        for _, w in ipairs(hl.get_windows()) do
+            if w.class == win_class then
+                target = w
+                break
+            end
         end
-    end
-    if scratch == nil then
-        local now = os.time()
-        if scratch_pending_at > 0 and (now - scratch_pending_at) < 3 then
+
+        if target == nil then
+            local now = os.time()
+            if scratch_pending[win_class] and (now - scratch_pending[win_class]) < 3 then
+                return
+            end
+            scratch_pending[win_class] = now
+            hl.dispatch(hl.dsp.exec_cmd(launch_cmd))
             return
         end
-        scratch_pending_at = now
-        hl.dispatch(hl.dsp.exec_cmd("env GLFW_IM_MODULE=ibus kitty --class kitty-scratch -o linux_display_server=x11"))
-    else
-        scratch_pending_at = 0
-        hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
+
+        scratch_pending[win_class] = nil
+        local mon = hl.get_active_monitor()
+        local active_ws = hl.get_active_workspace()
+        local on_current_ws = active_ws ~= nil and target.workspace ~= nil and target.workspace.id == active_ws.id
+
+        if on_current_ws then
+            -- Hide silently into its dedicated special drawer
+            hl.dispatch(hl.dsp.window.move({
+                workspace = "special:" .. special_name,
+                follow = false,
+                window = "address:" .. target.address,
+            }))
+        else
+            -- Bring onto the current workspace, position cleanly on its side, and focus
+            if active_ws ~= nil then
+                hl.dispatch(hl.dsp.window.move({
+                    workspace = active_ws.id,
+                    follow = false,
+                    window = "address:" .. target.address,
+                }))
+            end
+            hl.dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
+            if mon ~= nil then
+                local tw = math.floor(mon.width * 0.288)
+                local th = math.floor(mon.height * 0.658)
+                local mx = mon.x or 0
+                local my = mon.y or 0
+                local tx = (side == "left") and (mx + 26) or (mx + mon.width - tw - 26)
+                local ty = my + math.floor(mon.height * 0.068)
+                hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false }))
+                hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false }))
+            end
+        end
     end
 end
+
+local toggle_scratch_kitty = make_scratchpad_toggle(
+    "kitty-scratch",
+    "scratch",
+    "env GLFW_IM_MODULE=ibus kitty --class kitty-scratch -o linux_display_server=x11",
+    "right"
+)
+
+local toggle_scratch_editor = make_scratchpad_toggle(
+    "org.gnome.TextEditor",
+    "editor",
+    "gnome-text-editor",
+    "left"
+)
 
 bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
 bind(mainMod .. " + Z",                     toggle_scratch_kitty)
@@ -220,6 +261,7 @@ bind(ocr_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ocr-area.sh"))
 
 -- Custom binds created in Settings > Keybinds (state/custom_binds.lua).
 -- Keys are stored as full chords (SUPER only if it was held), so mainMod is not prepended.
+local editor_bound = false
 do
     local f = home .. "/.config/quickshell/state/custom_binds.lua"
     local fh = io.open(f, "r")
@@ -231,11 +273,19 @@ do
         elseif type(custom) == "table" then
             for _, b in ipairs(custom) do
                 if b.key and b.cmd then
-                    bind(normalize_key(b.key), hl.dsp.exec_cmd(b.cmd))
+                    if tostring(b.cmd):match("^%s*gnome%-text%-editor%s*$") then
+                        bind(normalize_key(b.key), toggle_scratch_editor)
+                        editor_bound = true
+                    else
+                        bind(normalize_key(b.key), hl.dsp.exec_cmd(b.cmd))
+                    end
                 end
             end
         end
     end
+end
+if not editor_bound then
+    bind(mainMod .. " + E", toggle_scratch_editor)
 end
 
 bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd("hyprctl switchxkblayout current next"))
