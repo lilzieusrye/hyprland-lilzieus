@@ -34,6 +34,8 @@ APT_PKGS=(
     hyprpolkitagent
     rofi
     kitty
+    gnome-text-editor
+    dbus-user-session
     cliphist
     wl-clipboard
     grim
@@ -196,6 +198,14 @@ for d in hypr quickshell rofi kitty lilzieus btop cava fastfetch matugen; do
         cp -a "$SCRIPT_DIR/config/$d" "$HOME/.config/$d"
     fi
 done
+if [[ -f "$SCRIPT_DIR/config/brave-flags.conf" ]]; then
+    if [[ -e "$HOME/.config/brave-flags.conf" || -L "$HOME/.config/brave-flags.conf" ]]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$HOME/.config/brave-flags.conf" "$BACKUP_DIR/brave-flags.conf"
+        backed_up=1
+    fi
+    cp -a "$SCRIPT_DIR/config/brave-flags.conf" "$HOME/.config/brave-flags.conf"
+fi
 if [[ "$backed_up" -eq 1 ]]; then
     echo "    Đã backup config cũ vào: $BACKUP_DIR"
 fi
@@ -214,13 +224,13 @@ cp -a "$SCRIPT_DIR/config/systemd/user/wallpaper-random.timer" "$HOME/.config/sy
 
 # Auto-detect installed browser for SUPER+B
 detected_browser=""
-for cand in brave brave-browser google-chrome chromium chromium-browser firefox; do
+for cand in brave-browser-stable brave-browser brave google-chrome chromium chromium-browser firefox; do
     if command -v "$cand" >/dev/null 2>&1; then
         detected_browser="$cand"
         break
     fi
 done
-if [[ -n "$detected_browser" && "$detected_browser" != "brave" ]]; then
+if [[ -n "$detected_browser" && "$detected_browser" != "brave-browser-stable" ]]; then
     printf 'browser = "%s"\n' "$detected_browser" > "$HOME/.config/quickshell/state/prefs.lua"
     echo "    Tự nhận trình duyệt mặc định: $detected_browser"
 fi
@@ -271,15 +281,19 @@ echo "     bên phải -> chọn 'Hyprland lilzieus (0.57.2)' rồi đăng nhậ
 echo ""
 echo "  Phím tắt cơ bản:"
 echo "    SUPER + T        : Mở terminal (kitty)"
+echo "    SUPER + Z        : Bật/ẩn Scratchpad kitty góc phải"
+echo "    SUPER + E        : Bật/ẩn Scratchpad Text Editor góc trái"
 echo "    SUPER + A        : Mở Quickshell Launcher (Apps / Clipboard / Theme)"
 echo "    SUPER + V        : Mở Clipboard History (có preview ảnh)"
 echo "    SUPER + G        : Mở Workspace Overview toàn màn hình"
 echo "    SUPER + SHIFT + S / Print : Mở LucidShot (Chụp / Vẽ / Ghim / Quay + GIF)"
 echo "    SUPER + B        : Mở trình duyệt"
-echo "    SUPER + X        : Mở quản lý file (nautilus)"
+echo "    SUPER + D        : Mở quản lý file (nautilus)"
 echo "    SUPER + Q        : Đóng cửa sổ"
 echo "    SUPER + S        : Mở cài đặt giao diện Quickshell"
+echo "    SUPER + N        : Mở Side Panel & Thông báo"
 echo "    SUPER + P        : Chuyển chế độ màn hình (laptop/màn rời)"
-echo "    SUPER + Tab      : Khóa màn hình"
-echo "    SUPER + ALT + W  : Đổi hình nền ngẫu nhiên"
+echo "    SUPER + L        : Khóa màn hình"
+echo "    SUPER + SHIFT + X: Chuyển bộ gõ (Fcitx5 / XKB)"
+echo "    SUPER + ALT + W  : Đổi hình nền ngẫu nhiên (kèm sẵn 47 ảnh nền)"
 echo "============================================================"

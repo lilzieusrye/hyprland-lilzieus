@@ -5,6 +5,8 @@ import "overview"
 import "launcher"
 import "lucidshot"
 import "dock"
+import "display"
+import "sounds"
 
 ShellRoot {
     VolumeOsd {}
@@ -15,7 +17,6 @@ ShellRoot {
     Bar {}
     SidePanel {}
     Todo {}
-    Notifications {}
     ColorPicker {}
     DisplayGuard {}
     Lock {}
@@ -23,4 +24,6 @@ ShellRoot {
     Launcher {}
     LucidShot {}
     DockSuite {}
+    DisplaySwitcher {}
+    SoundEvents {}
 }

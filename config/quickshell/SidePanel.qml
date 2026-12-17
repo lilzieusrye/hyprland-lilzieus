@@ -9,6 +9,7 @@ import Quickshell.Bluetooth
 import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
 import "icons"
+import "sounds"
 
 Scope {
     id: root
@@ -338,7 +339,7 @@ Scope {
 
     Process {
         id: mkdirProc
-        command: ["mkdir", "-p", root.home + "/.config/quickshell/state", root.home + "/.cache/43pr"]
+        command: ["mkdir", "-p", root.home + "/.config/quickshell/state", root.home + "/.cache/lilzieus"]
         running: true
         onExited: root.dirsReady = true
     }
@@ -472,6 +473,7 @@ Scope {
     property int nightRetries: 0
     property real brightness: 0.6          // 0..1 (brightnessctl)
     property bool dnd: false
+    onDndChanged: Sounds.dnd = root.dnd
     property bool gameOn: false            // game mode (animations/blur/gaps off)
 
     readonly property bool btOn: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
@@ -962,7 +964,7 @@ Scope {
     // history file (the bar reads it for the notification count)
     FileView {
         id: store
-        path: root.home + "/.cache/43pr/notifications.json"
+        path: root.home + "/.cache/lilzieus/notifications.json"
         printErrors: false
         onLoaded: {
             try {
@@ -984,29 +986,18 @@ Scope {
         }
         onLoadFailed: root.historyReady = true
     }
-    // true while the notification settings window is open (written by Notifications.qml)
-    property bool settingsOpenUi: false
-    FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/state/notifications-ui.json"
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try { root.settingsOpenUi = !!JSON.parse(text()).open } catch (e) {}
-        }
-    }
-    // ---- popup (toast) settings, written by Notifications.qml ----
-    property int toastW: 340
-    property int toastH: 90
-    property int toastScalePct: 100
-    property int toastText: 13
-    property int toastBgPct: 85
-    property int toastRadius: 12
+    // ---- popup (toast) defaults (baked from user's live notifications-state.json) ----
+    property int toastW: 380
+    property int toastH: 120
+    property int toastScalePct: 110
+    property int toastText: 15
+    property int toastBgPct: 70
+    property int toastRadius: 19
     property int toastShowMs: 5000
     property int toastAnim: 150
     property bool toastIcon: true
     property bool toastBody: true
-    property bool toastBorder: false
+    property bool toastBorder: true
     property bool toastHoverPause: true
     readonly property real toastK: toastScalePct / 100
 
@@ -1050,13 +1041,7 @@ Scope {
     // ---- sound / DND ----
     function playSound(name) {
         if (!soundEnabled) return
-        Quickshell.execDetached([
-            "sh", "-c",
-            'f="/usr/share/sounds/freedesktop/stereo/$1.oga"; '
-            + 'if [ -f "$f" ]; then pw-play "$f" 2>/dev/null || paplay "$f" 2>/dev/null; '
-            + 'else canberra-gtk-play -i "$1" 2>/dev/null; fi',
-            "sh", name
-        ])
+        Sounds.playNotif(name)
     }
     function dndBlocks(n) {
         if (!dnd) return false
@@ -1068,9 +1053,9 @@ Scope {
         return false
     }
     function soundFor(n) {
-        if (n.appName === "Todo") return "alarm-clock-elapsed"
-        if (n.urgency === NotificationUrgency.Critical) return "dialog-warning"
-        return "message-new-instant"
+        if (n.appName === "Todo" || guessKind(n.appName, n.summary) === "reminder") return "reminder"
+        if (n.urgency === NotificationUrgency.Critical) return "critical"
+        return "normal"
     }
 
     NotificationServer {
@@ -1363,7 +1348,7 @@ Scope {
                                 to: 0
                                 duration: wrapper.lifetime
                                 running: !wrapper.leaving && !wrapper.persistent && !wrapper.notificationClosed
-                                paused: (root.toastHoverPause && hh.hovered) || wrapper.expanded || root.settingsOpenUi
+                                paused: (root.toastHoverPause && hh.hovered) || wrapper.expanded
                                 onFinished: wrapper.close(true)
                             }
                             Connections {
@@ -1387,18 +1372,12 @@ Scope {
                                 Behavior on y { NumberAnimation { duration: root.toastAnim; easing.type: Easing.OutCubic } }
                                 Behavior on opacity { NumberAnimation { duration: root.toastAnim; easing.type: Easing.InOutQuad } }
                                 HoverHandler { id: hh }
-                                // left click: dismiss, right click: open notification settings
+                                // click (left or right) dismisses the toast cleanly
                                 MouseArea {
                                     anchors.fill: parent
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: stackDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                    onClicked: mouse => {
-                                        if (mouse.button === Qt.RightButton) {
-                                            Quickshell.execDetached(["qs", "ipc", "call", "notifications", "settings"])
-                                        } else {
-                                            wrapper.close(false)
-                                        }
-                                    }
+                                    onClicked: wrapper.close(false)
                                 }
 
                                 Row {

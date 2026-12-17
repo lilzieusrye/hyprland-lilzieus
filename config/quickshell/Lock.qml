@@ -92,11 +92,11 @@ Scope {
     // settings spec
     // ======================================================================
     readonly property var numSpec: ({
-        // general
+        // general (defaults baked from user's live lock-state.json)
         fadeMs:         { min: 0,    max: 500, def: 200, step: 50, unit: " ms" },
-        fadeOutMs:      { min: 0,    max: 500, def: 300, step: 50, unit: " ms" },
-        blur:           { min: 0,    max: 100,  def: 85,  step: 5,  unit: "%" },
-        dim:            { min: 0,    max: 100,  def: 0,   step: 5,  unit: "%" },
+        fadeOutMs:      { min: 0,    max: 500, def: 200, step: 50, unit: " ms" },
+        blur:           { min: 0,    max: 100,  def: 50,  step: 5,  unit: "%" },
+        dim:            { min: 0,    max: 100,  def: 20,  step: 5,  unit: "%" },
         // input field
         fieldScale:     { min: 50,   max: 200,  def: 100, step: 5,  unit: "%" },
         fieldWidth:     { min: 8,    max: 60,   def: 20,  step: 1,  unit: "%" },
@@ -104,34 +104,34 @@ Scope {
         outlineWidth:   { min: 0,    max: 10,   def: 3,   step: 1,  unit: "px" },
         fieldRadius:    { min: 0,    max: 60,   def: 25,  step: 1,  unit: "px" },
         dotSize:        { min: 5,    max: 60,   def: 20,  step: 1,  unit: "%" },
-        dotSpacing:     { min: 0,    max: 100,  def: 30,  step: 5,  unit: "%" },
-        fieldOffsetY:   { min: -400, max: 400,  def: 0,   step: 5,  unit: "px" },
+        dotSpacing:     { min: 0,    max: 100,  def: 20,  step: 5,  unit: "%" },
+        fieldOffsetY:   { min: -400, max: 400,  def: 150, step: 5,  unit: "px" },
         // text sizes
         timeSize:       { min: 20,   max: 160,  def: 70,  step: 2,  unit: "px" },
-        dateSize:       { min: 8,    max: 48,   def: 18,  step: 1,  unit: "px" },
-        layoutSize:     { min: 8,    max: 40,   def: 14,  step: 1,  unit: "px" },
-        mediaSize:      { min: 8,    max: 40,   def: 15,  step: 1,  unit: "px" },
-        controlSize:    { min: 10,   max: 48,   def: 18,  step: 1,  unit: "px" },
+        dateSize:       { min: 8,    max: 48,   def: 20,  step: 1,  unit: "px" },
+        layoutSize:     { min: 8,    max: 40,   def: 15,  step: 1,  unit: "px" },
+        mediaSize:      { min: 8,    max: 40,   def: 20,  step: 1,  unit: "px" },
+        controlSize:    { min: 10,   max: 48,   def: 20,  step: 1,  unit: "px" },
         // positions (px at 1080p; top-based for time/date, centre-based for the rest)
         timeY:          { min: 0,    max: 600,  def: 130, step: 5,  unit: "px" },
-        dateY:          { min: 0,    max: 700,  def: 250, step: 5,  unit: "px" },
+        dateY:          { min: 0,    max: 700,  def: 235, step: 5,  unit: "px" },
         layoutY:        { min: -540, max: 540,  def: 70,  step: 5,  unit: "px" },
         mediaY:         { min: -540, max: 540,  def: 300, step: 5,  unit: "px" },
         controlsY:      { min: -540, max: 540,  def: 345, step: 5,  unit: "px" },
         mediaWidth:     { min: 10,   max: 60,   def: 15,  step: 1,  unit: "%" },
         controlSpacing: { min: 30,   max: 120,  def: 50,  step: 2,  unit: "px" },
         // weather
-        weatherSize:    { min: 8,    max: 60,   def: 14,  step: 1,  unit: "px" },
+        weatherSize:    { min: 8,    max: 60,   def: 20,  step: 1,  unit: "px" },
         weatherY:       { min: 0,    max: 900,  def: 290, step: 5,  unit: "px" },
         // spacing between clock, date and weather when they are pushed down
-        stackGap:       { min: 0,    max: 100,  def: 10,  step: 1,  unit: "px" },
+        stackGap:       { min: 0,    max: 100,  def: 15,  step: 1,  unit: "px" },
         ampmGap:        { min: 0,    max: 60,   def: 14,   step: 1,  unit: "px" },
         // profile
-        pfpSize:        { min: 40,   max: 300,  def: 100, step: 5,  unit: "px" },
-        pfpY:           { min: 0,    max: 1000, def: 330, step: 5,  unit: "px" },
+        pfpSize:        { min: 40,   max: 300,  def: 180, step: 5,  unit: "px" },
+        pfpY:           { min: 0,    max: 1000, def: 360, step: 5,  unit: "px" },
         pfpOpacity:     { min: 10,   max: 100,  def: 100, step: 5,  unit: "%" },
-        userSize:       { min: 8,    max: 48,   def: 16,  step: 1,  unit: "px" },
-        userGap:        { min: 0,    max: 60,   def: 10,  step: 1,  unit: "px" },
+        userSize:       { min: 8,    max: 48,   def: 25,  step: 1,  unit: "px" },
+        userGap:        { min: 0,    max: 60,   def: 20,  step: 1,  unit: "px" },
         // hide until key press
         idleHideSec:    { min: 1,    max: 60,   def: 5,   step: 1,  unit: " s" },
         revealMs:       { min: 0,    max: 1000, def: 300, step: 50, unit: " ms" }
@@ -148,19 +148,19 @@ Scope {
         showControls: true,
         clock24: true,
         clockSeconds: false,
-        fadeOnEmpty: false,
+        fadeOnEmpty: true,
         showFailText: true,
         showWeather: true,
         showWeatherCity: false,
         showWeatherCond: true,
-        dateMonthFirst: true,
+        dateMonthFirst: false,
         ampmLower: false,
         showPfp: true,
         showUser: true,
         showSwitchUser: true,
         hideUntilKey: true,
         hideInput: true,
-        hidePfp: true,
+        hidePfp: false,
         hideLayout: true,
         clockVertical: false
     })
@@ -184,7 +184,7 @@ Scope {
         dotColor:     "text",       // $lock_font
         timeColor:    "text",       // $lock_time
         dateColor:    "textDim",    // $lock_date
-        layoutColor:  "textDim",    // $lock_layout
+        layoutColor:  "white",      // $lock_layout
         mediaColor:   "textDim",
         weatherColor: "textDim",
         userColor:    "textDim"
@@ -205,7 +205,7 @@ Scope {
         for (const k in numSpec) o[k] = numSpec[k].def
         for (const k in boolDefaults) o[k] = boolDefaults[k]
         for (const k in colorDefaults) o[k] = colorDefaults[k]
-        o.font = "Google Sans Flex"
+        o.font = "Roboto Mono"
         o.userText = ""
         return o
     }
@@ -291,119 +291,11 @@ Scope {
     function ampmText(d) { return Qt.formatDateTime(d, cfg.ampmLower ? "ap" : "AP") }
 
     // ======================================================================
-    // settings window state (position / zoom / folded sections)
-    // ======================================================================
-    readonly property real zoomMin: 0.6
-    readonly property real zoomMax: 2.0
-    readonly property real zoomStep: 0.05
-    readonly property int keepVisible: 40
-
-    property bool settingsOpen: false
-    property string settingsScreenName: ""
-    property real settingsScreenW: 1920
-    property real settingsScreenH: 1080
-    property real settingsZoom: 1.0
-    property bool settingsPosSet: false
-    property real settingsX: 0
-    property real settingsY: 0
-    property bool settingsDragging: false
-    property var collapsedSections: ({ positions: true, colors: true, field: true, elements: true })
-
-    // same source as the power menu: settingsScale from state/hub.json (clamped 0.6-1.2)
-    property real hubScale: 1.0
-    FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/state/hub.json"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                const h = JSON.parse(text())
-                if (typeof h.settingsScale === "number")
-                    root.hubScale = Math.max(0.6, Math.min(1.2, h.settingsScale))
-            } catch (e) {}
-        }
-    }
-
-    readonly property real settingsU: (settingsScreenH / 1080) * hubScale * settingsZoom
-    readonly property real settingsWinW: Math.round(Math.min(440 * settingsU, settingsScreenW * 0.95))
-    readonly property real settingsWinH: Math.round(Math.min(640 * settingsU, settingsScreenH * 0.88))
-
-    function clampSX(x) {
-        return Math.round(Math.max(keepVisible - settingsWinW, Math.min(settingsScreenW - keepVisible, x)))
-    }
-    function clampSY(y) {
-        return Math.round(Math.max(0, Math.min(settingsScreenH - keepVisible, y)))
-    }
-    readonly property real settingsEffX: settingsPosSet
-        ? clampSX(settingsX) : Math.round((settingsScreenW - settingsWinW) / 2)
-    readonly property real settingsEffY: settingsPosSet
-        ? clampSY(settingsY) : Math.round((settingsScreenH - settingsWinH) / 2)
-
-    function setSettingsPos(x, y) {
-        settingsX = clampSX(x)
-        settingsY = clampSY(y)
-        settingsPosSet = true
-    }
-    function setSettingsZoom(z) {
-        const nz = Math.max(zoomMin, Math.min(zoomMax, Math.round(z * 100) / 100))
-        if (nz === settingsZoom) return
-        if (settingsPosSet) {
-            const cx = settingsEffX + settingsWinW / 2
-            const cy = settingsEffY + settingsWinH / 2
-            settingsZoom = nz
-            settingsX = clampSX(cx - settingsWinW / 2)
-            settingsY = clampSY(cy - settingsWinH / 2)
-        } else {
-            settingsZoom = nz
-        }
-        saveTimer.restart()
-    }
-    function resetSettingsWindow() {
-        settingsPosSet = false
-        settingsZoom = 1.0
-        saveState()
-    }
-    function isCollapsed(k) { return collapsedSections[k] === true }
-    function toggleSection(k) {
-        const o = Object.assign({}, collapsedSections)
-        if (o[k]) delete o[k]; else o[k] = true
-        collapsedSections = o
-        saveTimer.restart()
-    }
-    function cellW(p) {
-        if (!p) return 0
-        if (p.columns !== undefined && p.columns > 1 && p.columnSpacing !== undefined)
-            return Math.floor((p.width - (p.columns - 1) * p.columnSpacing) / p.columns)
-        return p.width
-    }
-
-    function openSettings(screenName, w, h) {
-        settingsScreenName = screenName
-        settingsScreenW = w
-        settingsScreenH = h
-        settingsDragging = false
-        settingsOpen = true
-    }
-    function closeSettings() {
-        settingsOpen = false
-        settingsDragging = false
-    }
-
-    Timer { id: saveTimer; interval: 400; onTriggered: root.saveState() }
-
-    // ======================================================================
-    // persistence
+    // persistence (read-only state override; right-click settings UI removed)
     // ======================================================================
     readonly property string statePath: Quickshell.env("HOME") + "/.config/quickshell/state/lock-state.json"
 
-    function saveState() {
-        const s = Object.assign({}, cfg)
-        s.settingsZoom = settingsZoom
-        s.collapsed = collapsedSections
-        if (settingsPosSet) { s.settingsX = settingsX; s.settingsY = settingsY }
-        stateFile.setText(JSON.stringify(s))
-    }
+    function saveState() {}
 
     FileView {
         id: stateFile
@@ -426,15 +318,6 @@ Scope {
                 if (typeof s.userText === "string")
                     o.userText = s.userText.slice(0, 40)
                 root.cfg = o
-                if (s.collapsed && typeof s.collapsed === "object" && !Array.isArray(s.collapsed))
-                    root.collapsedSections = s.collapsed
-                if (typeof s.settingsZoom === "number")
-                    root.settingsZoom = root.clampNum(s.settingsZoom, root.zoomMin, root.zoomMax)
-                if (typeof s.settingsX === "number" && typeof s.settingsY === "number") {
-                    root.settingsX = s.settingsX
-                    root.settingsY = s.settingsY
-                    root.settingsPosSet = true
-                }
             } catch (e) {
                 console.warn("lock: could not read saved state:", e)
             }
@@ -696,7 +579,7 @@ Scope {
 
     // ---- hide until key press ----
     property bool awake: false
-    readonly property bool uiShown: !cfg.hideUntilKey || awake || settingsOpen
+    readonly property bool uiShown: !cfg.hideUntilKey || awake
                                     || buffer !== "" || checking
 
     function wake() {
@@ -749,7 +632,6 @@ Scope {
     function finishFadeOut() {
         if (sessionLock.locked) sessionLock.locked = false
         else previewing = false
-        settingsOpen = false
         unlocking = false
         resetInput()
     }
@@ -769,7 +651,6 @@ Scope {
     // immediate close, no animation (used when locking from a preview)
     function doClosePreview() {
         previewing = false
-        settingsOpen = false
         resetInput()
     }
 
@@ -781,8 +662,6 @@ Scope {
                 sessionLock.locked = true
             } else {
                 root.previewing = true
-                if (root.wantSettings && root.previewScreen)
-                    root.openSettings(root.previewScreen.name, root.previewScreen.width, root.previewScreen.height)
             }
         }
     }
@@ -790,10 +669,9 @@ Scope {
     IpcHandler {
         target: "lock"
         function lock(): void { root.lockNow() }
-        function unlock(): void { root.unlock() }   // dev helper, remove for daily use
+        function unlock(): void { root.unlock() }
         function toggle(): void { sessionLock.locked ? root.unlock() : root.lockNow() }
         function preview(): void { root.previewing ? root.closePreview() : root.previewNow(false) }
-        function settings(): void { root.previewing ? root.closePreview() : root.previewNow(true) }
     }
 
     // ======================================================================
@@ -851,8 +729,7 @@ Scope {
         wake()
         refreshKb()
         if (event.key === Qt.Key_Escape) {
-            if (settingsOpen) closeSettings()
-            else if (isPreview) closePreview()
+            if (isPreview) closePreview()
             else { buffer = ""; failed = false }
             return
         }
@@ -875,279 +752,6 @@ Scope {
                 && event.text.charCodeAt(0) !== 127) {
             failed = false
             buffer += event.text
-        }
-    }
-
-    // ======================================================================
-    // inline components (declared before use, in dependency order)
-    // settings rows are mouse-only: the keyboard types the password
-    // ======================================================================
-    component SecHeader: Item {
-        id: sh
-        property string skey: ""
-        property string label: ""
-        readonly property real u: root.settingsU
-        width: parent.width
-        height: 34 * u
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 3 * sh.u
-            text: sh.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeSection * sh.u
-            font.bold: true
-            color: Theme.text
-        }
-        Text {
-            anchors.right: parent.right
-            anchors.rightMargin: 4 * sh.u
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 3 * sh.u
-            text: "\uf077"
-            font.family: Theme.iconFont
-            font.pixelSize: Theme.textSizeBody * sh.u
-            color: Theme.textDim
-            rotation: root.isCollapsed(sh.skey) ? 180 : 0
-            Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggleSection(sh.skey)
-        }
-    }
-
-    component SliderRow: Item {
-        id: sr
-        property string key: ""
-        property string label: ""
-        readonly property real u: root.settingsU
-        readonly property var spec: root.numSpec[key]
-        readonly property real value: root.cfg[key]
-        readonly property real frac: (value - spec.min) / (spec.max - spec.min)
-
-        width: root.cellW(parent)
-        height: 42 * u
-        opacity: enabled ? 1 : 0.4
-
-        Text {
-            y: 4 * sr.u
-            width: parent.width - valueText.implicitWidth - 6 * sr.u
-            elide: Text.ElideRight
-            text: sr.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * sr.u
-            color: Theme.text
-        }
-        Text {
-            id: valueText
-            y: 4 * sr.u
-            anchors.right: parent.right
-            text: root.fmt(sr.key, sr.value)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * sr.u
-            color: Theme.textDim
-        }
-        Rectangle {
-            id: track
-            y: 28 * sr.u
-            width: parent.width
-            height: 4 * sr.u
-            radius: height / 2
-            color: Theme.alpha(Theme.text, 0.12)
-
-            Rectangle {
-                width: parent.width * sr.frac
-                height: parent.height
-                radius: parent.radius
-                color: Theme.accentSolid
-            }
-            Rectangle {
-                x: parent.width * sr.frac - width / 2
-                anchors.verticalCenter: parent.verticalCenter
-                width: 12 * sr.u
-                height: width
-                radius: width / 2
-                color: Theme.accentSolid
-            }
-        }
-        MouseArea {
-            x: 0
-            y: 20 * sr.u
-            width: parent.width
-            height: 22 * sr.u
-            cursorShape: Qt.PointingHandCursor
-            function apply(mx) {
-                const f = Math.max(0, Math.min(1, mx / width))
-                root.setNumber(sr.key, sr.spec.min + f * (sr.spec.max - sr.spec.min))
-            }
-            onPressed: mouse => apply(mouse.x)
-            onPositionChanged: mouse => { if (pressed) apply(mouse.x) }
-            onReleased: root.saveState()
-            onDoubleClicked: { root.setCfg(sr.key, sr.spec.def); root.saveState() }
-        }
-    }
-
-    component ToggleRow: Item {
-        id: tr
-        property string key: ""
-        property string label: ""
-        readonly property real u: root.settingsU
-        readonly property bool on: root.cfg[key] === true
-
-        width: root.cellW(parent)
-        height: 30 * u
-        opacity: enabled ? 1 : 0.4
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 42 * tr.u
-            elide: Text.ElideRight
-            text: tr.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * tr.u
-            color: Theme.text
-        }
-        Rectangle {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: 32 * tr.u
-            height: 16 * tr.u
-            radius: height / 2
-            color: tr.on ? Theme.alpha(Theme.accentSolid, 0.35) : Theme.alpha(Theme.text, 0.12)
-            border.width: 1
-            border.color: tr.on ? Theme.accentSolid : Theme.alpha(Theme.text, 0.2)
-            Behavior on color { ColorAnimation { duration: 100 } }
-
-            Rectangle {
-                x: tr.on ? parent.width - width - 2 * tr.u : 2 * tr.u
-                anchors.verticalCenter: parent.verticalCenter
-                width: 10 * tr.u
-                height: width
-                radius: width / 2
-                color: tr.on ? Theme.accentSolid : Theme.textDim
-                Behavior on x { NumberAnimation { duration: 100 } }
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggleBool(tr.key)
-        }
-    }
-
-    component ColorPickRow: Item {
-        id: cr
-        property string key: ""
-        property string label: ""
-        readonly property real u: root.settingsU
-
-        width: root.cellW(parent)
-        height: 30 * u
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: cr.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * cr.u
-            color: Theme.text
-        }
-        Row {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 6 * cr.u
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 10 * cr.u
-                height: width
-                radius: width / 2
-                color: root.colorOf(cr.key)
-                border.width: 1
-                border.color: Theme.alpha(Theme.text, 0.25)
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.colorLabel(root.cfg[cr.key])
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeBody * cr.u
-                color: Theme.textDim
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => root.cycleColor(cr.key, mouse.button === Qt.RightButton ? -1 : 1)
-        }
-    }
-
-    component FontPickRow: Item {
-        id: fr
-        readonly property real u: root.settingsU
-
-        width: root.cellW(parent)
-        height: 30 * u
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Font"
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * fr.u
-            color: Theme.text
-        }
-        Text {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.fontLabel(root.cfg.font)
-            font.family: root.fontFamily
-            font.pixelSize: Theme.textSizeBody * fr.u
-            color: Theme.textDim
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => root.cycleFont(mouse.button === Qt.RightButton ? -1 : 1)
-        }
-    }
-
-    component ActionButton: Rectangle {
-        id: ab
-        property string label: ""
-        property bool primary: false
-        signal clicked()
-        readonly property real u: root.settingsU
-
-        implicitWidth: abText.implicitWidth + 24 * u
-        implicitHeight: 28 * u
-        radius: Math.min(8 * u, Theme.radius * u)
-        opacity: enabled ? 1 : 0.4
-        color: primary ? Theme.alpha(Theme.accentSolid, abArea.containsMouse ? 0.35 : 0.22)
-                       : (abArea.containsMouse ? Theme.alpha(Theme.text, 0.1) : "transparent")
-        border.width: 1
-        border.color: primary ? Theme.accentSolid : Theme.alpha(Theme.text, 0.2)
-
-        Text {
-            id: abText
-            anchors.centerIn: parent
-            text: ab.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody * ab.u
-            font.bold: ab.primary
-            color: Theme.text
-        }
-        MouseArea {
-            id: abArea
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: ab.enabled
-            cursorShape: Qt.PointingHandCursor
-            onClicked: ab.clicked()
         }
     }
 
@@ -1233,388 +837,6 @@ Scope {
         }
     }
 
-    component SettingsCard: Item {
-        id: card
-        property Item view: null
-        readonly property real u: root.settingsU
-
-        x: root.settingsEffX
-        y: root.settingsEffY
-        Component.onDestruction: if (view) view.forceActiveFocus()
-        width: root.settingsWinW
-        height: root.settingsWinH
-
-        // swallows clicks so they never reach the lock screen behind
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-            acceptedButtons: Qt.AllButtons
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radius * card.u
-            color: Theme.bg
-            border.width: 1
-            border.color: Theme.alpha(Theme.text, 0.12)
-        }
-
-        // ---- header (drag handle) ----------------------------------------
-        Item {
-            id: head
-            anchors.top: parent.top
-            width: parent.width
-            height: 52 * card.u
-
-            MouseArea {
-                id: headDrag
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                property real pressX: 0
-                property real pressY: 0
-                property real startX: 0
-                property real startY: 0
-
-                onPressed: mouse => {
-                    const p = headDrag.mapToItem(card.view, mouse.x, mouse.y)
-                    pressX = p.x
-                    pressY = p.y
-                    startX = root.settingsEffX
-                    startY = root.settingsEffY
-                    root.settingsDragging = true
-                }
-                onPositionChanged: mouse => {
-                    if (!root.settingsDragging) return
-                    const p = headDrag.mapToItem(card.view, mouse.x, mouse.y)
-                    root.setSettingsPos(startX + (p.x - pressX), startY + (p.y - pressY))
-                }
-                onReleased: {
-                    if (!root.settingsDragging) return
-                    root.settingsDragging = false
-                    root.saveState()
-                }
-                onCanceled: {
-                    if (!root.settingsDragging) return
-                    root.settingsDragging = false
-                    root.saveState()
-                }
-                onDoubleClicked: root.resetSettingsWindow()
-            }
-
-            Text {
-                x: 20 * card.u; y: 8 * card.u
-                text: "Lock screen settings"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeSection * card.u
-                font.bold: true
-                color: Theme.text
-            }
-            Text {
-                x: 20 * card.u; y: 30 * card.u
-                text: "Drag · Shift+scroll · Esc"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeSmall * card.u
-                color: Theme.textDim
-            }
-            Text {
-                anchors.right: parent.right
-                anchors.rightMargin: 16 * card.u
-                y: 8 * card.u
-                width: 26 * card.u; height: 26 * card.u
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: "×"
-                font.family: Theme.fontFamily
-                font.pixelSize: 22 * card.u
-                color: closeArea.containsMouse ? Theme.text : Theme.textDim
-                MouseArea {
-                    id: closeArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: root.closeSettings()
-                }
-            }
-        }
-
-        // ---- scrolling content --------------------------------------------
-        Flickable {
-            id: flick
-            anchors.top: head.bottom
-            anchors.topMargin: 2 * card.u
-            anchors.bottom: foot.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            contentWidth: width
-            contentHeight: contentCol.height + 12 * card.u
-            clip: true
-            flickableDirection: Flickable.VerticalFlick
-            boundsBehavior: Flickable.StopAtBounds
-
-            Column {
-                id: contentCol
-                x: 20 * card.u
-                width: flick.width - 48 * card.u
-
-                // ---------------- GENERAL ----------------
-                SecHeader { skey: "general"; label: "General" }
-                Grid {
-                    visible: !root.isCollapsed("general")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    SliderRow { key: "fadeMs"; label: "Fade-in" }
-                    SliderRow { key: "fadeOutMs"; label: "Fade-out" }
-                    SliderRow { key: "blur"; label: "Blur"; enabled: root.cfg.useScreenshot }
-                    SliderRow { key: "dim"; label: "Dim" }
-                    ToggleRow { key: "useScreenshot"; label: "Image background" }
-                    ToggleRow { key: "useWallpaper"; label: "Use wallpaper"; enabled: root.cfg.useScreenshot }
-                    ToggleRow { key: "clock24"; label: "24-hour clock" }
-                    ToggleRow { key: "clockSeconds"; label: "Seconds" }
-                    ToggleRow { key: "clockVertical"; label: "Vertical clock" }
-                    ToggleRow { key: "dateMonthFirst"; label: "Month first (date)" }
-                    ToggleRow { key: "ampmLower"; label: "Lowercase am/pm"; enabled: !root.cfg.clock24 }
-                    FontPickRow {}
-                }
-
-                // ---------------- ELEMENTS ----------------
-                SecHeader { skey: "elements"; label: "Elements" }
-                Grid {
-                    visible: !root.isCollapsed("elements")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    ToggleRow { key: "showTime"; label: "Time" }
-                    ToggleRow { key: "showDate"; label: "Date" }
-                    ToggleRow { key: "showLayout"; label: "Layout label" }
-                    ToggleRow { key: "showCaps"; label: "Caps Lock hint" }
-                    ToggleRow { key: "showMedia"; label: "Now playing" }
-                    ToggleRow { key: "showControls"; label: "Media controls" }
-                    ToggleRow { key: "showWeather"; label: "Weather" }
-                    ToggleRow { key: "showWeatherCity"; label: "Weather city" }
-                    ToggleRow { key: "showWeatherCond"; label: "Weather forecast" }
-                }
-
-                // ---------------- PROFILE ----------------
-                SecHeader { skey: "profile"; label: "Profile" }
-                Grid {
-                    visible: !root.isCollapsed("profile")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    ToggleRow { key: "showPfp"; label: "Profile picture" }
-                    ToggleRow { key: "showUser"; label: "Name" }
-                    SliderRow { key: "pfpSize"; label: "Picture size"; enabled: root.cfg.showPfp }
-                    SliderRow { key: "pfpOpacity"; label: "Picture opacity"; enabled: root.cfg.showPfp }
-                    SliderRow { key: "userSize"; label: "Name size"; enabled: root.cfg.showUser }
-                    SliderRow { key: "userGap"; label: "Name spacing"; enabled: root.cfg.showUser && root.cfg.showPfp }
-                    SliderRow { key: "pfpY"; label: "Position (min. from top)" }
-                }
-                Item {
-                    visible: !root.isCollapsed("profile")
-                    width: parent.width
-                    height: 34 * card.u
-                    opacity: root.cfg.showUser ? 1 : 0.4
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Name text"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.textSizeBody * card.u
-                        color: Theme.text
-                    }
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width * 0.55
-                        height: 24 * card.u
-                        radius: 6 * card.u
-                        color: Theme.alpha(Theme.text, nameInput.activeFocus ? 0.1 : 0.05)
-                        border.width: 1
-                        border.color: nameInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.2)
-
-                        TextInput {
-                            id: nameInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8 * card.u
-                            anchors.rightMargin: 8 * card.u
-                            verticalAlignment: TextInput.AlignVCenter
-                            clip: true
-                            enabled: root.cfg.showUser
-                            maximumLength: 40
-                            selectByMouse: true
-                            text: root.cfg.userText
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.textSizeBody * card.u
-                            color: Theme.text
-                            selectionColor: Theme.accentSolid
-                            onTextEdited: { root.setCfg("userText", text); saveTimer.restart() }
-                            onAccepted: { nameInput.focus = false; if (card.view) card.view.forceActiveFocus() }
-                            Keys.onEscapePressed: event => {
-                                nameInput.focus = false
-                                if (card.view) card.view.forceActiveFocus()
-                                event.accepted = true
-                            }
-                        }
-                        Text {
-                            anchors.fill: nameInput
-                            verticalAlignment: Text.AlignVCenter
-                            visible: nameInput.text === "" && !nameInput.activeFocus
-                            text: root.sysUser
-                            elide: Text.ElideRight
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.textSizeBody * card.u
-                            color: Theme.textDim
-                            opacity: 0.6
-                        }
-                    }
-                }
-
-                // ---------------- HIDE UNTIL KEY ----------------
-                SecHeader { skey: "idle"; label: "Hide until key press" }
-                Grid {
-                    visible: !root.isCollapsed("idle")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    ToggleRow { key: "hideUntilKey"; label: "Enable" }
-                    ToggleRow { key: "hideInput"; label: "Input field"; enabled: root.cfg.hideUntilKey }
-                    ToggleRow { key: "hidePfp"; label: "Picture + name"; enabled: root.cfg.hideUntilKey }
-                    ToggleRow { key: "hideLayout"; label: "Layout label"; enabled: root.cfg.hideUntilKey }
-                    SliderRow { key: "idleHideSec"; label: "Hide after"; enabled: root.cfg.hideUntilKey }
-                    SliderRow { key: "revealMs"; label: "Animation"; enabled: root.cfg.hideUntilKey }
-                }
-
-                // ---------------- INPUT FIELD ----------------
-                SecHeader { skey: "field"; label: "Input field" }
-                Grid {
-                    visible: !root.isCollapsed("field")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    SliderRow { key: "fieldScale"; label: "Scale" }
-                    SliderRow { key: "fieldWidth"; label: "Width" }
-                    SliderRow { key: "fieldHeight"; label: "Height" }
-                    SliderRow { key: "outlineWidth"; label: "Outline" }
-                    SliderRow { key: "fieldRadius"; label: "Roundness" }
-                    SliderRow { key: "dotSize"; label: "Dot size" }
-                    SliderRow { key: "dotSpacing"; label: "Dot spacing" }
-                    SliderRow { key: "fieldOffsetY"; label: "Vertical offset" }
-                    ToggleRow { key: "fadeOnEmpty"; label: "Fade when empty" }
-                    ToggleRow { key: "showFailText"; label: "Fail text" }
-                    ToggleRow { key: "showSwitchUser"; label: "Switch user button" }
-                }
-
-                // ---------------- TEXT SIZES (folded) ----------------
-                SecHeader { skey: "sizes"; label: "Text sizes" }
-                Grid {
-                    visible: !root.isCollapsed("sizes")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    SliderRow { key: "timeSize"; label: "Time" }
-                    SliderRow { key: "dateSize"; label: "Date" }
-                    SliderRow { key: "layoutSize"; label: "Layout label" }
-                    SliderRow { key: "mediaSize"; label: "Now playing" }
-                    SliderRow { key: "controlSize"; label: "Media controls" }
-                    SliderRow { key: "weatherSize"; label: "Weather" }
-                }
-
-                // ---------------- POSITIONS (folded) ----------------
-                SecHeader { skey: "positions"; label: "Positions" }
-                Grid {
-                    visible: !root.isCollapsed("positions")
-                    width: parent.width; columns: 2; columnSpacing: 18 * card.u
-                    SliderRow { key: "timeY"; label: "Time (from top)" }
-                    SliderRow { key: "dateY"; label: "Date (min. from top)" }
-                    SliderRow { key: "layoutY"; label: "Layout (from mid)" }
-                    SliderRow { key: "mediaY"; label: "Now playing" }
-                    SliderRow { key: "controlsY"; label: "Controls" }
-                    SliderRow { key: "mediaWidth"; label: "Marquee width" }
-                    SliderRow { key: "controlSpacing"; label: "Control spacing" }
-                    SliderRow { key: "weatherY"; label: "Weather (min. from top)" }
-                    SliderRow { key: "stackGap"; label: "Spacing below clock" }
-                    SliderRow { key: "ampmGap"; label: "AM/PM spacing" }
-                }
-
-                // ---------------- COLORS (folded) ----------------
-                SecHeader { skey: "colors"; label: "Colors" }
-                Grid {
-                    visible: !root.isCollapsed("colors")
-                    width: parent.width; columns: 1
-                    ColorPickRow { key: "outlineColor"; label: "Outline" }
-                    ColorPickRow { key: "checkColor"; label: "Checking" }
-                    ColorPickRow { key: "failColor"; label: "Failed" }
-                    ColorPickRow { key: "dotColor"; label: "Dots" }
-                    ColorPickRow { key: "timeColor"; label: "Time" }
-                    ColorPickRow { key: "dateColor"; label: "Date" }
-                    ColorPickRow { key: "layoutColor"; label: "Layout label" }
-                    ColorPickRow { key: "mediaColor"; label: "Now playing / controls" }
-                    ColorPickRow { key: "weatherColor"; label: "Weather" }
-                    ColorPickRow { key: "userColor"; label: "Name" }
-                }
-            }
-        }
-
-        // scroll indicator
-        Rectangle {
-            visible: flick.contentHeight > flick.height
-            x: flick.x + flick.width - 14 * card.u
-            y: flick.y + flick.visibleArea.yPosition * flick.height
-            width: 4 * card.u
-            height: Math.max(24 * card.u, flick.height * flick.visibleArea.heightRatio)
-            radius: width / 2
-            color: Theme.text
-            opacity: flick.moving ? 0.7 : 0.3
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-        }
-
-        // ---- footer --------------------------------------------------------
-        Item {
-            id: foot
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 50 * card.u
-
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theme.alpha(Theme.text, 0.08)
-            }
-
-            Row {
-                x: 20 * card.u
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8 * card.u
-
-                ActionButton {
-                    label: "Reset all"
-                    enabled: root.modified
-                    onClicked: root.resetAll()
-                }
-                ActionButton {
-                    label: "Reset window"
-                    enabled: root.settingsPosSet || root.settingsZoom !== 1.0
-                    onClicked: root.resetSettingsWindow()
-                }
-            }
-
-            ActionButton {
-                anchors.right: parent.right
-                anchors.rightMargin: 20 * card.u
-                anchors.verticalCenter: parent.verticalCenter
-                label: "Done"
-                primary: true
-                onClicked: root.closeSettings()
-            }
-        }
-
-        // Shift + scroll = zoom the settings window; plain scroll falls through to the list
-        MouseArea {
-            anchors.fill: parent
-            z: 100
-            acceptedButtons: Qt.NoButton
-            onWheel: wheel => {
-                if (wheel.modifiers & Qt.ShiftModifier) {
-                    const d = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
-                    if (d !== 0) root.setSettingsZoom(root.settingsZoom + (d / 120) * root.zoomStep)
-                    wheel.accepted = true
-                } else {
-                    wheel.accepted = false
-                }
-            }
-        }
-    }
-
     component LockView: Item {
         id: lv
         property string screenName: ""
@@ -1687,17 +909,11 @@ Scope {
                 visible: opacity > 0
             }
 
-            // click handling: right-click = settings, left-click outside = close settings
+            // keep focus on click (no right-click settings popup)
             MouseArea {
                 anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: mouse => {
-                    lv.forceActiveFocus()
-                    if (mouse.button === Qt.RightButton)
-                        root.openSettings(lv.screenName, lv.width, lv.height)
-                    else if (root.settingsOpen)
-                        root.closeSettings()
-                }
+                acceptedButtons: Qt.LeftButton
+                onClicked: lv.forceActiveFocus()
             }
 
             // ---- TIME ----------------------------------------------------
@@ -2028,23 +1244,14 @@ Scope {
 
             // preview-only hint
             Text {
-                visible: lv.preview && !root.settingsOpen
+                visible: lv.preview
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 24 * lv.ui
-                text: "Preview · right-click: settings · Enter: fake attempt · Esc: close"
+                text: "Preview · Enter: fake attempt · Esc: close"
                 font.family: Theme.fontFamily
                 font.pixelSize: 12 * lv.ui
                 color: Theme.textDim
-            }
-
-            // ---- settings window (only on the screen it was opened on) ---
-            // no anchors.fill: a sized Loader would resize the card to the full screen
-            Loader {
-                id: cardLoader
-                active: root.settingsOpen && root.settingsScreenName === lv.screenName
-                sourceComponent: SettingsCard {}
-                onLoaded: item.view = lv
             }
         }
     }

@@ -240,7 +240,7 @@ end
 local toggle_scratch_kitty = make_scratchpad_toggle(
     "kitty-scratch",
     "scratch",
-    "env GLFW_IM_MODULE=ibus kitty --class kitty-scratch -o linux_display_server=x11",
+    "kitty --class kitty-scratch",
     "right"
 )
 
@@ -266,7 +266,7 @@ bind(mainMod .. " + " .. wallpapers_key,    hl.dsp.exec_cmd("qs -n -p ~/.config/
 bind(mainMod .. " + " .. colorpicker_key, hl.dsp.exec_cmd("qs ipc call colorpicker toggle"))
 bind(mainMod .. " + " .. fullscreen_key,    hl.dsp.window.fullscreen({ mode = 0 }))
 bind(mainMod .. " + " .. opacity_key,       hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacity.sh"))
-bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/43pr/bin/theme.py toggle"))
+bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/lilzieus/bin/theme.py toggle"))
 bind(mainMod .. " + " .. todo_key,          hl.dsp.exec_cmd("qs ipc call todo toggle"))
 
 bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -322,7 +322,14 @@ if not editor_bound then
     bind(mainMod .. " + E", toggle_scratch_editor)
 end
 
-bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd("hyprctl switchxkblayout current next"))
+bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd([==[sh -c '
+layouts="$(hyprctl getoption input:kb_layout -j 2>/dev/null | jq -r .str 2>/dev/null)"
+if [ "$(printf "%s\n" "$layouts" | tr "," "\n" | grep -c .)" -gt 1 ]; then
+    hyprctl switchxkblayout current next
+elif command -v fcitx5-remote >/dev/null 2>&1; then
+    fcitx5-remote -t
+fi
+']==]))
 
 bind(mainMod .. " + " .. float_key, function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
@@ -371,8 +378,8 @@ bind(mainMod .. " + mouse_up", function() zoomfunction(0.5) end, { repeating = t
 bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
 bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%+ && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%- && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
 
 for i = 1, 10 do
     local key = i % 10

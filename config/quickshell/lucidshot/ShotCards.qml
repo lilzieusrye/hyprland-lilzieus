@@ -209,7 +209,7 @@ Scope {
                             Image {
                                 anchors.fill: parent
                                 anchors.margins: 3
-                                source: root.fileUrl(card.file)
+                                source: (card.kind === "shot" && card.file !== "") ? root.fileUrl(card.file) : ""
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 cache: false

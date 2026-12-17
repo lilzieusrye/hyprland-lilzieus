@@ -3,7 +3,7 @@
     "id": "display_menu",
     "key": "SUPER + P",
     "label": "Chọn màn hình",
-    "cmd": "~/.config/hypr/scripts/display-menu"
+    "cmd": "qs ipc call display toggle"
   },
   {
     "id": "wallpaper_random",

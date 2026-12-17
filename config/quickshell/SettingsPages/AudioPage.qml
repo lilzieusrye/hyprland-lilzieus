@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../"
 import "../icons"
+import "../sounds"
 
 Item {
     id: page
@@ -653,6 +654,336 @@ Item {
                         EmptyText {
                             visible: page.appStreams.length === 0
                             text: "NO ACTIVE AUDIO STREAMS"
+                        }
+                    }
+                }
+            }
+
+            // ---------------- SYSTEM SOUNDS (LUCID) ----------------
+            Column {
+                width: parent.width; spacing: 10
+                topPadding: 6
+
+                SectionTitle { text: "SYSTEM SOUNDS" }
+
+                Card {
+                    Column {
+                        width: parent.width; spacing: 14
+
+                        // Master toggle
+                        Item {
+                            width: parent.width; height: 34
+
+                            Column {
+                                anchors.left: parent.left
+                                anchors.right: masterSw.left; anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: "Play System Sounds"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                                }
+                                Text {
+                                    width: parent.width; elide: Text.ElideRight
+                                    text: "Lucid synthesized tones for USB, Bluetooth, charger, battery, camera, screenshots & keys"
+                                    color: Theme.textDim
+                                    font.family: Theme.fontFamily; font.pixelSize: 11
+                                }
+                            }
+
+                            SSwitch {
+                                id: masterSw
+                                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                interactive: true
+                                checked: Sounds.enabled
+                                onToggled: v => Sounds.setOpt("enabled", v)
+                            }
+                        }
+
+                        // Sound volume slider
+                        Row {
+                            width: parent.width; spacing: 12
+                            opacity: Sounds.enabled ? 1.0 : 0.45
+
+                            Text {
+                                width: page.labelWidth + 30
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "SOUND VOLUME"; color: Theme.text
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup
+                            }
+
+                            VolSlider {
+                                width: parent.width - (page.labelWidth + 30) - 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                from: 0.1; to: 1.0; step: 0.05; unit: "%"; displayScale: 100
+                                value: Sounds.volume
+                                onMoved: v => Sounds.setOpt("volume", Math.round(v * 20) / 20)
+                            }
+                        }
+
+                        Rectangle { width: parent.width; height: 1; color: Theme.border }
+
+                        // 2-column grid of all 10 system event sounds with Play preview + Switch
+                        Grid {
+                            id: sysSoundGrid
+                            width: parent.width
+                            columns: 2
+                            columnSpacing: 10
+                            rowSpacing: 10
+                            opacity: Sounds.enabled ? 1.0 : 0.42
+                            enabled: Sounds.enabled
+
+                            readonly property var items: [
+                                { key: "usb",            icon: "usb",               title: "USB Devices",     sub: "Plug in & unplug",       preview: ["usb-in", "usb-out"] },
+                                { key: "bluetooth",      icon: "bluetooth",         title: "Bluetooth",       sub: "Connect & disconnect",   preview: ["bt-in", "bt-out"] },
+                                { key: "charger",        icon: "bolt",              title: "Charger & Full",  sub: "Power in, out & 100%",   preview: ["power-in", "power-out", "charged"] },
+                                { key: "battery",        icon: "battery_alert",     title: "Battery Alerts",  sub: "20%, 10% & 5% critical", preview: ["battery-low", "battery-critical"] },
+                                { key: "camera",         icon: "videocam",          title: "Camera",          sub: "Webcam on & off",        preview: ["camera-on", "camera-off"] },
+                                { key: "capture",        icon: "screenshot",        title: "Screenshots",     sub: "Capture shutter tone",   preview: ["capture"] },
+                                { key: "volumeTick",     icon: "volume_up",         title: "Volume Tick",     sub: "Subtle step feedback",   preview: ["volume"] },
+                                { key: "brightnessTick", icon: "brightness_high",   title: "Brightness Tick", sub: "Backlight step tone",    preview: ["brightness"] },
+                                { key: "mic",            icon: "mic",               title: "Microphone",      sub: "Mute & unmute blip",     preview: ["mic-on", "mic-off"] },
+                                { key: "caps",           icon: "keyboard_capslock", title: "Caps Lock",       sub: "Up on, down off",        preview: ["caps-on", "caps-off"] }
+                            ]
+
+                            Repeater {
+                                model: sysSoundGrid.items
+                                delegate: Rectangle {
+                                    id: sCard
+                                    required property var modelData
+                                    readonly property bool isOn: Sounds[modelData.key] === true
+
+                                    width: Math.floor((sysSoundGrid.width - sysSoundGrid.columnSpacing) / 2)
+                                    height: 54
+                                    radius: 9
+                                    color: Theme.alpha(Theme._bgBase, 0.5)
+                                    border.width: 1
+                                    border.color: sCard.isOn ? Theme.borderAccent : Theme.border
+
+                                    // Left icon badge
+                                    Rectangle {
+                                        id: sBadge
+                                        x: 10
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 32; height: 32; radius: 8
+                                        color: sCard.isOn ? Theme.alpha(Theme.accentSolid, 0.14) : Theme.alpha(Theme.text, 0.05)
+                                        LucidIcon {
+                                            anchors.centerIn: parent
+                                            name: sCard.modelData.icon
+                                            fill: sCard.isOn ? 1 : 0
+                                            size: 16
+                                            color: sCard.isOn ? Theme.accentSolid : Theme.textFaint
+                                        }
+                                    }
+
+                                    // Title + sub
+                                    Column {
+                                        anchors.left: sBadge.right; anchors.leftMargin: 10
+                                        anchors.right: sActions.left; anchors.rightMargin: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 1
+                                        Text {
+                                            width: parent.width; elide: Text.ElideRight
+                                            text: sCard.modelData.title
+                                            color: Theme.text
+                                            font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true
+                                        }
+                                        Text {
+                                            width: parent.width; elide: Text.ElideRight
+                                            text: sCard.modelData.sub
+                                            color: Theme.textDim
+                                            font.family: Theme.fontFamily; font.pixelSize: 10
+                                        }
+                                    }
+
+                                    // Right: preview play button + switch
+                                    Row {
+                                        id: sActions
+                                        anchors.right: parent.right; anchors.rightMargin: 10
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 8
+
+                                        Rectangle {
+                                            width: 26; height: 26; radius: 7
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: playMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.22) : Theme.alpha(Theme.text, 0.06)
+                                            border.width: 1
+                                            border.color: playMa.containsMouse ? Theme.accentSolid : Theme.border
+
+                                            LucidIcon {
+                                                anchors.centerIn: parent
+                                                name: "play_arrow"
+                                                fill: 1
+                                                size: 14
+                                                color: playMa.containsMouse ? Theme.accentSolid : Theme.textDim
+                                            }
+                                            MouseArea {
+                                                id: playMa
+                                                anchors.fill: parent; hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: Sounds.sequence(sCard.modelData.preview, Sounds.volume)
+                                            }
+                                        }
+
+                                        SSwitch {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            interactive: true
+                                            checked: sCard.isOn
+                                            onToggled: v => Sounds.setOpt(sCard.modelData.key, v)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------------- NOTIFICATION & ALERT TONES ----------------
+            Column {
+                width: parent.width; spacing: 10
+                topPadding: 6
+                bottomPadding: 14
+
+                SectionTitle { text: "NOTIFICATION & ALERT TONES" }
+
+                Card {
+                    Column {
+                        width: parent.width; spacing: 12
+
+                        Item {
+                            width: parent.width; height: 32
+
+                            Column {
+                                anchors.left: parent.left
+                                anchors.right: notifSw.left; anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: "Notification Tone"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily; font.pixelSize: 13; font.bold: true
+                                }
+                                Text {
+                                    text: "Click any tone below to select and preview it live"
+                                    color: Theme.textDim
+                                    font.family: Theme.fontFamily; font.pixelSize: 11
+                                }
+                            }
+
+                            SSwitch {
+                                id: notifSw
+                                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                interactive: true
+                                checked: Sounds.notifEnabled
+                                onToggled: v => Sounds.setOpt("notifEnabled", v)
+                            }
+                        }
+
+                        Grid {
+                            id: toneGrid
+                            width: parent.width
+                            columns: 4
+                            columnSpacing: 8
+                            rowSpacing: 8
+                            opacity: Sounds.notifEnabled ? 1.0 : 0.42
+                            enabled: Sounds.notifEnabled
+
+                            Repeater {
+                                model: Sounds.notifSounds
+                                delegate: Rectangle {
+                                    id: tChip
+                                    required property var modelData
+                                    readonly property bool active: Sounds.notifSound === modelData.key
+
+                                    width: Math.floor((toneGrid.width - 3 * toneGrid.columnSpacing) / 4)
+                                    height: 34
+                                    radius: 8
+                                    color: tChip.active
+                                        ? Theme.alpha(Theme.accentSolid, 0.18)
+                                        : (tMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme._bgBase, 0.5))
+                                    border.width: 1
+                                    border.color: tChip.active
+                                        ? Theme.accentSolid
+                                        : (tMa.containsMouse ? Theme.borderAccent : Theme.border)
+
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 6
+                                        LucidIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: tChip.active ? "notifications_active" : "music_note"
+                                            fill: tChip.active ? 1 : 0
+                                            size: 13
+                                            color: tChip.active ? Theme.accentSolid : Theme.textDim
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: tChip.modelData.label
+                                            color: tChip.active ? Theme.accentSolid : Theme.text
+                                            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: tChip.active
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: tMa
+                                        anchors.fill: parent; hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            Sounds.setOpt("notifSound", tChip.modelData.key)
+                                            Sounds.play(tChip.modelData.key, Sounds.volume, 40)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Quick preview pills for Reminder & Alarm
+                        Row {
+                            spacing: 8
+                            opacity: Sounds.notifEnabled ? 1.0 : 0.42
+
+                            Repeater {
+                                model: [
+                                    { key: "reminder", icon: "calendar_month", label: "Preview Reminder" },
+                                    { key: "alarm",    icon: "alarm",          label: "Preview Alarm" }
+                                ]
+                                delegate: Rectangle {
+                                    id: extraChip
+                                    required property var modelData
+                                    height: 30
+                                    width: extraRow.implicitWidth + 20
+                                    radius: 8
+                                    color: exMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
+                                    border.width: 1
+                                    border.color: exMa.containsMouse ? Theme.accentSolid : Theme.border
+
+                                    Row {
+                                        id: extraRow
+                                        anchors.centerIn: parent
+                                        spacing: 6
+                                        LucidIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: extraChip.modelData.icon
+                                            size: 13
+                                            color: exMa.containsMouse ? Theme.accentSolid : Theme.textDim
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: extraChip.modelData.label
+                                            color: exMa.containsMouse ? Theme.accentSolid : Theme.textDim
+                                            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
+                                        }
+                                    }
+                                    MouseArea {
+                                        id: exMa
+                                        anchors.fill: parent; hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Sounds.play(extraChip.modelData.key, Sounds.volume, 40)
+                                    }
+                                }
+                            }
                         }
                     }
                 }

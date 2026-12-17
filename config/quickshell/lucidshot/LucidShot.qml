@@ -8,6 +8,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import ".."
+import "../sounds"
 
 Scope {
     id: root
@@ -247,6 +248,7 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "ok") return;
+                Sounds.event("capture", "capture", false);
                 if (shotSaveProc._andPin) {
                     pinBoard.add(shotSaveProc._out, shotSaveProc._screen,
                         shotSaveProc._logX, shotSaveProc._logY,

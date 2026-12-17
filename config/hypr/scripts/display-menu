@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -eu
 
-detect_output() {
-    local pattern="$1" fallback="$2" p name
-    for p in /sys/class/drm/card*-"$pattern"/status; do
-        [[ -f "$p" ]] || continue
+state_dir="$HOME/.config/quickshell/state"
+state_json="$state_dir/display.json"
+state_lua="$state_dir/display.lua"
+
+# Fast DRM connector detection (supports eDP-1, HDMI-A-1, DP-*, HDMI-A-2, ...)
+detect_laptop() {
+    local p name
+    for p in /sys/class/drm/card*-eDP-*/status; do
+        [[ -e "$p" ]] || continue
         name="$(basename "$(dirname "$p")")"
         name="${name#card*-}"
         if grep -qx connected "$p" 2>/dev/null; then
@@ -12,21 +17,43 @@ detect_output() {
             return 0
         fi
     done
-    printf '%s' "$fallback"
+    printf 'eDP-1'
 }
 
-laptop="$(detect_output 'eDP-*' 'eDP-1')"
-ext="$(detect_output 'HDMI-*' '')"
-if [[ -z "$ext" ]]; then
-    ext="$(detect_output 'DP-*' 'HDMI-A-1')"
-fi
+detect_external() {
+    local p name first_any=""
+    for p in /sys/class/drm/card*-*/status; do
+        [[ -e "$p" ]] || continue
+        name="$(basename "$(dirname "$p")")"
+        name="${name#card*-}"
+        case "$name" in
+            eDP-*|Writeback-*|LVDS-*) continue ;;
+        esac
+        [[ -z "$first_any" ]] && first_any="$name"
+        if grep -qx connected "$p" 2>/dev/null; then
+            printf '%s' "$name"
+            return 0
+        fi
+    done
+    printf '%s' "${first_any:-HDMI-A-1}"
+}
 
-state_dir="$HOME/.config/quickshell/state"
-state_json="$state_dir/display.json"
-state_lua="$state_dir/display.lua"
+connected() {
+    grep -qx connected /sys/class/drm/card*-"$1"/status 2>/dev/null
+}
 
-connected() { grep -qx connected /sys/class/drm/card*-"$1"/status 2>/dev/null; }
-active() { hyprctl -j monitors | jq -e --arg name "$1" 'any(.[]; .name == $name)' >/dev/null; }
+active() {
+    hyprctl -j monitors 2>/dev/null | grep -Fq "\"name\": \"$1\""
+}
+
+wait_active() {
+    local mon="$1" i
+    for ((i=0; i<35; i++)); do
+        active "$mon" && return 0
+        sleep 0.04
+    done
+    return 1
+}
 
 get_field() {
     local mon="$1" field="$2" fallback="$3"
@@ -42,12 +69,12 @@ get_field() {
 }
 
 save_state() {
-    local laptop_disabled="$1" ext_disabled="$2" main_mon="$3"
+    local laptop="$1" ext="$2" lap_dis="$3" ext_dis="$4" main_mon="$5" ext_mirror="${6:-}"
     mkdir -p "$state_dir"
-    python3 - "$state_json" "$state_lua" "$laptop" "$ext" "$laptop_disabled" "$ext_disabled" "$main_mon" << 'PY'
+    python3 - "$state_json" "$state_lua" "$laptop" "$ext" "$lap_dis" "$ext_dis" "$main_mon" "$ext_mirror" <<'PY'
 import json, os, sys
 
-json_path, lua_path, laptop, ext, lap_dis, ext_dis, main_mon = sys.argv[1:]
+json_path, lua_path, laptop, ext, lap_dis, ext_dis, main_mon, ext_mirror = sys.argv[1:]
 lap_dis = lap_dis == "true"
 ext_dis = ext_dis == "true"
 
@@ -63,10 +90,15 @@ if os.path.exists(json_path):
 
 mons = data.setdefault("monitors", {})
 mons.setdefault(laptop, {"transform": 0, "mode": "preferred", "scale": 1, "position": "0x0"})
-mons.setdefault(ext, {"transform": 0, "mode": "preferred", "scale": 1, "position": "auto-right"})
+mons.setdefault(ext, {"transform": 0, "mode": "preferred", "scale": 1, "position": "1920x0"})
 
 mons[laptop]["disabled"] = lap_dis
+mons[laptop].pop("mirror", None)
 mons[ext]["disabled"] = ext_dis
+if ext_mirror:
+    mons[ext]["mirror"] = ext_mirror
+else:
+    mons[ext].pop("mirror", None)
 data["main"] = main_mon
 
 with open(json_path, "w", encoding="utf-8") as f:
@@ -80,8 +112,10 @@ for name, cfg in mons.items():
     scale = cfg.get("scale", 1)
     transform = cfg.get("transform", 0)
     disabled = "true" if cfg.get("disabled", False) else "false"
+    mirror = cfg.get("mirror", "")
+    extra = f',mirror = "{mirror}"' if mirror else ""
     lines.append(
-        f'hl.monitor({{output = "{name}",mode = "{mode}",position = "{pos}",scale = {scale},transform = {transform},disabled = {disabled}}})'
+        f'hl.monitor({{output = "{name}",mode = "{mode}",position = "{pos}",scale = {scale},transform = {transform},disabled = {disabled}{extra}}})'
     )
 
 with open(lua_path, "w", encoding="utf-8") as f:
@@ -89,49 +123,199 @@ with open(lua_path, "w", encoding="utf-8") as f:
 PY
 }
 
-enable() {
-    local mon="$1" fallback_pos="$2"
+monitor_lua() {
+    local mon="$1" fallback_pos="$2" mirror="${3:-}"
     local mode pos scale transform
     mode=$(get_field "$mon" mode preferred)
     pos=$(get_field "$mon" position "$fallback_pos")
     scale=$(get_field "$mon" scale 1)
     transform=$(get_field "$mon" transform 0)
-    hyprctl eval "hl.monitor({output='$mon', mode='$mode', position='$pos', scale=$scale, transform=$transform, disabled=false})" >/dev/null
-    for ((i=0; i<20; i++)); do active "$mon" && return 0; sleep 0.1; done
-    notify-send "Màn hình" "Không bật được $mon"; return 1
+    if [[ -n "$mirror" ]]; then
+        printf 'hl.monitor({output="%s",mode="%s",position="%s",scale=%s,transform=%s,disabled=false,mirror="%s"})' \
+            "$mon" "$mode" "$pos" "$scale" "$transform" "$mirror"
+    else
+        printf 'hl.monitor({output="%s",mode="%s",position="%s",scale=%s,transform=%s,disabled=false,mirror=""})' \
+            "$mon" "$mode" "$pos" "$scale" "$transform"
+    fi
 }
 
-disable() {
-    local mon="$1" target="${2:-}"
-    if [[ -n "$target" ]]; then
-        local ws
-        while IFS= read -r ws; do
-            [[ -n "$ws" ]] && hyprctl dispatch moveworkspacetomonitor "$ws" "$target" >/dev/null 2>&1 || true
-        done < <(hyprctl -j workspaces 2>/dev/null | jq -r --arg m "$mon" '.[] | select(.monitor == $m and .id > 0) | .id' 2>/dev/null || true)
+move_workspaces() {
+    local from_mon="$1" to_mon="$2"
+    local batch="" ws
+    while IFS= read -r ws; do
+        [[ -n "$ws" ]] && batch+="dispatch moveworkspacetomonitor $ws $to_mon;"
+    done < <(hyprctl -j workspaces 2>/dev/null | jq -r --arg m "$from_mon" '.[] | select(.monitor == $m and .id > 0) | .id' 2>/dev/null || true)
+    if [[ -n "$batch" ]]; then
+        hyprctl --batch "$batch" >/dev/null 2>&1 || true
     fi
-    sleep 0.5
-    hyprctl eval "hl.monitor({output='$mon', disabled=true})" >/dev/null
 }
 
-if [[ ${1:-} == recover ]]; then
-    if ! connected "$ext" && connected "$laptop" && ! active "$laptop"; then
-        enable "$laptop" 0x0
-        save_state false true "$laptop"
-    fi
-    exit 0
-fi
+print_status() {
+    local laptop ext
+    laptop="$(detect_laptop)"
+    ext="$(detect_external)"
+    python3 - "$laptop" "$ext" <<'PY'
+import glob, json, os, subprocess, sys
 
-options=("Chỉ laptop")
-if connected "$ext"; then options+=("Chỉ màn rời ($ext)" "Dùng cả hai"); fi
-choice=$(printf '%s\n' "${options[@]}" | rofi -dmenu -i -no-custom -p 'Màn hình') || exit 0
-case "$choice" in
-    "Chỉ laptop")
-        enable "$laptop" 0x0 && disable "$ext" "$laptop" && save_state false true "$laptop"
+laptop, ext = sys.argv[1], sys.argv[2]
+
+def drm_connected(name):
+    for p in glob.glob(f"/sys/class/drm/card*-{name}/status"):
+        try:
+            if open(p).read().strip() == "connected":
+                return True
+        except Exception:
+            pass
+    return False
+
+mons = {}
+try:
+    raw = subprocess.check_output(["hyprctl", "monitors", "all", "-j"], text=True, timeout=2)
+    for m in json.loads(raw):
+        mons[m["name"]] = m
+except Exception:
+    pass
+
+def info(name):
+    m = mons.get(name, {})
+    conn = drm_connected(name)
+    dis = bool(m.get("disabled", True)) if m else True
+    act = bool(m) and not dis
+    w, h = m.get("width", 0), m.get("height", 0)
+    hz = m.get("refreshRate", 0)
+    mode = f"{w}×{h} · {round(hz)}Hz" if (w and h) else ""
+    desc = (m.get("description") or "").strip()
+    # Shorten noisy trailing serials
+    if len(desc) > 28:
+        desc = desc[:27].rstrip() + "…"
+    mirror_of = m.get("mirrorOf", "none") or "none"
+    return conn, act, mode, desc, mirror_of
+
+lap_conn, lap_act, lap_mode, lap_desc, lap_mir = info(laptop)
+ext_conn, ext_act, ext_mode, ext_desc, ext_mir = info(ext)
+
+if lap_act and ext_act:
+    cur = "mirror" if (ext_mir != "none" or lap_mir != "none") else "extend"
+elif ext_act and not lap_act:
+    cur = "external"
+else:
+    cur = "laptop"
+
+print(json.dumps({
+    "laptop": laptop,
+    "laptopConnected": lap_conn,
+    "laptopActive": lap_act,
+    "laptopMode": lap_mode,
+    "laptopDesc": lap_desc or "Màn hình tích hợp",
+    "external": ext,
+    "externalConnected": ext_conn,
+    "externalActive": ext_act,
+    "externalMode": ext_mode,
+    "externalDesc": ext_desc or ext,
+    "currentMode": cur,
+}))
+PY
+}
+
+apply_mode() {
+    local mode="$1"
+    local laptop ext
+    laptop="$(detect_laptop)"
+    ext="$(detect_external)"
+
+    case "$mode" in
+        laptop)
+            save_state "$laptop" "$ext" false true "$laptop" ""
+            hyprctl eval "$(monitor_lua "$laptop" 0x0 "")" >/dev/null
+            if ! wait_active "$laptop"; then
+                notify-send "Màn hình" "Không bật được $laptop"
+                return 1
+            fi
+            if active "$ext"; then
+                move_workspaces "$ext" "$laptop"
+                sleep 0.08
+                hyprctl eval "hl.monitor({output='$ext', disabled=true})" >/dev/null
+            fi
+            ;;
+        external)
+            if ! connected "$ext"; then
+                notify-send "Màn hình" "Chưa cắm màn hình ngoài ($ext)"
+                return 1
+            fi
+            save_state "$laptop" "$ext" true false "$ext" ""
+            hyprctl eval "$(monitor_lua "$ext" 1920x0 "")" >/dev/null
+            if ! wait_active "$ext"; then
+                notify-send "Màn hình" "Không bật được $ext"
+                return 1
+            fi
+            if active "$laptop"; then
+                move_workspaces "$laptop" "$ext"
+                sleep 0.08
+                hyprctl eval "hl.monitor({output='$laptop', disabled=true})" >/dev/null
+            fi
+            ;;
+        extend)
+            if ! connected "$ext"; then
+                notify-send "Màn hình" "Chưa cắm màn hình ngoài ($ext)"
+                return 1
+            fi
+            save_state "$laptop" "$ext" false false "$ext" ""
+            hyprctl eval "$(monitor_lua "$laptop" 0x0 ""); $(monitor_lua "$ext" 1920x0 "")" >/dev/null
+            wait_active "$laptop" || true
+            wait_active "$ext" || true
+            ;;
+        mirror)
+            if ! connected "$ext"; then
+                notify-send "Màn hình" "Chưa cắm màn hình ngoài ($ext)"
+                return 1
+            fi
+            save_state "$laptop" "$ext" false false "$laptop" "$laptop"
+            hyprctl eval "$(monitor_lua "$laptop" 0x0 ""); $(monitor_lua "$ext" auto "$laptop")" >/dev/null
+            wait_active "$laptop" || true
+            wait_active "$ext" || true
+            ;;
+        *)
+            echo "Unknown display mode: $mode" >&2
+            return 1
+            ;;
+    esac
+}
+
+case "${1:-}" in
+    status)
+        print_status
         ;;
-    "Chỉ màn rời ($ext)")
-        connected "$ext" && enable "$ext" auto-right && connected "$ext" && disable "$laptop" "$ext" && save_state true false "$ext"
+    recover)
+        laptop="$(detect_laptop)"
+        ext="$(detect_external)"
+        if ! connected "$ext" && connected "$laptop" && ! active "$laptop"; then
+            save_state "$laptop" "$ext" false true "$laptop" ""
+            hyprctl eval "$(monitor_lua "$laptop" 0x0 "")" >/dev/null
+            wait_active "$laptop" || true
+        fi
         ;;
-    "Dùng cả hai")
-        enable "$laptop" 0x0 && connected "$ext" && enable "$ext" auto-right && save_state false false "$ext"
+    laptop|external|extend|mirror)
+        apply_mode "$1"
+        ;;
+    apply)
+        apply_mode "${2:-laptop}"
+        ;;
+    "")
+        # Open native Quickshell DisplaySwitcher overlay
+        if qs ipc call display toggle >/dev/null 2>&1; then
+            exit 0
+        fi
+        # Minimal fallback if Quickshell isn't running
+        laptop="$(detect_laptop)"
+        ext="$(detect_external)"
+        options=("Chỉ laptop")
+        connected "$ext" && options+=("Mở rộng (Cả 2 màn)" "Nhân bản (Mirror)" "Chỉ màn ngoài ($ext)")
+        choice=$(printf '%s\n' "${options[@]}" | rofi -dmenu -i -no-custom -p 'Màn hình') || exit 0
+        case "$choice" in
+            "Chỉ laptop") apply_mode laptop ;;
+            "Mở rộng"*) apply_mode extend ;;
+            "Nhân bản"*) apply_mode mirror ;;
+            "Chỉ màn ngoài"*) apply_mode external ;;
+        esac
         ;;
 esac

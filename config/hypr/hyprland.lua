@@ -4,10 +4,10 @@
 ---- MY PROGRAMS ----
 
 mainMod    = "SUPER"
-terminal = "env GLFW_IM_MODULE=ibus kitty -1 -o linux_display_server=x11"
+terminal   = "kitty -1"
 menu       = "rofi -show drun"
 fileManager = "nautilus --new-window"
-browser    = "brave"
+browser    = "brave-browser-stable"
 
 -- Overrides written by Quickshell (Settings > Configs): mainMod, browser.
 -- Must load before keybinds.lua, which reads these globals when binding.
@@ -24,13 +24,14 @@ end
 ---- AUTOSTART ----
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_IM_MODULE QT_IM_MODULES XMODIFIERS XCURSOR_SIZE HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER")
     hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
     hl.exec_cmd("env -u LD_LIBRARY_PATH ~/.local/bin/hypridle")
     hl.exec_cmd("fcitx5 -d --replace")
     -- hl.exec_cmd("dunst") replaced with quickshell
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- hl.exec_cmd("nm-applet")
-    hl.exec_cmd('rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db" && (wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & wait)')
+    hl.exec_cmd('sh -c \'rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db"; setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1; setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1\'')
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
     hl.exec_cmd("~/.config/hypr/scripts/live-wallpaper-pause.sh")
@@ -45,8 +46,11 @@ hl.env("XMODIFIERS", "@im=fcitx")
 hl.env("QT_IM_MODULE", "fcitx")
 hl.env("QT_IM_MODULES", "wayland;fcitx")
 hl.env("XCURSOR_SIZE", "14")
+hl.env("HYPRCURSOR_SIZE", "14")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("BROWSER", browser)
 
 ---- INPUT ----
 
@@ -55,6 +59,8 @@ hl.config({
         kb_layout = "us",
         follow_mouse = 1,
         sensitivity = 0.5,
+        repeat_rate = 38,
+        repeat_delay = 280,
         touchpad = {
             natural_scroll = false,
             tap_to_click = true,
@@ -115,8 +121,8 @@ hl.config({
         key_press_enables_dpms = true,
     },
     render = {
-        direct_scanout = 1,
-        new_render_scheduling = false,
+        direct_scanout = 2,
+        new_render_scheduling = true,
     },
     xwayland = {
         force_zero_scaling = true,
@@ -141,17 +147,27 @@ end
 
 require("monitors")
 require("keybinds")
-require("look")
 require("rules")
 do
-    local f = os.getenv("HOME") .. "/.config/quickshell/state/look.lua"
-    local fh = io.open(f, "r")
+    local home = os.getenv("HOME") or ""
+    local look_state = home .. "/.config/quickshell/state/look.lua"
+    local fh = io.open(look_state, "r")
     if fh then
         fh:close()
-        local ok, err = pcall(dofile, f)
-        if not ok then print("state/look.lua failed: " .. tostring(err)) end
+        local ok, err = pcall(dofile, look_state)
+        if not ok then
+            print("state/look.lua failed: " .. tostring(err))
+            require("look")
+        end
+    else
+        require("look")
+    end
+
+    local border_state = home .. "/.config/quickshell/state/border.lua"
+    local bf = io.open(border_state, "r")
+    if bf then
+        bf:close()
+        local ok, err = pcall(dofile, border_state)
+        if not ok then print("state/border.lua failed: " .. tostring(err)) end
     end
 end
-
--- Set the resolved browser so xdg-settings and CLI apps follow prefs.lua cleanly.
-hl.env("BROWSER", browser)

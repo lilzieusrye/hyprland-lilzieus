@@ -181,14 +181,9 @@ Scope {
                                               y + h + margin - f.height))
     }
 
-    function openSettings() { settingsOpen = true }
-
-    function closeSettings() {
-        settingsOpen = false
-        saveState()
-    }
-
-    function toggleSettings() { settingsOpen ? closeSettings() : openSettings() }
+    function openSettings() {}
+    function closeSettings() { settingsOpen = false }
+    function toggleSettings() {}
 
     // debounced: scrolling / dragging / sliders never write the file on every tick
     function saveState() {
@@ -423,7 +418,7 @@ Scope {
                     MouseArea {
                         id: dragArea
                         anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        acceptedButtons: Qt.LeftButton
                         cursorShape: win.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
                         property real pressX: 0
@@ -446,10 +441,6 @@ Scope {
                         }
 
                         onPressed: function (mouse) {
-                            if (mouse.button === Qt.RightButton) {
-                                root.toggleSettings()
-                                return
-                            }
                             const p = dragArea.mapToItem(area, mouse.x, mouse.y)
                             pressX = p.x
                             pressY = p.y
@@ -628,173 +619,4 @@ Scope {
         }
     }
 
-    // ---- settings window: only exists while open ----
-    LazyLoader {
-        active: root.settingsOpen
-
-        PanelWindow {
-            id: settingsWin
-
-            color: "transparent"
-            implicitWidth: 380
-            implicitHeight: Math.min(600, (screen?.height ?? 800) * 0.85)
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 10
-                color: Theme.bg
-                border.width: 1
-                border.color: Theme.alpha(Theme.text, 0.12)
-            }
-
-            FocusScope {
-                anchors.fill: parent
-                focus: true
-                Keys.onEscapePressed: root.closeSettings()
-
-                Item {
-                    id: head
-                    anchors.top: parent.top
-                    width: parent.width
-                    height: 54
-
-                    Text {
-                        x: 20; y: 10
-                        text: "Recorder OSD settings"
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: Theme.text
-                    }
-                    Text {
-                        x: 20; y: 31
-                        text: "Drag | Scroll"
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 10
-                        color: Theme.textDim
-                    }
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 16
-                        y: 8
-                        width: 26; height: 26
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: "×"
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 22
-                        color: closeArea.containsMouse ? Theme.text : Theme.textDim
-                        MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: root.closeSettings() }
-                    }
-                }
-
-                // everything between header and footer scrolls (mouse wheel / drag)
-                Flickable {
-                    id: flick
-                    anchors.top: head.bottom
-                    anchors.bottom: foot.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    contentWidth: width
-                    contentHeight: rowsCol.height + 12
-                    clip: true
-                    flickableDirection: Flickable.VerticalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-                    Component.onCompleted: root.settingsFlick = flick
-                    Component.onDestruction: if (root.settingsFlick === flick) root.settingsFlick = null
-
-                    Column {
-                        id: rowsCol
-                        x: 20
-                        width: flick.width - 40
-
-                        Repeater {
-                            model: root.settingRows
-
-                            delegate: Loader {
-                                id: rowLoader
-                                required property var modelData
-
-                                width: rowsCol.width
-                                height: item ? item.height : 0
-                                sourceComponent: modelData.type === "header" ? headerC
-                                               : modelData.type === "slider" ? sliderC
-                                               : toggleC
-
-                                Component {
-                                    id: headerC
-                                    CustomizationSettings.SectionHeader {
-                                        host: root
-                                        text: rowLoader.modelData.label
-                                    }
-                                }
-                                Component {
-                                    id: sliderC
-                                    CustomizationSettings.SliderRow {
-                                        host: root
-                                        key: rowLoader.modelData.key
-                                        label: rowLoader.modelData.label
-                                    }
-                                }
-                                Component {
-                                    id: toggleC
-                                    CustomizationSettings.ToggleRow {
-                                        host: root
-                                        key: rowLoader.modelData.key
-                                        label: rowLoader.modelData.label
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Item {
-                    id: foot
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: 56
-
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: Theme.alpha(Theme.text, 0.08)
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        id: resetAllBtn
-                        host: root
-                        x: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Reset all"
-                        enabled: root.modified
-                        onClicked: root.resetAll()
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        host: root
-                        x: resetAllBtn.x + resetAllBtn.width + 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Reset position"
-                        enabled: root.moved
-                        onClicked: root.resetPosition()
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        host: root
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Done"
-                        primary: true
-                        onClicked: root.closeSettings()
-                    }
-                }
-            }
-        }
-    }
 }

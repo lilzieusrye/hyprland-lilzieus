@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
+import "sounds"
 
 Scope {
     id: root
@@ -26,28 +27,27 @@ Scope {
     readonly property int topGap: 30         // default distance from the top edge
     readonly property int keepVisible: 40    // px that must stay on screen when dragged
 
-    // ---- settings (right-click the OSD, or `qs ipc call screenshot settings`) ----
-    // radius and imageRadius share the same default on purpose.
+    // ---- defaults baked from user's live screenshotosd-state.json ----
     readonly property var numSpec: ({
-        uiScale:     { min: 50,   max: 200,  def: 85,   step: 5,   unit: " %" },
-        osdWidth:    { min: 240,  max: 600,  def: 320,  step: 10,  unit: " px" },
+        uiScale:     { min: 50,   max: 200,  def: 135,  step: 5,   unit: " %" },
+        osdWidth:    { min: 240,  max: 600,  def: 240,  step: 10,  unit: " px" },
         osdHeight:   { min: 56,   max: 200,  def: 70,   step: 2,   unit: " px" },
         radius:      { min: 0,    max: 100,  def: 20,   step: 1,   unit: " px" },
         thumbSize:   { min: 24,   max: 150,  def: 60,   step: 2,   unit: " px" },
         imageRadius: { min: 0,    max: 75,   def: 20,   step: 1,   unit: " px" },
         textSize:    { min: 9,    max: 28,   def: 13,   step: 1,   unit: " px" },
         bgOpacity:   { min: 0,    max: 100,  def: 60,   step: 5,   unit: " %" },
-        showMs:      { min: 1000, max: 8000, def: 2200, step: 200, unit: " ms" },
+        showMs:      { min: 1000, max: 8000, def: 1000, step: 200, unit: " ms" },
         animMs:      { min: 0,    max: 500,  def: 150,  step: 25,  unit: " ms" }
     })
     readonly property var numKeys: Object.keys(numSpec)
 
     readonly property var boolDefaults: ({
-        showThumb: true,
+        showThumb: false,
         showDetail: false,
         showBorder: false,
-        hoverPause: true,
-        kbOsd: true
+        hoverPause: false,
+        kbOsd: false
     })
     readonly property var boolKeys: Object.keys(boolDefaults)
 
@@ -96,8 +96,8 @@ Scope {
         { type: "toggle", key: "kbOsd",       label: "Show on layout change" }
     ]
 
-    property real offsetX: 0
-    property real offsetY: 0
+    property real offsetX: -388.14
+    property real offsetY: 212.02
 
     property int uiScale: numSpec.uiScale.def
     readonly property real k: uiScale / 100
@@ -219,27 +219,9 @@ Scope {
         }
     }
 
-    function openSettings() {
-        if (!showing) {
-            // show a placeholder so there is something to tweak
-            kind = "screenshot"
-            cancelled = false
-            imagePath = ""
-            showing = true
-        }
-        hideTimer.stop()
-        settingsOpen = true
-    }
-
-    function closeSettings() {
-        settingsOpen = false
-        dragging = false
-        saveState()
-        hideTimer.interval = 1200
-        hideTimer.restart()
-    }
-
-    function toggleSettings() { settingsOpen ? closeSettings() : openSettings() }
+    function openSettings() {}
+    function closeSettings() { settingsOpen = false; dragging = false }
+    function toggleSettings() {}
 
     readonly property bool isKb: kind === "keyboard"
     readonly property bool isMic: kind === "mic"
@@ -316,6 +298,7 @@ Scope {
     IpcHandler {
         target: "screenshot"
         function notify(path: string): void {
+            Sounds.event("capture", "capture", false)
             root.showOsd(path)
         }
         function cancelled(): void {
@@ -511,7 +494,7 @@ Scope {
                 id: dragArea
                 anchors.fill: parent
                 hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                acceptedButtons: Qt.LeftButton
                 cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
                 property real pressX: 0
@@ -526,10 +509,6 @@ Scope {
                 }
 
                 onPressed: mouse => {
-                    if (mouse.button === Qt.RightButton) {
-                        root.toggleSettings()
-                        return
-                    }
                     var p = dragArea.mapToItem(null, mouse.x, mouse.y)
                     pressX = p.x
                     pressY = p.y
@@ -551,172 +530,4 @@ Scope {
         }
     }
 
-    // ---- settings window: only exists while open -----------------------------
-    LazyLoader {
-        active: root.settingsOpen
-
-        PanelWindow {
-            id: settingsWin
-            screen: win.screen
-
-            color: "transparent"
-            implicitWidth: 380
-            implicitHeight: Math.min(560, (screen?.height ?? 800) * 0.85)
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 10
-                color: Theme.bg
-                border.width: 1
-                border.color: Theme.alpha(Theme.text, 0.12)
-            }
-
-            FocusScope {
-                anchors.fill: parent
-                focus: true
-                Keys.onEscapePressed: root.closeSettings()
-
-                Item {
-                    id: head
-                    anchors.top: parent.top
-                    width: parent.width
-                    height: 54
-
-                    Text {
-                        x: 20; y: 10
-                        text: "OSD settings"
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: Theme.text
-                    }
-                    Text {
-                        x: 20; y: 31
-                        text: "Drag the OSD to move it. Double-click resets."
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 10
-                        color: Theme.textDim
-                    }
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 16
-                        y: 8
-                        width: 26; height: 26
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: "×"
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 22
-                        color: closeArea.containsMouse ? Theme.text : Theme.textDim
-                        MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: root.closeSettings() }
-                    }
-                }
-
-                // everything between header and footer scrolls (mouse wheel / drag)
-                Flickable {
-                    id: flick
-                    anchors.top: head.bottom
-                    anchors.bottom: foot.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    contentWidth: width
-                    contentHeight: rowsCol.height + 12
-                    clip: true
-                    flickableDirection: Flickable.VerticalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-                    Component.onCompleted: root.settingsFlick = flick
-                    Component.onDestruction: if (root.settingsFlick === flick) root.settingsFlick = null
-                    Column {
-                        id: rowsCol
-                        x: 20
-                        width: flick.width - 40
-
-                        Repeater {
-                            model: root.settingRows
-
-                            delegate: Loader {
-                                id: rowLoader
-                                required property var modelData
-
-                                width: rowsCol.width
-                                height: item ? item.height : 0
-                                sourceComponent: modelData.type === "header" ? headerC
-                                               : modelData.type === "slider" ? sliderC
-                                               : toggleC
-
-                                Component {
-                                    id: headerC
-                                    CustomizationSettings.SectionHeader {
-                                        host: root
-                                        text: rowLoader.modelData.label
-                                    }
-                                }
-                                Component {
-                                    id: sliderC
-                                    CustomizationSettings.SliderRow {
-                                        host: root
-                                        key: rowLoader.modelData.key
-                                        label: rowLoader.modelData.label
-                                    }
-                                }
-                                Component {
-                                    id: toggleC
-                                    CustomizationSettings.ToggleRow {
-                                        host: root
-                                        key: rowLoader.modelData.key
-                                        label: rowLoader.modelData.label
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                Item {
-                    id: foot
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: 56
-
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: Theme.alpha(Theme.text, 0.08)
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        id: resetAllBtn
-                        host: root
-                        x: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Reset all"
-                        enabled: root.modified
-                        onClicked: root.resetAll()
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        host: root
-                        x: resetAllBtn.x + resetAllBtn.width + 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Reset position"
-                        enabled: root.moved
-                        onClicked: root.resetPosition()
-                    }
-
-                    CustomizationSettings.ActionButton {
-                        host: root
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        label: "Done"
-                        primary: true
-                        onClicked: root.closeSettings()
-                    }
-                }
-            }
-        }
-    }
 }

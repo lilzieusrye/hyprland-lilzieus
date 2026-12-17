@@ -1,6 +1,6 @@
 {
   "animations": "auto",
-  "effects": "off",
+  "effects": "moderate",
   "qsOpacityFollow": true,
   "look": {
     "expandUndersized": false,
@@ -16,9 +16,9 @@
     "rounding": 20,
     "blurSize": 4,
     "blurPasses": 1,
-    "blurVibrancy": 0.2,
-    "blurNoise": 0.0117,
-    "blurContrast": 0.8916,
+    "blurVibrancy": 0,
+    "blurNoise": 0,
+    "blurContrast": 1,
     "blurBrightness": 1,
     "blurVibrancyDarkness": 0,
     "blurIgnoreOpacity": true,

@@ -20,9 +20,9 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "quickshell|sidepanel" },
+    match = { namespace = "^sidepanel$" },
     blur = true,
-    ignore_alpha = 0.01,
+    ignore_alpha = 0.1,
 })
 --hl.window_rule({
 --    name = "brave",
@@ -97,7 +97,7 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "workspace-overview|lucidshot-cards|lucidshot-rec" },
+    match = { namespace = "workspace-overview|lucidshot-cards|lucidshot-rec|display-switcher" },
     blur = true,
     ignore_alpha = 0.01,
 })

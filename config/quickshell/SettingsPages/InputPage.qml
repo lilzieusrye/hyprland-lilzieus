@@ -301,7 +301,7 @@ Item {
                 if (type === "bool" && o.int !== undefined) next[key] = o.int !== 0
                 else if (type === "number" && o.float !== undefined) next[key] = o.float
                 else if (type === "number" && o.int !== undefined) next[key] = o.int
-                else if (type === "string" && o.str !== undefined) next[key] = o.str
+                else if (type === "string" && o.str !== undefined) next[key] = (o.str === "[[EMPTY]]" ? "" : o.str)
             } catch (error) {}
         }
         if (next["accel_profile"] === "") next["accel_profile"] = "adaptive"

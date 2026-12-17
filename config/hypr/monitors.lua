@@ -3,8 +3,8 @@
 -- Find your monitor names with:  hyprctl monitors
 
 -- 1. Catch-all rule: every connected output (eDP-*, HDMI-*, DP-*, ...)
---    uses its preferred mode, placed automatically, scale 1.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+--    uses its highest refresh rate mode, placed automatically, scale 1.
+hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1 })
 
 -- 2. Optional per-machine overrides written by the Quickshell display settings.
 local home = os.getenv("HOME")
@@ -29,7 +29,7 @@ end
 if has_drm_match("/sys/class/drm/card*-eDP-*/status")
    and not has_drm_match("/sys/class/drm/card*-HDMI-*/status")
    and not has_drm_match("/sys/class/drm/card*-DP-*/status") then
-    hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false })
+    hl.monitor({ output = "eDP-1", mode = "highrr", position = "0x0", scale = 1, disabled = false })
 end
 
 hl.on("monitor.removed", function(m)

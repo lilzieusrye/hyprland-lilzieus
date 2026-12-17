@@ -18,10 +18,25 @@ hl.config({
     decoration = {
         rounding = 20,
         blur = {
-            enabled = false,
+            enabled = true,
+            size = 4,
+            passes = 1,
+            noise = 0,
+            contrast = 1,
+            brightness = 1,
+            vibrancy = 0,
+            vibrancy_darkness = 0,
+            ignore_opacity = true,
+            new_optimizations = true,
+            special = false,
+            popups = false,
+            variant = "kawase",
+            proportional = false,
         },
         shadow = {
-            enabled = false,
+            enabled = true,
+            range = 4,
+            render_power = 3,
         },
     },
     animations = {
@@ -36,4 +51,4 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "easeOut
 hl.animation({ leaf = "border", enabled = true, speed = 3, bezier = "default" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "default", style = "slidevert" })
-hl.layer_rule({ name = "qs", match = { namespace = "^(quickshell|notifications|powermenu|powermenu-settings|mediaosd|mediaosd-settings|recorder-osd|todo|wheel|colorpicker|colorpicker-editor)$" }, blur = false, blur_popups = false, ignore_alpha = 0.1 })
+hl.layer_rule({ name = "qs", match = { namespace = "^(quickshell|notifications|powermenu|powermenu-settings|mediaosd|mediaosd-settings|recorder-osd|todo|wheel|colorpicker|colorpicker-editor)$" }, blur = true, blur_popups = false, ignore_alpha = 0.1 })

@@ -356,7 +356,7 @@ Item {
         const layerBlur = fxOn && l.blurLayers
         stmts.push("hl.layer_rule({ name = \"qs\", match = { namespace = \"^(quickshell|notifications|powermenu|powermenu-settings|mediaosd|mediaosd-settings|recorder-osd|todo|wheel|colorpicker|colorpicker-editor)$\" }, blur = "
         + (layerBlur ? "true" : "false")
-        + ", blur_popups = " + (layerBlur ? "true" : "false")
+        + ", blur_popups = false"
         + ", ignore_alpha = " + round2(effectiveBlurAlpha) + " })")
         return stmts
     }
@@ -477,7 +477,7 @@ Item {
     }
     Process {
         id: rofiSync
-        command: ["python3", Quickshell.env("HOME") + "/.config/43pr/bin/theme.py", "apply"]
+        command: ["python3", Quickshell.env("HOME") + "/.config/lilzieus/bin/theme.py", "apply"]
     }
     function syncRofiBorder(v) {
         rofiSync.environment = ({ BORDER_OPACITY: String(round2(v)) })

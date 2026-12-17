@@ -12,6 +12,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import "icons"
+import "sounds"
 Scope {
     id: root
     readonly property var defaults: ({
@@ -702,7 +703,7 @@ Scope {
     StatsSubscription { active: root.barVisible && root.isOn("ram");  keys: ["mem"] }
     StatsSubscription { active: root.barVisible && root.isOn("gpu");  keys: ["gpu"] }
     StatsSubscription { active: root.barVisible && (root.isOn("cputemp") || root.isOn("gputemp")); keys: ["temp"] }
-    StatsSubscription { active: root.barVisible && root.isOn("netspeed"); keys: ["net"]; fast: true }
+    StatsSubscription { active: root.barVisible && root.isOn("netspeed"); keys: ["net"] }
     readonly property int cpuUsage: Math.round(SystemStats.cpuUsage)
     readonly property int memPercent: Math.round(SystemStats.memPercent)
     readonly property real memUsedG: SystemStats.memUsedG; readonly property real memTotalG: SystemStats.memTotalG
@@ -880,7 +881,7 @@ Scope {
     readonly property string notifTip: (notifCount > 0 ? "Notifications: " + notifCount : "No notifications")
                                        + (notifDnd ? " · Do Not Disturb" : "")
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/43pr/notifications.json"; printErrors: false; watchChanges: true
+        path: Quickshell.env("HOME") + "/.cache/lilzieus/notifications.json"; printErrors: false; watchChanges: true
         onFileChanged: reload()
         onLoaded: {
             try { root.notifCount = JSON.parse(text()).length; }
@@ -939,6 +940,7 @@ Scope {
         const step = Math.max(1, cfg.brightStep);
         const next = Math.max(1, Math.min(100, snapStep(Math.round(brightness * 100), step, dir)));
         brightness = next / 100;
+        Sounds.feedback("brightness", "brightnessTick", 120);
         Quickshell.execDetached(["busctl", "call", "org.freedesktop.login1",
             "/org/freedesktop/login1/session/auto", "org.freedesktop.login1.Session",
             "SetBrightness", "ssu", "backlight", backlightDevice,

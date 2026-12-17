@@ -52,12 +52,12 @@ Item {
     // ── Profiles (saved wallpaper + theme) ────────────────────────────
     // ADJUST: path to the wallpaper picker's commands.sh
     property string wallpaperScript: Quickshell.env("HOME") + "/.config/quickshell/hyprquickpaper/commands.sh"
-    readonly property string profilesDir: Quickshell.env("HOME") + "/.config/43pr/profiles"
+    readonly property string profilesDir: Quickshell.env("HOME") + "/.config/lilzieus/profiles"
     // Shell state folder, and the files in it that every profile snapshots.
     // Add / remove names here to change what a profile stores.
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     // Palette theme.py generated from the wallpaper (copied into a profile saved with color generation on)
-    readonly property string paletteFile: Quickshell.env("HOME") + "/.cache/43pr/palette.json"
+    readonly property string paletteFile: Quickshell.env("HOME") + "/.cache/lilzieus/palette.json"
     // What a profile can save: [key, button label, state files]. All on by default.
     readonly property var profileGroups: [
         ["wallpaper", "WALLPAPER", []],                               // no state file: handled separately
@@ -83,7 +83,7 @@ Item {
                 files = files.concat(page.profileGroups[i][2])
         return files
     }
-    property string currentWallpaper: ""    // read from ~/.cache/43pr/last-wallpaper
+    property string currentWallpaper: ""    // read from ~/.cache/lilzieus/last-wallpaper
     property bool namingProfile: false      // true while the profile name prompt is open
     property string profileMsg: ""          // error / status line under the prompt
 
@@ -135,7 +135,7 @@ Item {
         Quickshell.execDetached([
             "/bin/sh",
             "-c",
-            "python3 \"$HOME/.config/43pr/bin/theme.py\" " + themeCommand
+            "python3 \"$HOME/.config/lilzieus/bin/theme.py\" " + themeCommand
         ])
 
         // Re-read state.json shortly after, so the buttons reflect the new
@@ -152,7 +152,7 @@ Item {
     FileView {
         id: stateView
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state"))
-              + "/43pr/state.json"
+              + "/lilzieus/state.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -175,7 +175,7 @@ Item {
     // Current wallpaper path, written by commands.sh on every wallpaper change
     FileView {
         id: lastWallpaperView
-        path: Quickshell.env("HOME") + "/.cache/43pr/last-wallpaper"
+        path: Quickshell.env("HOME") + "/.cache/lilzieus/last-wallpaper"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -202,7 +202,7 @@ Item {
     }
 
     // ── Theme file editing ────────────────────────────────────────────
-    readonly property string themesDir: Quickshell.env("HOME") + "/.config/43pr/themes"
+    readonly property string themesDir: Quickshell.env("HOME") + "/.config/lilzieus/themes"
 
     function themePath(id) {
         return page.themesDir + "/" + id + ".toml"
@@ -525,7 +525,7 @@ function parseTheme(text) {
             copier.command = [
                 "/bin/sh", "-c",
                 "[ -e \"$2\" ] && exit 2; [ -f \"$3\" ] || exit 3; "
-                + "python3 \"$HOME/.config/43pr/bin/theme.py\" new \"$1\" current",
+                + "python3 \"$HOME/.config/lilzieus/bin/theme.py\" new \"$1\" current",
                 "sh", id, page.themePath(id), page.paletteFile
             ]
         } else {
@@ -605,7 +605,7 @@ function parseTheme(text) {
     ListModel { id: themeModel }        // roles: label, command
     property bool themeDragging: false
     property var themeOrder: []         // saved order (list of commands)
-    readonly property string themeOrderPath: Quickshell.env("HOME") + "/.config/43pr/theme-order.json"
+    readonly property string themeOrderPath: Quickshell.env("HOME") + "/.config/lilzieus/theme-order.json"
     readonly property var builtinThemes: [
         ["MONOCHROME", "default"], ["SLATE", "preset slate"], ["GRAPHITE", "preset graphite"],
         ["NORD", "preset nord"], ["ARCTIC", "preset arctic"], ["METAL", "preset metal"],
@@ -661,7 +661,7 @@ function parseTheme(text) {
     }
 
     // ── Profiles: save / apply / delete (wallpaper + theme) ───────────
-    // Each profile is ~/.config/43pr/profiles/<name>.json:
+    // Each profile is ~/.config/lilzieus/profiles/<name>.json:
     //   { "wallpaper": "/path/to/file", "preset": "<theme id>" }
     // Saved state files of a profile live next to it in <name>.d/
     function profilePath(id) {
@@ -732,22 +732,22 @@ function parseTheme(text) {
         if (profileApplier.running) return
         profileApplier.command = [
             "/bin/sh", "-c",
-            "mkdir -p \"$HOME/.cache/43pr\"; log=\"$HOME/.cache/43pr/profile-apply.log\"; "
+            "mkdir -p \"$HOME/.cache/lilzieus\"; log=\"$HOME/.cache/lilzieus/profile-apply.log\"; "
             + "{ echo \"== apply $(date +%T): $4\"; "
             // 1. state files FIRST (fast, cannot be blocked by the wallpaper/theme steps).
             // atomic replace: copy to a temp name, then mv, so watchers get a clean event
             + "if [ -d \"$4\" ]; then "
             + "for f in \"$4\"/*; do [ -f \"$f\" ] || continue; b=$(basename \"$f\"); "
-            + "cp -- \"$f\" \"$5/.$b.43pr-tmp\" && mv -f -- \"$5/.$b.43pr-tmp\" \"$5/$b\" && echo \"restored $b\"; done; "
+            + "cp -- \"$f\" \"$5/.$b.lilzieus-tmp\" && mv -f -- \"$5/.$b.lilzieus-tmp\" \"$5/$b\" && echo \"restored $b\"; done; "
             + "qs ipc call theme reloadHub 2>&1 || echo 'ipc reloadHub failed (add it to Theme.qml)'; "
             + "[ -f \"$4/look.lua\" ] && hyprctl reload >/dev/null 2>&1; "
             + "else echo \"NO saved state files at $4 (re-save this profile)\"; fi; "
             // 2. wallpaper, 3. colors
             + "[ -n \"$2\" ] && bash \"$1\" \"$2\" outer 1 notheme; "
             + "if [ \"$6\" = 1 ] && [ -f \"$4/theme/palette.json\" ]; then "
-            + "python3 \"$HOME/.config/43pr/bin/theme.py\" palette \"$4/theme/palette.json\" --wallpaper \"$2\"; "
-            + "elif [ \"$3\" = default ]; then python3 \"$HOME/.config/43pr/bin/theme.py\" default; "
-            + "elif [ -n \"$3\" ]; then python3 \"$HOME/.config/43pr/bin/theme.py\" preset \"$3\"; fi; "
+            + "python3 \"$HOME/.config/lilzieus/bin/theme.py\" palette \"$4/theme/palette.json\" --wallpaper \"$2\"; "
+            + "elif [ \"$3\" = default ]; then python3 \"$HOME/.config/lilzieus/bin/theme.py\" default; "
+            + "elif [ -n \"$3\" ]; then python3 \"$HOME/.config/lilzieus/bin/theme.py\" preset \"$3\"; fi; "
             + "} 2>&1 | tee -a \"$log\"; exit 0",
             "sh", page.wallpaperScript, wallpaper, preset,
             page.profileFilesPath(id), page.stateDir, generated ? "1" : "0"

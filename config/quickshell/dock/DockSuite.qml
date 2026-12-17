@@ -21,13 +21,14 @@ Scope {
 
     property var clients: []
     property string activeAddr: ""
+    property bool hasFullscreen: false
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     readonly property string cfgPath: stateDir + "/dock.json"
     readonly property string pinsPath: stateDir + "/dock-pins.json"
 
-    // Stereo FFT band count fed to cava (72 L + 72 R, smoothly interpolated to ~274 visual bars)
-    readonly property int desiredBands: 144
+    // Stereo FFT band count fed to cava (32 L + 32 R, smoothly interpolated to ~112 visual bars)
+    readonly property int desiredBands: 64
 
     function stripDesktop(id) {
         return String(id || "").trim().replace(/\.desktop$/i, "");
@@ -307,20 +308,27 @@ Scope {
         }
     }
 
-    // ---- Reactive Hyprland client + active window tracking ----
+    // ---- Reactive Hyprland client + active window + fullscreen tracking ----
     Process {
         id: clientPoller
-        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\""]
+        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n---MONS---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\" \"$(hyprctl monitors -j)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const raw = text;
-                const sep = "\n---ACTIVE---\n";
-                const idx = raw.indexOf(sep);
-                const clientsJson = idx >= 0 ? raw.slice(0, idx) : raw;
-                const activeJson = idx >= 0 ? raw.slice(idx + sep.length) : "";
+                const sepA = "\n---ACTIVE---\n";
+                const sepM = "\n---MONS---\n";
+                const idxA = raw.indexOf(sepA);
+                const idxM = raw.indexOf(sepM);
+                const clientsJson = idxA >= 0 ? raw.slice(0, idxA) : raw;
+                const activeJson = idxA >= 0 ? raw.slice(idxA + sepA.length, idxM >= 0 ? idxM : raw.length) : "";
+                const monsJson = idxM >= 0 ? raw.slice(idxM + sepM.length) : "";
+                let parsedClients = [];
                 try {
                     const parsed = JSON.parse(clientsJson);
-                    if (Array.isArray(parsed)) suite.clients = parsed;
+                    if (Array.isArray(parsed)) {
+                        suite.clients = parsed;
+                        parsedClients = parsed;
+                    }
                 } catch (e) {}
                 try {
                     const act = JSON.parse(activeJson);
@@ -328,13 +336,33 @@ Scope {
                 } catch (e) {
                     suite.activeAddr = "";
                 }
+                let fs = false;
+                try {
+                    const mons = JSON.parse(monsJson);
+                    if (Array.isArray(mons)) {
+                        const actWs = {};
+                        for (let i = 0; i < mons.length; i++) {
+                            const id = mons[i] && mons[i].activeWorkspace ? mons[i].activeWorkspace.id : null;
+                            if (id !== null && id !== undefined) actWs[id] = true;
+                        }
+                        for (let i = 0; i < parsedClients.length; i++) {
+                            const c = parsedClients[i];
+                            if (c && c.mapped && !c.hidden && Number(c.fullscreen || 0) > 0
+                                && c.workspace && actWs[c.workspace.id]) {
+                                fs = true;
+                                break;
+                            }
+                        }
+                    }
+                } catch (e) {}
+                suite.hasFullscreen = fs;
             }
         }
     }
 
     Timer {
         id: refreshDebounce
-        interval: 45
+        interval: 120
         onTriggered: suite.refreshClients()
     }
 
@@ -345,7 +373,7 @@ Scope {
             if (n === "openwindow" || n === "closewindow" || n === "activewindow"
                 || n === "activewindowv2" || n === "movewindow" || n === "movewindowv2"
                 || n === "workspace" || n === "workspacev2" || n === "focusedmon"
-                || n === "fullscreen" || n === "changefloatingmode" || n === "windowtitlev2") {
+                || n === "fullscreen" || n === "changefloatingmode") {
                 refreshDebounce.restart();
             }
         }
@@ -355,6 +383,7 @@ Scope {
     CavaEngine {
         id: cava
         enabled: suite.waveEnabled
+        paused: suite.hasFullscreen
         bands: suite.desiredBands
     }
 

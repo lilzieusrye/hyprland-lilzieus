@@ -3,6 +3,7 @@
 sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 
 update() {
+    [[ -f "$HOME/.cache/lilzieus/last-live" ]] || return
     pgrep -x mpvpaper >/dev/null || return
     local fs
     fs=$(jq -n \

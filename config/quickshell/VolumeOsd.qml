@@ -27,11 +27,11 @@ Scope {
     readonly property int toolsHeight: 28
 
     readonly property var numSpec: ({
-        mediaScale:    { min: 20,  max: 200,   def: 70,   step: 2,   unit: "%" },
-        volScale:      { min: 20,  max: 200,   def: 80,   step: 5,   unit: "%" },
+        mediaScale:    { min: 20,  max: 200,   def: 100,  step: 2,   unit: "%" },
+        volScale:      { min: 20,  max: 200,   def: 100,  step: 5,   unit: "%" },
         mediaWidth:    { min: 200, max: 1000,  def: 420,  step: 10,  unit: "px" },
         portraitWidth: { min: 120, max: 700,   def: 260,  step: 10,  unit: "px" },
-        flyoutWidth:   { min: 120, max: 800,   def: 320,  step: 10,  unit: "px" },
+        flyoutWidth:   { min: 120, max: 800,   def: 350,  step: 10,  unit: "px" },
         artSize:       { min: 16,  max: 200,   def: 52,   step: 4,   unit: "px" },
         cardRadius:    { min: 0,   max: 80,    def: 24,   step: 2,   unit: "px" },
         barCount:      { min: 2,   max: 128,   def: 24,   step: 2,   unit: "" },
@@ -41,38 +41,39 @@ Scope {
         barFps:        { min: 5,   max: 144,   def: 30,   step: 5,   unit: " fps" },
         barSensitivity:{ min: 20,  max: 300,   def: 100,  step: 10,  unit: "%" },
         mediaTimeout:  { min: 250, max: 60000, def: 3000, step: 250, unit: "s" },
-        volTimeout:    { min: 100, max: 30000, def: 1200, step: 100, unit: "s" },
-        flyoutHeight:  { min: 20,  max: 60,    def: 28,   step: 2,   unit: "px" },
+        volTimeout:    { min: 100, max: 30000, def: 1500, step: 100, unit: "s" },
+        flyoutHeight:  { min: 20,  max: 60,    def: 30,   step: 2,   unit: "px" },
         flyoutRadius:  { min: 0,   max: 40,    def: 40,   step: 2,   unit: "px", full: true },
         flyoutIconSize:{ min: 10,  max: 40,    def: 20,   step: 1,   unit: "px" },
-        flyoutTextSize:{ min: 8,   max: 24,    def: 12,   step: 1,   unit: "px" },
+        flyoutTextSize:{ min: 8,   max: 24,    def: 15,   step: 1,   unit: "px" },
         flyoutTrack:   { min: 2,   max: 16,    def: 5,    step: 1,   unit: "px" },
         flyoutPad:     { min: 4,   max: 40,    def: 20,   step: 2,   unit: "px" },
         fadeMs:        { min: 0,   max: 1500,  def: 150,  step: 25,  unit: " ms" },
         bgOpacity:     { min: 0,   max: 100,   def: 45,   step: 5,   unit: "%" },
-        flyoutBgOpacity: { min: 0, max: 100,   def: 45,   step: 5,   unit: "%" },
+        flyoutBgOpacity: { min: 0, max: 100,   def: 50,   step: 5,   unit: "%" },
         artOpacity:    { min: 0,   max: 100,   def: 45,   step: 5,   unit: "%" },
         barOpacity:    { min: 0,   max: 100,   def: 65,   step: 5,   unit: "%" },
         barDimOpacity: { min: 0,   max: 100,   def: 40,   step: 5,   unit: "%" },
         mediaTextSize: { min: 8,   max: 28,    def: 13,   step: 1,   unit: "px" },
         borderOpacity: { min: 0,   max: 100,   def: 32,   step: 1,   unit: "%" },
-        controlsSize:  { min: 50,  max: 200,   def: 90,   step: 5,   unit: "%" },
+        controlsSize:  { min: 50,  max: 200,   def: 100,  step: 5,   unit: "%" },
         controlsOpacity: { min: 0, max: 100,   def: 70,   step: 5,   unit: "%" }
     })
     readonly property var numKeys: Object.keys(numSpec)
 
     readonly property var boolDefaults: ({
-        volOsd: true, mediaOsd: true, brightOsd: true,
+        volOsd: true, mediaOsd: false, brightOsd: true,
         flyoutIcon: true, flyoutPercent: true, flyoutBorder: false,
         showTips: false, showTitle: true, showArtist: true, showBar: true, showVisualizer: true,
         trackChangeOsd: true, showArt: false, showControls: true, musicOnly: true, artistBelow: false,
-        portrait: false, showBorder: true, controlsBorder: true
+        portrait: true, showBorder: true, controlsBorder: true
     })
     readonly property var boolKeys: Object.keys(boolDefaults)
     readonly property var posKeys: ["offsetX", "offsetY", "volOffsetX", "volOffsetY", "brightOffsetX", "brightOffsetY"]
 
-    property real offsetX: 0; property real offsetY: 0; property real volOffsetX: 0; property real volOffsetY: 0
-    property real brightOffsetX: 0; property real brightOffsetY: 0
+    property real offsetX: 633.7; property real offsetY: 613.8
+    property real volOffsetX: -16.93; property real volOffsetY: 933.55
+    property real brightOffsetX: -14; property real brightOffsetY: 967.55
 
     // Settings window: remembered position (offset from screen centre) and zoom (%).
     // Saved in the same state file, but deliberately NOT part of "Reset all" /
@@ -540,19 +541,10 @@ Scope {
 
     function triggerMediaOsd() { if (ready && mediaOsd) showMediaOsd() }
 
-    // Settings show ALL cards at once (the ones that are switched off are dimmed).
-    function openSettings() {
-        pendingShow = false; settingsOpen = true; showBright = false; showMedia = true; showing = true
-        focusKind = "media"
-        hideTimer.restart()
-    }
-
-    function closeSettings() {
-        settingsOpen = false; dragging = false
-        if (!mediaOsd) showing = false      // the media card was only up for the preview
-        else hideTimer.restart()
-    }
-    function toggleSettings() { settingsOpen ? closeSettings() : openSettings() }
+    // Settings popup removed (live settings baked as defaults)
+    function openSettings() {}
+    function closeSettings() { settingsOpen = false; dragging = false }
+    function toggleSettings() {}
     function togglePinned() { pinned = !pinned; hideTimer.restart() }
     function closeAll() { settingsOpen = false; dragging = false; showing = false }
 
@@ -1298,575 +1290,6 @@ Scope {
         }
     }
 
-    // ---- settings window: only exists while settings are open -------------
-    // The window itself covers the whole screen (transparent, input mask = the
-    // panel only), exactly like the OSD window, so the panel can be dragged
-    // anywhere without moving a layer-shell surface around.
-    //
-    // Every size below is multiplied by `u` (= ui * Theme.settingsScale * zoom), exactly like the
-    // wallpaper picker's menu, so all menus scale together. The controls come
-    // from CustomizationSettings.qml.
-    //
-    // Sections: each section has a clickable header (chevron on the right) that
-    // folds its body. Fold state is stored in root.collapsedSections. Folded
-    // bodies are invisible, so Tab skips the controls inside them.
-    //
-    // Mouse: drag the header (or the empty part of the footer) to move the
-    // window; Shift + scroll zooms it (50 - 200 %); double-click the header /
-    // footer to reset position and zoom. Position and zoom are remembered.
-    //
-    // Keyboard: every toggle, slider and footer button is Tab-focusable (Qt's
-    // normal focus chain, in visual order). Tab / Shift+Tab or Up / Down move
-    // between controls, Left / Right (PgUp / PgDn for bigger steps, Home / End
-    // for min / max) adjust a focused slider, Space / Enter flips a toggle or
-    // presses a button, and the page auto-scrolls to keep the focused control
-    // in view. Esc or C closes the window.
-    LazyLoader {
-        active: root.settingsOpen
-
-        PanelWindow {
-            id: settingsWin
-
-            readonly property real ui: (screen?.height ?? 1080) / 1080
-            readonly property real u: ui * root.settingsScale * (root.settingsZoom / 100)
-
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "mediaosd-settings"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
-            // Only the panel receives input; everything else passes through.
-            // While dragging the header / footer, the whole window takes input so a
-            // fast cursor can't outrun the panel.
-            mask: Region { item: (headDrag.pressed || footDrag.pressed) ? sScene : panel }
-
-            // Shares the scale with the reusable components (they read host.menuUi).
-            Binding { target: root; property: "menuUi"; value: settingsWin.u }
-
-            // Keep the panel reachable after a resolution change / zoom.
-            function reclamp() {
-                root.setSettingsPosition(root.setOffsetX, root.setOffsetY,
-                                         sScene.width, sScene.height, panel.width, panel.height)
-            }
-
-            // Shift + wheel: 10 % per notch (smooth-scroll devices accumulate smoothly).
-            // Some compositors turn Shift+wheel into a horizontal scroll, so accept both axes.
-            function zoomBy(e) {
-                var d = e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x
-                if (d === 0) return
-                root.zoomSettings(d / 120 * 10)
-                reclamp()
-            }
-
-            // Header / footer drag. Positions are measured in sScene coordinates, which
-            // don't move while the panel does, so the drag stays stable.
-            property real dragPressX: 0; property real dragPressY: 0
-            property real dragStartX: 0; property real dragStartY: 0
-
-            function dragStart(area, mouse) {
-                var p = area.mapToItem(sScene, mouse.x, mouse.y)
-                dragPressX = p.x; dragPressY = p.y
-                dragStartX = root.setOffsetX; dragStartY = root.setOffsetY
-            }
-
-            function dragMove(area, mouse) {
-                var p = area.mapToItem(sScene, mouse.x, mouse.y)
-                root.setSettingsPosition(dragStartX + (p.x - dragPressX), dragStartY + (p.y - dragPressY),
-                                         sScene.width, sScene.height, panel.width, panel.height)
-            }
-
-            Component.onCompleted: Qt.callLater(settingsWin.reclamp)
-
-            Item {
-                id: sScene
-                anchors.fill: parent
-
-                Item {
-                    id: panel
-                    width: 440 * settingsWin.u
-                    height: Math.min(600 * settingsWin.u, (settingsWin.screen?.height ?? 800) * 0.85)
-                    x: (sScene.width - width) / 2 + root.setOffsetX
-                    y: (sScene.height - height) / 2 + root.setOffsetY
-
-                    // Shift + scroll over the frame / header / footer.
-                    WheelHandler {
-                        acceptedModifiers: Qt.ShiftModifier
-                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onWheel: e => settingsWin.zoomBy(e)
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: root.th.radius * settingsWin.u
-                        color: Theme.bg
-                        border.width: 1
-                        border.color: Theme.alpha(Theme.text, 0.12)
-                    }
-
-                    FocusScope {
-                        anchors.fill: parent
-                        focus: true
-                        Keys.onEscapePressed: root.closeSettings()
-
-                        // Fallback keys, only reached when the focused control did not
-                        // handle the key (or nothing is focused yet): scrolling and C.
-                        // Tab / Shift+Tab are deliberately NOT handled here so Qt's focus
-                        // chain moves between controls.
-                        Keys.onPressed: function (event) {
-                            var maxY = Math.max(0, flick.contentHeight - flick.height)
-                            var step = 48 * settingsWin.u
-                            var page = flick.height * 0.9
-                            var dy = 0
-
-                            switch (event.key) {
-                            case Qt.Key_Down:     dy = step;  break
-                            case Qt.Key_Up:       dy = -step; break
-                            case Qt.Key_PageDown: dy = page;  break
-                            case Qt.Key_PageUp:   dy = -page; break
-                            case Qt.Key_Home:     flick.contentY = 0;    event.accepted = true; return
-                            case Qt.Key_End:      flick.contentY = maxY; event.accepted = true; return
-                            case Qt.Key_C:        root.closeSettings();  event.accepted = true; return
-                            default: return   // Tab, Escape etc. are handled elsewhere
-                            }
-                            flick.contentY = Math.max(0, Math.min(maxY, flick.contentY + dy))
-                            event.accepted = true
-                        }
-
-                        Item {
-                            id: head
-                            anchors.top: parent.top
-                            width: parent.width
-                            height: 54 * settingsWin.u
-
-                            // Drag handle (declared first so the close button stays on top).
-                            MouseArea {
-                                id: headDrag
-                                anchors.fill: parent
-                                acceptedButtons: Qt.LeftButton
-                                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                onPressed: mouse => settingsWin.dragStart(headDrag, mouse)
-                                onPositionChanged: mouse => { if (pressed) settingsWin.dragMove(headDrag, mouse) }
-                                onReleased: root.saveState()
-                                onCanceled: root.saveState()
-                                onDoubleClicked: root.resetSettingsWindow()
-                            }
-
-                            Text {
-                                x: 20 * settingsWin.u; y: 10 * settingsWin.u
-                                text: "OSD settings"
-                                font.family: root.th.fontFamily
-                                font.pixelSize: root.th.textSizeSection * settingsWin.u
-                                font.bold: true
-                                color: Theme.text
-                            }
-                            Text {
-                                x: 20 * settingsWin.u; y: 31 * settingsWin.u
-                                text: "Drag · Tab · Shift+scroll"
-                                font.family: root.th.fontFamily
-                                font.pixelSize: root.th.textSizeSmall * settingsWin.u
-                                color: Theme.textDim
-                            }
-                            Text {
-                                anchors.right: parent.right
-                                anchors.rightMargin: 20 * settingsWin.u
-                                y: 10 * settingsWin.u
-                                width: 24 * settingsWin.u; height: 24 * settingsWin.u
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                                text: "×"
-                                font.family: root.th.fontFamily
-                                font.pixelSize: 22 * settingsWin.u
-                                color: closeArea.containsMouse ? Theme.text : Theme.textDim
-                                MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: root.closeSettings() }
-                            }
-                        }
-
-                        Flickable {
-                            id: flick
-                            anchors { top: head.bottom; bottom: foot.top; left: parent.left; right: parent.right }
-                            anchors.topMargin: 4 * settingsWin.u
-                            contentWidth: width
-                            contentHeight: contentCol.height + 12 * settingsWin.u
-                            clip: true
-                            flickableDirection: Flickable.VerticalFlick
-                            boundsBehavior: Flickable.StopAtBounds
-
-                            // Shift + scroll over the content zooms instead of scrolling.
-                            WheelHandler {
-                                acceptedModifiers: Qt.ShiftModifier
-                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                                onWheel: e => settingsWin.zoomBy(e)
-                            }
-
-                            Column {
-                                id: contentCol
-                                x: 20 * settingsWin.u
-                                width: flick.width - 48 * settingsWin.u
-
-                                // ---------------- SHOW OSDS ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrShow.height
-                                    CustomizationSettings.SectionHeader { id: hdrShow; host: root; text: "Show OSDs" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("show") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("show") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("show")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.ToggleRow { host: root; key: "volOsd"; label: "Volume" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "mediaOsd"; label: "Media" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "brightOsd"; label: "Brightness" }
-                                }
-
-                                // ---------------- GLOBAL ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrGlobal.height
-                                    CustomizationSettings.SectionHeader { id: hdrGlobal; host: root; text: "Global" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("global") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("global") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("global")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.ToggleRow { host: root; key: "showTips"; label: "Tooltips" }
-                                    CustomizationSettings.SliderRow { host: root; key: "fadeMs"; label: "Animation" }
-                                }
-
-                                // ---------------- VOLUME & BRIGHTNESS ----------------
-                                // Volume and brightness are the same kind of card, so they share these settings.
-                                Item {
-                                    width: contentCol.width; height: hdrVol.height
-                                    CustomizationSettings.SectionHeader { id: hdrVol; host: root; text: "Volume & brightness" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("vol") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("vol") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("vol")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.SliderRow { host: root; key: "volScale"; label: "Scale"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "volTimeout"; label: "Hide after"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutWidth"; label: "Width"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutHeight"; label: "Height"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutRadius"; label: "Corner radius"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutBgOpacity"; label: "Background"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutIconSize"; label: "Icon size"; enabled: root.flyoutIcon && (root.volOsd || root.brightOsd) }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutTextSize"; label: "Text size"; enabled: root.flyoutPercent && (root.volOsd || root.brightOsd) }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutTrack"; label: "Bar thickness"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "flyoutPad"; label: "Side padding"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.ToggleRow { host: root; key: "flyoutIcon"; label: "Icon"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.ToggleRow { host: root; key: "flyoutPercent"; label: "Percentage"; enabled: root.volOsd || root.brightOsd }
-                                    CustomizationSettings.ToggleRow { host: root; key: "flyoutBorder"; label: "Border"; enabled: root.volOsd || root.brightOsd }
-                                }
-
-                                // ---------------- MEDIA ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrMedia.height
-                                    CustomizationSettings.SectionHeader { id: hdrMedia; host: root; text: "Media" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("media") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("media") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("media")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.SliderRow { host: root; key: "mediaScale"; label: "Scale"; enabled: root.mediaOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "mediaTimeout"; label: "Hide after"; enabled: root.mediaOsd }
-                                    CustomizationSettings.ToggleRow { host: root; key: "musicOnly"; label: "Music only" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "trackChangeOsd"; label: "On track change" }
-                                }
-
-                                // ---------------- MEDIA CONTENT ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrContent.height
-                                    CustomizationSettings.SectionHeader { id: hdrContent; host: root; text: "Media content" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("content") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("content") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("content")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.ToggleRow { host: root; key: "showArt"; label: "Album art" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showTitle"; label: "Title" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showArtist"; label: "Artist" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showControls"; label: "Controls" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "controlsBorder"; label: "Controls border"; enabled: root.showControls }
-                                    CustomizationSettings.SliderRow { host: root; key: "controlsSize"; label: "Controls size"; enabled: root.showControls }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showBar"; label: "Visualizer & bar" }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showVisualizer"; label: "Visualizer"; enabled: root.showBar }
-                                    CustomizationSettings.SliderRow { host: root; key: "mediaTextSize"; label: "Text size"; enabled: root.showTitle || root.showArtist }
-                                }
-
-                                // ---------------- MEDIA LAYOUT ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrLayout.height
-                                    CustomizationSettings.SectionHeader { id: hdrLayout; host: root; text: "Media layout" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("layout") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("layout") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("layout")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.ToggleRow { host: root; key: "portrait"; label: "Portrait" }
-                                    CustomizationSettings.ToggleRow {
-                                        host: root
-                                        key: "artistBelow"
-                                        label: "Artist below"
-                                        checked: root.artistBelow || root.portrait
-                                        enabled: !root.portrait && root.showTitle && root.showArtist
-                                    }
-                                    CustomizationSettings.ToggleRow { host: root; key: "showBorder"; label: "Border" }
-                                    CustomizationSettings.SliderRow { host: root; key: root.portrait ? "portraitWidth" : "mediaWidth"; label: "Width" }
-                                    CustomizationSettings.SliderRow { host: root; key: "artSize"; label: "Art size"; enabled: root.showArt && !root.portrait }
-                                    CustomizationSettings.SliderRow { host: root; key: "cardRadius"; label: "Corner radius" }
-                                }
-                                // ---------------- COLORS (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrColors.height
-                                    CustomizationSettings.SectionHeader { id: hdrColors; host: root; text: "Colors" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("colors") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("colors") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("colors")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "mediaBgColor"; label: "Media background" }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "mediaBorderColor"; label: "Media border"; enabled: root.showBorder }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "titleColor"; label: "Title"; enabled: root.showTitle }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "artistColor"; label: "Artist"; enabled: root.showArtist }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "controlsColor"; label: "Controls"; enabled: root.showControls }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "barColor"; label: "Visualizer & bar"; enabled: root.showBar }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutBgColor"; label: "Flyout background" }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutBorderColor"; label: "Flyout border"; enabled: root.flyoutBorder }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutIconColor"; label: "Flyout icon"; enabled: root.flyoutIcon }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutBarColor"; label: "Flyout bar" }
-                                    CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutTextColor"; label: "Flyout text"; enabled: root.flyoutPercent }
-                                }
-                                // ---------------- MEDIA OPACITY (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrOpacity.height
-                                    CustomizationSettings.SectionHeader { id: hdrOpacity; host: root; text: "Media opacity" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("opacity") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("opacity") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("opacity")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.SliderRow { host: root; key: "bgOpacity"; label: "Background"; enabled: root.mediaOsd }
-                                    CustomizationSettings.SliderRow { host: root; key: "artOpacity"; label: "Album art"; enabled: root.showArt }
-                                    CustomizationSettings.SliderRow { host: root; key: "barOpacity"; label: "Bars played"; enabled: root.showBar }
-                                    CustomizationSettings.SliderRow { host: root; key: "barDimOpacity"; label: "Bars remaining"; enabled: root.showBar }
-                                    CustomizationSettings.SliderRow { host: root; key: "controlsOpacity"; label: "Controls"; enabled: root.showControls }
-                                    CustomizationSettings.SliderRow { host: root; key: "borderOpacity"; label: "Borders" }
-                                }
-
-                                // ---------------- MEDIA VISUALIZER (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrViz.height
-                                    CustomizationSettings.SectionHeader { id: hdrViz; host: root; text: "Media visualizer" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("viz") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("viz") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Grid {
-                                    visible: !root.isCollapsed("viz")
-                                    width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
-                                    CustomizationSettings.SliderRow { host: root; key: "barCount"; label: "Bars"; enabled: root.showBar && root.showVisualizer }
-                                    CustomizationSettings.SliderRow { host: root; key: "barSpacing"; label: "Spacing"; enabled: root.showBar && root.showVisualizer }
-                                    CustomizationSettings.SliderRow { host: root; key: "barHeight"; label: "Height"; enabled: root.showBar }
-                                    CustomizationSettings.SliderRow { host: root; key: "barRadius"; label: "Round"; enabled: root.showBar }
-                                    CustomizationSettings.SliderRow { host: root; key: "barFps"; label: "Frame rate"; enabled: root.showBar && root.showVisualizer }
-                                    CustomizationSettings.SliderRow { host: root; key: "barSensitivity"; label: "Sensitivity"; enabled: root.showBar && root.showVisualizer }
-                                }
-                                // ---------------- POSITION ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrPos.height
-                                    CustomizationSettings.SectionHeader { id: hdrPos; host: root; text: "Position" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("pos") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("pos") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
-                                Flow {
-                                    visible: !root.isCollapsed("pos")
-                                    width: parent.width
-                                    spacing: 8 * settingsWin.u
-                                    CustomizationSettings.ActionButton { host: root; label: "Reset media position"; enabled: root.mediaMoved; onClicked: root.resetPos("media") }
-                                    CustomizationSettings.ActionButton { host: root; label: "Reset volume position"; enabled: root.volMoved; onClicked: root.resetPos("vol") }
-                                    CustomizationSettings.ActionButton { host: root; label: "Reset brightness position"; enabled: root.brightMoved; onClicked: root.resetPos("bright") }
-                                }
-                            }
-                        }
-
-                        // Scrollbar lives outside the Flickable content so it doesn't scroll away.
-                        Rectangle {
-                            visible: flick.contentHeight > flick.height
-                            x: flick.x + flick.width - 14 * settingsWin.u
-                            y: flick.y
-                            width: 4 * settingsWin.u
-                            height: flick.height
-                            radius: 2 * settingsWin.u
-                            color: Theme.alpha(Theme.text, 0.08)
-                        }
-
-                        Rectangle {
-                            id: sbHandle
-                            visible: flick.contentHeight > flick.height
-                            x: flick.x + flick.width - 14 * settingsWin.u
-                            width: 4 * settingsWin.u
-                            radius: 2 * settingsWin.u
-                            height: Math.max(24 * settingsWin.u, flick.height * flick.visibleArea.heightRatio)
-                            y: flick.y + flick.visibleArea.yPosition * flick.height
-                            color: Theme.text
-                            opacity: (sbArea.containsMouse || sbArea.pressed || flick.moving) ? 0.7 : 0.3
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                            MouseArea {
-                                id: sbArea
-                                anchors.fill: parent
-                                anchors.margins: -5 * settingsWin.u
-                                hoverEnabled: true
-
-                                // Drive contentY instead of drag.target (which would break the y binding).
-                                property real grabY: 0
-
-                                onPressed: mouse => {
-                                    grabY = mapToItem(flick, mouse.x, mouse.y).y - flick.visibleArea.yPosition * flick.height
-                                }
-                                onPositionChanged: mouse => {
-                                    if (!pressed) return
-                                    var span = flick.height - sbHandle.height
-                                    if (span <= 0) return
-                                    var r = Math.max(0, Math.min(1, (mapToItem(flick, mouse.x, mouse.y).y - grabY) / span))
-                                    flick.contentY = r * (flick.contentHeight - flick.height)
-                                }
-                            }
-                        }
-
-                        Item {
-                            id: foot
-                            anchors.bottom: parent.bottom
-                            width: parent.width
-                            height: 50 * settingsWin.u
-
-                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.08) }
-
-                            // Empty footer space is a drag handle too (buttons sit on top).
-                            MouseArea {
-                                id: footDrag
-                                anchors.fill: parent
-                                acceptedButtons: Qt.LeftButton
-                                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                onPressed: mouse => settingsWin.dragStart(footDrag, mouse)
-                                onPositionChanged: mouse => { if (pressed) settingsWin.dragMove(footDrag, mouse) }
-                                onReleased: root.saveState()
-                                onCanceled: root.saveState()
-                                onDoubleClicked: root.resetSettingsWindow()
-                            }
-
-                            CustomizationSettings.ActionButton {
-                                host: root
-                                x: 20 * settingsWin.u
-                                anchors.verticalCenter: parent.verticalCenter
-                                label: "Reset all"
-                                enabled: root.modified
-                                onClicked: root.resetAll()
-                            }
-
-                            CustomizationSettings.ActionButton {
-                                host: root
-                                anchors.right: parent.right
-                                anchors.rightMargin: 20 * settingsWin.u
-                                anchors.verticalCenter: parent.verticalCenter
-                                label: "Done"
-                                primary: true
-                                onClicked: root.closeSettings()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     // ---- OSD-only components (not shared with the settings menus) ----------
     component OsdCard: Rectangle {
         id: card
@@ -1985,7 +1408,7 @@ Scope {
         property real pressX: 0; property real pressY: 0; property real startX: 0; property real startY: 0
 
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton
         cursorShape: host.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
         function finish() {
@@ -1995,10 +1418,6 @@ Scope {
         }
 
         onPressed: mouse => {
-            if (mouse.button === Qt.RightButton) {
-                host.toggleSettings()
-                return
-            }
             var p = da.mapToItem(da.scene, mouse.x, mouse.y)
             pressX = p.x; pressY = p.y
             host.beginDrag(da.kind)          // bakes the preview shift into the offset first

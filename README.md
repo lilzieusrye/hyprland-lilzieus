@@ -28,9 +28,10 @@ Sau khi cài xong:
 ## Bao gồm những gì
 
 - **Prebuilt binaries (Ubuntu 26.04 x86_64):** `Hyprland 0.57.2`, `quickshell` (`qs`), `awww`, `hypridle`, `matugen`, `mpvpaper` (tự động `patchelf` `RUNPATH` thành `$ORIGIN/../lib` khi cài).
-- **Tách riêng khỏi GNOME:** dùng `XDG_CONFIG_HOME` & `DCONF_PROFILE` riêng tại `~/.local/share/lilzieus-session`, backup config cũ vào `~/.config-backup-lilzieus-*`.
-- **Tối ưu mượt trên Intel/AMD:** tắt blur/shadow nặng, bật `vfr`, tắt spam debug log, tự bỏ qua đổi hình nền khi đang fullscreen, chuyển workspace + delay `0.5s` trước khi tắt màn rời.
-- **Tự nhận phần cứng & app:** tự nhận cổng màn hình `eDP-*` / `HDMI-*` / `DP-*` và trình duyệt sẵn có (`brave` / `chrome` / `firefox`).
+- **Tách riêng khỏi GNOME:** dùng `XDG_CONFIG_HOME` & `DCONF_PROFILE` riêng tại `~/.local/share/lilzieus-session`, tự đồng bộ biến môi trường vào `dbus`/`systemd --user`, backup config cũ vào `~/.config-backup-lilzieus-*`.
+- **Tối ưu mượt & nhẹ trên Intel/AMD:** tự bật tần số quét tối đa (`highrr`), bật `new_render_scheduling` + `direct_scanout = 2` (chỉ game) + `vfr`, tinh chỉnh blur nhẹ GPU, chạy `kitty` native Wayland, bật Intel VA-API cho Brave (`brave-flags.conf`), `AudioWave` chạy PipeWire 30fps siêu nhẹ và tự tạm dừng khi fullscreen, tinh chỉnh `repeat_rate`/`repeat_delay` nhạy hơn.
+- **Kèm sẵn bộ 47 hình nền chất lượng cao:** tự copy vào `~/Pictures/Wallpapers` khi chạy `./install.sh`, tự bỏ qua đổi hình nền khi đang fullscreen.
+- **Tự nhận phần cứng & app:** tự nhận cổng màn hình `eDP-*` / `HDMI-*` / `DP-*` (kèm overlay `DisplaySwitcher` qua `SUPER + P`), hệ thống âm thanh phản hồi (`sounds/`), và trình duyệt sẵn có (`brave` / `chrome` / `firefox`).
 - **Tích hợp sẵn bộ công cụ Quickshell đồng bộ theme:**
   - **Workspace Overview (`SUPER + G`):** lưới toàn màn hình tự tối ưu diện tích hiện live preview (`ScreencopyView`) toàn bộ workspace, click nhảy nhanh, kéo thả chuyển/swap cửa sổ, chuột giữa hoặc nút `×` đóng nhanh.
   - **Quickshell Launcher (`SUPER + A` / `SUPER + V`):** giao diện phẳng cỡ lớn gồm 3 chế độ `APPS` (fuzzy search + MRU + nhảy tới cửa sổ đang mở), `CLIP` (`cliphist` kèm ảnh thumbnail & preview lớn), `THEME` (27 preset + Dark/Light + Matugen).
@@ -49,15 +50,16 @@ Sau khi cài xong:
 | Vuốt 3 ngón trái / phải | Chuyển workspace kế tiếp / trước đó (1 workspace mỗi lần vuốt) |
 | `SUPER + SHIFT + S` / `Print` | Mở LucidShot (Chụp / Vẽ / Ghim nổi / Quay màn hình + GIF) |
 | `SUPER + B` | Mở trình duyệt |
-| `SUPER + X` | Mở quản lý file (`nautilus`) |
+| `SUPER + D` | Mở quản lý file (`nautilus`) |
 | `SUPER + E` | Bật/ẩn ngăn kéo Scratchpad Text Editor floating góc trái (đối xứng `kitty`, mở song song được) |
 | `SUPER + Q` | Đóng cửa sổ |
 | `SUPER + F` | Toàn màn hình |
 | `SUPER + Space` | Bật/tắt floating |
 | `SUPER + S` | Mở cài đặt giao diện Quickshell |
-| `SUPER + N` | Mở Side Panel |
+| `SUPER + N` | Mở Side Panel & Thông báo |
 | `SUPER + P` | Chuyển chế độ màn hình (laptop / màn rời / cả hai) |
-| `SUPER + Tab` | Khóa màn hình |
+| `SUPER + L` | Khóa màn hình |
+| `SUPER + SHIFT + X` | Chuyển bộ gõ (`fcitx5` / XKB layout) |
 | `SUPER + ALT + W` | Đổi hình nền ngẫu nhiên |
 
 ## Gõ tiếng Việt (Fcitx5 + Unikey)

@@ -350,7 +350,7 @@ Scope {
         }
         if (item.kind === "theme_action") {
             Quickshell.execDetached(["sh", "-c",
-                "T=\"$HOME/.config/lilzieus/bin/theme.py\"; [ -f \"$T\" ] || T=\"$HOME/.config/43pr/bin/theme.py\"; python3 \"$T\" \"$1\"",
+                "python3 \"$HOME/.config/lilzieus/bin/theme.py\" \"$1\"",
                 "sh", item.arg
             ]);
             root.close();
@@ -358,7 +358,7 @@ Scope {
         }
         if (item.kind === "theme_preset") {
             Quickshell.execDetached(["sh", "-c",
-                "T=\"$HOME/.config/lilzieus/bin/theme.py\"; [ -f \"$T\" ] || T=\"$HOME/.config/43pr/bin/theme.py\"; python3 \"$T\" preset \"$1\"",
+                "python3 \"$HOME/.config/lilzieus/bin/theme.py\" preset \"$1\"",
                 "sh", item.id
             ]);
             root.close();
@@ -403,7 +403,7 @@ Scope {
 
     Process {
         id: themeListProc
-        command: ["sh", "-c", "T=\"$HOME/.config/lilzieus/bin/theme.py\"; [ -f \"$T\" ] || T=\"$HOME/.config/43pr/bin/theme.py\"; python3 \"$T\" list 2>/dev/null || true"]
+        command: ["sh", "-c", "python3 \"$HOME/.config/lilzieus/bin/theme.py\" list 2>/dev/null || true"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
@@ -791,7 +791,7 @@ Scope {
                                             anchors.centerIn: parent
                                             slot: leadBox.tonalSlot
                                             size: 36
-                                            hovered: rowItem.isSelected
+                                            hovered: rowItem.selected
                                         }
 
                                         Image {

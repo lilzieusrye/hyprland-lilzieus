@@ -423,9 +423,9 @@ echo "$u $t $c"
         }
     }
 
-    // Memory, GPU and temperatures: 2 s while a live graph is open, otherwise 3 s.
+    // Memory, GPU and temperatures: 2.5 s while a live graph is open, otherwise 4 s.
     Timer {
-        interval: root._fast > 0 ? 2000 : 3000
+        interval: root._fast > 0 ? 2500 : 4000
         repeat: true; triggeredOnStart: true
         running: root._need.mem > 0 || root._need.gpu > 0 || root._need.temp > 0
         onTriggered: {
