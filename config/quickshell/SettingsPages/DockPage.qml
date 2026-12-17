@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import ".."
+import "../icons"
 
 Item {
     id: page
@@ -287,13 +288,27 @@ Item {
                         anchors.rightMargin: 10
                         spacing: 10
 
-                        Image {
-                            width: 24
-                            height: 24
-                            source: page.appIcon(modelData)
-                            sourceSize.width: 48
-                            sourceSize.height: 48
-                            smooth: true
+                        Item {
+                            width: 26
+                            height: 26
+                            readonly property string tonalSlot: LucidAppIcons.slotFor(modelData, "", page.appLabel(modelData))
+
+                            TonalAppIcon {
+                                anchors.centerIn: parent
+                                visible: parent.tonalSlot !== "" && valid
+                                slot: parent.tonalSlot
+                                size: 26
+                            }
+                            Image {
+                                anchors.centerIn: parent
+                                visible: parent.tonalSlot === ""
+                                width: 24
+                                height: 24
+                                source: parent.tonalSlot === "" ? page.appIcon(modelData) : ""
+                                sourceSize.width: 48
+                                sourceSize.height: 48
+                                smooth: true
+                            }
                         }
 
                         Text {
@@ -310,9 +325,9 @@ Item {
                             width: 28; height: 26; radius: 6
                             visible: index > 0
                             color: upMa.containsMouse ? Theme.alpha(Theme.text, 0.12) : "transparent"
-                            Text {
-                                anchors.centerIn: parent; text: "↑"
-                                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 13
+                            LucidIcon {
+                                anchors.centerIn: parent; name: "arrow_upward"; size: 15
+                                color: upMa.containsMouse ? Theme.text : Theme.textDim
                             }
                             MouseArea {
                                 id: upMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -325,9 +340,9 @@ Item {
                             width: 28; height: 26; radius: 6
                             visible: index < page.pinnedIds.length - 1
                             color: dnMa.containsMouse ? Theme.alpha(Theme.text, 0.12) : "transparent"
-                            Text {
-                                anchors.centerIn: parent; text: "↓"
-                                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 13
+                            LucidIcon {
+                                anchors.centerIn: parent; name: "arrow_downward"; size: 15
+                                color: dnMa.containsMouse ? Theme.text : Theme.textDim
                             }
                             MouseArea {
                                 id: dnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -339,10 +354,9 @@ Item {
                         Rectangle {
                             width: 28; height: 26; radius: 6
                             color: rmMa.containsMouse ? Theme.alpha(Theme.danger, 0.22) : "transparent"
-                            Text {
-                                anchors.centerIn: parent; text: "×"
+                            LucidIcon {
+                                anchors.centerIn: parent; name: "close"; size: 15
                                 color: rmMa.containsMouse ? Theme.danger : Theme.textDim
-                                font.family: Theme.fontFamily; font.pixelSize: 15
                             }
                             MouseArea {
                                 id: rmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

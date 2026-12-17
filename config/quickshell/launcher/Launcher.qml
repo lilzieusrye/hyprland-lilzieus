@@ -10,6 +10,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import ".."
+import "../icons"
 
 Scope {
     id: root
@@ -217,7 +218,11 @@ Scope {
                     sub: String(e.genericName || e.comment || ""),
                     icon: e.icon ? (Quickshell.iconPath(e.icon, true) || "") : "",
                     openWin: openWin,
-                    tag: openWin ? ("WS " + (openWin.workspace ? openWin.workspace.id : "?")) : "",
+                    tag: openWin
+                        ? (openWin.workspace && Number(openWin.workspace.id) > 0
+                            ? ("WS " + openWin.workspace.id)
+                            : "SCRATCH")
+                        : "",
                     rank: rank
                 });
             }
@@ -768,20 +773,38 @@ Scope {
 
                                     // Leading visual
                                     Item {
+                                        id: leadBox
                                         Layout.preferredWidth: (rowItem.modelData.kind === "clip" && rowItem.modelData.isImage) ? 84 : 38
                                         Layout.preferredHeight: (rowItem.modelData.kind === "clip" && rowItem.modelData.isImage) ? 56 : 38
+                                        readonly property string tonalSlot: (rowItem.modelData.kind === "app" || rowItem.modelData.kind === "window")
+                                            ? LucidAppIcons.appSlot(
+                                                rowItem.modelData.id || "",
+                                                rowItem.modelData.appClass || rowItem.modelData.id || "",
+                                                rowItem.modelData.entry ? (rowItem.modelData.entry.icon || "") : "",
+                                                rowItem.modelData.title || "",
+                                                rowItem.modelData.entry ? (rowItem.modelData.entry.categories || []) : []
+                                              )
+                                            : ""
+
+                                        TonalAppIcon {
+                                            visible: leadBox.tonalSlot !== "" && valid
+                                            anchors.centerIn: parent
+                                            slot: leadBox.tonalSlot
+                                            size: 36
+                                            hovered: rowItem.isSelected
+                                        }
 
                                         Image {
-                                            visible: (rowItem.modelData.kind === "app" || rowItem.modelData.kind === "window") && rowItem.modelData.icon !== ""
+                                            visible: leadBox.tonalSlot === "" && (rowItem.modelData.kind === "app" || rowItem.modelData.kind === "window") && rowItem.modelData.icon !== ""
                                             anchors.centerIn: parent
                                             width: 36; height: 36
-                                            source: rowItem.modelData.icon || ""
+                                            source: leadBox.tonalSlot === "" ? (rowItem.modelData.icon || "") : ""
                                             sourceSize: Qt.size(72, 72)
                                             smooth: true
                                         }
 
                                         Rectangle {
-                                            visible: (rowItem.modelData.kind === "app" || rowItem.modelData.kind === "window") && !rowItem.modelData.icon
+                                            visible: leadBox.tonalSlot === "" && (rowItem.modelData.kind === "app" || rowItem.modelData.kind === "window") && !rowItem.modelData.icon
                                             anchors.centerIn: parent
                                             width: 36; height: 36; radius: 6
                                             color: Theme.bgCard

@@ -789,7 +789,7 @@ Item {
             width: parent.width - 20
             wrapMode: Text.WrapAnywhere
             color: Theme.text
-            font.family: Theme.fontFamily
+            font.family: Theme.monoFont
             font.pixelSize: 11
         }
     }
@@ -860,7 +860,7 @@ Item {
                                 ? page.prettyKey(row.bindId).toUpperCase()
                                 : "SUPER + " + page.prettyKey(row.bindId)))
                     color: page.editingId === row.bindId ? Theme.accentSolid : Theme.text
-                    font.family: Theme.fontFamily
+                    font.family: Theme.monoFont
                     font.pixelSize: 10
                     font.bold: true
                     elide: Text.ElideRight

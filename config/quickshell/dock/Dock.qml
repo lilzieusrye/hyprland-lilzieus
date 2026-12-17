@@ -10,6 +10,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import ".."
+import "../icons"
 
 PanelWindow {
     id: dockWin
@@ -365,6 +366,7 @@ PanelWindow {
                         readonly property int winCount: wins.length
                         readonly property bool isRunning: winCount > 0
                         readonly property bool isFocused: !!modelData.focused
+                        readonly property string tonalSlot: LucidAppIcons.slotFor(modelData.id || "", "", modelData.name || "")
 
                         width: 40
                         height: 46
@@ -387,22 +389,31 @@ PanelWindow {
                             Behavior on y { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
                             Behavior on color { ColorAnimation { duration: 130 } }
 
+                            TonalAppIcon {
+                                anchors.centerIn: parent
+                                visible: pinSlot.tonalSlot !== "" && valid
+                                slot: pinSlot.tonalSlot
+                                size: 32
+                                hovered: pinMouse.containsMouse
+                                scaleHint: 1.15
+                            }
+
                             Image {
                                 anchors.centerIn: parent
                                 width: 30
                                 height: 30
-                                source: pinSlot.modelData.icon || ""
+                                source: pinSlot.tonalSlot === "" ? (pinSlot.modelData.icon || "") : ""
                                 sourceSize.width: 64
                                 sourceSize.height: 64
                                 smooth: true
                                 mipmap: true
-                                visible: status === Image.Ready
+                                visible: pinSlot.tonalSlot === "" && status === Image.Ready
                             }
 
-                            // Fallback monospace initial if no icon exists
+                            // Fallback initial if no icon exists
                             Text {
                                 anchors.centerIn: parent
-                                visible: !pinSlot.modelData.icon || pinSlot.modelData.icon === ""
+                                visible: pinSlot.tonalSlot === "" && (!pinSlot.modelData.icon || pinSlot.modelData.icon === "")
                                 text: String(pinSlot.modelData.name || "?").slice(0, 2).toUpperCase()
                                 color: Theme.text
                                 font.family: Theme.fontFamily
@@ -515,6 +526,7 @@ PanelWindow {
                         readonly property var wins: modelData.windows || []
                         readonly property int winCount: wins.length
                         readonly property bool isFocused: !!modelData.focused
+                        readonly property string tonalSlot: LucidAppIcons.slotFor(modelData.appClass || modelData.id || "", "", modelData.name || "")
 
                         width: 40
                         height: 46
@@ -534,21 +546,30 @@ PanelWindow {
                             Behavior on y { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
                             Behavior on color { ColorAnimation { duration: 130 } }
 
+                            TonalAppIcon {
+                                anchors.centerIn: parent
+                                visible: runSlot.tonalSlot !== "" && valid
+                                slot: runSlot.tonalSlot
+                                size: 32
+                                hovered: runMouse.containsMouse
+                                scaleHint: 1.15
+                            }
+
                             Image {
                                 anchors.centerIn: parent
                                 width: 30
                                 height: 30
-                                source: runSlot.modelData.icon || ""
+                                source: runSlot.tonalSlot === "" ? (runSlot.modelData.icon || "") : ""
                                 sourceSize.width: 64
                                 sourceSize.height: 64
                                 smooth: true
                                 mipmap: true
-                                visible: status === Image.Ready
+                                visible: runSlot.tonalSlot === "" && status === Image.Ready
                             }
 
                             Text {
                                 anchors.centerIn: parent
-                                visible: !runSlot.modelData.icon || runSlot.modelData.icon === ""
+                                visible: runSlot.tonalSlot === "" && (!runSlot.modelData.icon || runSlot.modelData.icon === "")
                                 text: String(runSlot.modelData.name || "?").slice(0, 2).toUpperCase()
                                 color: Theme.text
                                 font.family: Theme.fontFamily

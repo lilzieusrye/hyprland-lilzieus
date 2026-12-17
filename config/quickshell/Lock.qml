@@ -192,8 +192,9 @@ Scope {
 
     // ids are font family names (same list as the Appearance page); "theme" follows Theme.fontFamily
     readonly property var fontChoices: [
-        { id: "Roboto Mono",             label: "Roboto Mono" },
+        { id: "Google Sans Flex",        label: "Google Sans" },
         { id: "JetBrains Mono",          label: "JetBrains" },
+        { id: "Roboto Mono",             label: "Roboto Mono" },
         { id: "JetBrainsMono Nerd Font", label: "JetBrains NF" },
         { id: "Iosevka Nerd Font",       label: "Iosevka NF" },
         { id: "theme",                   label: "Theme font" }
@@ -204,7 +205,7 @@ Scope {
         for (const k in numSpec) o[k] = numSpec[k].def
         for (const k in boolDefaults) o[k] = boolDefaults[k]
         for (const k in colorDefaults) o[k] = colorDefaults[k]
-        o.font = "Roboto Mono"
+        o.font = "Google Sans Flex"
         o.userText = ""
         return o
     }

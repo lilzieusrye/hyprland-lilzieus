@@ -1,12 +1,13 @@
 import QtQuick
 import Quickshell.Io
 import "../"
+import "../icons"
 
 Item {
     id: page
 
     // ── Config ────────────────────────────────────────────────
-    readonly property string mono: "JetBrainsMono Nerd Font"
+    readonly property string mono: Theme.monoFont
     readonly property int rightMargin: 10
 
     // ── State ─────────────────────────────────────────────────
@@ -28,10 +29,18 @@ Item {
         connection: ""
     })
 
-    // Nerd Font glyphs
-    readonly property string icWifi: "\uf1eb"
-    readonly property string icEth: "\uef44"
-    readonly property string icRefresh: "\uf021"
+    // Material Symbols names (LucidIcon)
+    readonly property string icWifi: "wifi"
+    readonly property string icWifiOff: "wifi_off"
+    readonly property string icEth: "lan"
+    readonly property string icRefresh: "refresh"
+
+    function signalIcon(sig) {
+        if (sig >= 75) return "wifi"
+        if (sig >= 50) return "network_wifi_3_bar"
+        if (sig >= 25) return "network_wifi_2_bar"
+        return "network_wifi_1_bar"
+    }
 
     // ── Helpers ───────────────────────────────────────────────
     // Split an nmcli "terse" (-t) line on unescaped ":" and unescape "\:" / "\\".
@@ -221,21 +230,21 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
-            Text {
+            LucidIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: empty.icon
+                name: empty.icon
                 color: Theme.textDim
-                font.family: Theme.iconFont
-                font.pixelSize: 24
+                size: 26
                 visible: empty.icon !== ""
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: empty.title
                 color: Theme.textDim
-                font.family: page.mono
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.textSizeGroup
-                font.letterSpacing: 2
+                font.bold: true
+                font.letterSpacing: 1
             }
         }
     }
@@ -584,11 +593,10 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: 6
-                        Text {
-                            text: page.icRefresh
+                        LucidIcon {
+                            name: page.icRefresh
                             color: pRescan.running ? Theme.accentSolid : Theme.textDim
-                            font.family: Theme.iconFont
-                            font.pixelSize: 11
+                            size: 13
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Text {
@@ -628,11 +636,10 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
-                    Text {
-                        text: page.icWifi
+                    LucidIcon {
+                        name: page.wifiEnabled ? page.icWifi : page.icWifiOff
                         color: page.wifiEnabled ? Theme.accentSolid : Theme.textFaint
-                        font.family: Theme.iconFont
-                        font.pixelSize: 18
+                        size: 20
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -699,7 +706,7 @@ Item {
 
             EmptyState {
                 visible: !page.wifiEnabled
-                icon: page.icWifi
+                icon: page.icWifiOff
                 title: "WI-FI IS DISABLED"
             }
 
@@ -757,15 +764,14 @@ Item {
                             }
 
                             // left side: icon + name + subtitle
-                            Text {
+                            LucidIcon {
                                 id: netIcon
                                 anchors.left: parent.left
                                 anchors.leftMargin: 16
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: page.icWifi
-                                color: entry.modelData.connected ? Theme.accent : Theme.textDim
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.textSizeSection
+                                name: page.signalIcon(entry.modelData.signal)
+                                color: entry.modelData.connected ? Theme.accentSolid : Theme.textDim
+                                size: 18
                             }
 
                             Column {

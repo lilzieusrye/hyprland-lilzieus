@@ -1,0 +1,3 @@
+singleton LucidAppIcons 1.0 LucidAppIcons.qml
+LucidIcon 1.0 LucidIcon.qml
+TonalAppIcon 1.0 TonalAppIcon.qml

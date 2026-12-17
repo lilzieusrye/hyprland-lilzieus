@@ -11,11 +11,18 @@ QtObject {
     property real tiltStrength: 7
     property real settingsScale: 1.0
     property bool settingsBorder: true
-    property string fontFamily: "JetBrains Mono"
+    property string fontFamily: "Google Sans Flex"
+    readonly property string monoFont: "JetBrains Mono"
     property string iconFont: "JetBrainsMono Nerd Font"
+    property FontLoader flexLoader: FontLoader {
+        source: "file://" + Quickshell.env("HOME") + "/.config/quickshell/fonts/GoogleSansFlex.ttf"
+    }
+    property FontLoader posterLoader: FontLoader {
+        source: "file://" + Quickshell.env("HOME") + "/.config/quickshell/fonts/LucidPoster.ttf"
+    }
+    readonly property string posterFont: posterLoader.status === FontLoader.Ready ? posterLoader.name : fontFamily
     property FontLoader tablerLoader: FontLoader {
-    source: "file://" + Quickshell.env("HOME") + "/.config/quickshell/fonts/TablerIconsBar.ttf"
-    onStatusChanged: console.log("[tabler] status:", status, "name:", name)
+        source: "file://" + Quickshell.env("HOME") + "/.config/quickshell/fonts/TablerIconsBar.ttf"
     }
     property string tablerFont: tablerLoader.name
     readonly property int animFast: 100
@@ -107,7 +114,7 @@ QtObject {
         radius = 10
         borderOpacity = 1.0
         hyprBorderStyle = "full"
-        fontFamily = "JetBrains Mono"
+        fontFamily = "Google Sans Flex"
         hideSettingsIcons = false
         // The picture path is kept on purpose; only the look is reset.
         bgImageEnabled = false

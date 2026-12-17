@@ -3,12 +3,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import "../"
+import "../icons"
 
 Item {
     id: page
 
     // ── Config ────────────────────────────────────────────────
-    readonly property string mono: "JetBrainsMono Nerd Font"
+    readonly property string mono: Theme.monoFont
     readonly property int rightMargin: 10
 
     // ── State ─────────────────────────────────────────────────
@@ -17,10 +18,22 @@ Item {
     readonly property bool scanning: adapter ? adapter.discovering : false
     property string statusText: ""
 
-    // Nerd Font glyphs
-    readonly property string icRefresh: "\uf021"
-    readonly property string icBluetooth: "\uf294"
-    readonly property string icScan: "\uf1eb"
+    // Material Symbols names (LucidIcon)
+    readonly property string icRefresh: "refresh"
+    readonly property string icBluetooth: "bluetooth"
+    readonly property string icBluetoothOff: "bluetooth_disabled"
+    readonly property string icScan: "bluetooth_searching"
+
+    function deviceIcon(dev) {
+        const hint = ((dev && dev.icon ? dev.icon : "") + " " + (dev && dev.name ? dev.name : "")).toLowerCase()
+        if (/headphone|headset|earbud|airpod|buds|audio-head/.test(hint)) return "headphones"
+        if (/speaker|soundbar|audio-card/.test(hint)) return "speaker"
+        if (/keyboard/.test(hint)) return "keyboard"
+        if (/mouse|trackpad/.test(hint)) return "mouse"
+        if (/gamepad|joystick|controller|dualsense|xbox/.test(hint)) return "gamepad"
+        if (/phone|iphone|pixel|galaxy|android/.test(hint)) return "smartphone"
+        return (dev && dev.state === BluetoothDeviceState.Connected) ? "bluetooth_connected" : "bluetooth"
+    }
 
     // Power state (saved/restored/toggled) lives in BluetoothState so the
     // quick actions menu and this page share one code path.
@@ -263,21 +276,21 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
-            Text {
+            LucidIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: empty.icon
+                name: empty.icon
                 color: Theme.textDim
-                font.family: Theme.iconFont
-                font.pixelSize: 24
+                size: 26
                 visible: empty.icon !== ""
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: empty.title
                 color: Theme.textDim
-                font.family: page.mono
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.textSizeGroup
-                font.letterSpacing: 2
+                font.bold: true
+                font.letterSpacing: 1
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -369,11 +382,10 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: 6
-                        Text {
-                            text: page.icRefresh
+                        LucidIcon {
+                            name: page.icRefresh
                             color: (rescanTimer.running || page.scanning) ? Theme.accentSolid : Theme.textDim
-                            font.family: Theme.iconFont
-                            font.pixelSize: 11
+                            size: 13
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Text {
@@ -414,11 +426,10 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
-                    Text {
-                        text: page.icBluetooth
+                    LucidIcon {
+                        name: page.powered ? (page.scanning ? page.icScan : page.icBluetooth) : page.icBluetoothOff
                         color: page.powered ? Theme.accentSolid : Theme.textFaint
-                        font.family: Theme.iconFont
-                        font.pixelSize: 18
+                        size: 20
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -473,7 +484,7 @@ Item {
 
             EmptyState {
                 visible: !!page.adapter && !page.powered
-                icon: page.icBluetooth
+                icon: page.icBluetoothOff
                 title: "BLUETOOTH IS OFF"
             }
 
@@ -549,15 +560,15 @@ Item {
                         }
 
                         // left side: icon + name + address
-                        Text {
+                        LucidIcon {
                             id: deviceIcon
                             anchors.left: parent.left
                             anchors.leftMargin: 16
                             anchors.verticalCenter: parent.verticalCenter
-                            text: page.icBluetooth
-                            color: card.isConnected ? Theme.accent : Theme.textDim
-                            font.family: Theme.iconFont
-                            font.pixelSize: Theme.textSizeSection
+                            name: page.deviceIcon(card.modelData)
+                            fill: card.isConnected ? 1 : 0
+                            color: card.isConnected ? Theme.accentSolid : Theme.textDim
+                            size: 18
                         }
 
                         Column {

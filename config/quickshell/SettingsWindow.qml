@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "SettingsPages"
+import "icons"
 
 Scope {
     id: root
@@ -20,18 +21,18 @@ Scope {
     // Streamlined, grouped pages (Bar & SidePanel baked as defaults; Arch Updates, Storage dropped)
     readonly property var navItems: [
         // INTERFACE
-        { group: "INTERFACE", key: "appearance", name: "Appearance", icon: "󰏘", page: "AppearancePage" },
-        { group: "INTERFACE", key: "themes",     name: "Themes",     icon: "󰉼", page: "ThemesPage" },
-        { group: "INTERFACE", key: "dock",       name: "Dock & Wave",icon: "󰘔", page: "DockPage" },
+        { group: "INTERFACE", key: "appearance", name: "Appearance", icon: "palette",              page: "AppearancePage" },
+        { group: "INTERFACE", key: "themes",     name: "Themes",     icon: "style",                page: "ThemesPage" },
+        { group: "INTERFACE", key: "dock",       name: "Dock & Wave",icon: "dock_to_bottom",       page: "DockPage" },
         // DEVICES
-        { group: "DEVICES",   key: "display",    name: "Display",    icon: "󰍹", page: "DisplayPage" },
-        { group: "DEVICES",   key: "sound",      name: "Audio",      icon: "󰕾", page: "AudioPage" },
-        { group: "DEVICES",   key: "input",      name: "Input",      icon: "\udb83\udfb0", page: "InputPage" },
-        { group: "DEVICES",   key: "network",    name: "Network",    icon: "󰖩", page: "NetworkPage" },
-        { group: "DEVICES",   key: "bluetooth",  name: "Bluetooth",  icon: "\uf294", page: "BluetoothPage" },
+        { group: "DEVICES",   key: "display",    name: "Display",    icon: "monitor",              page: "DisplayPage" },
+        { group: "DEVICES",   key: "sound",      name: "Audio",      icon: "volume_up",            page: "AudioPage" },
+        { group: "DEVICES",   key: "input",      name: "Input",      icon: "mouse",                page: "InputPage" },
+        { group: "DEVICES",   key: "network",    name: "Network",    icon: "wifi",                 page: "NetworkPage" },
+        { group: "DEVICES",   key: "bluetooth",  name: "Bluetooth",  icon: "bluetooth",            page: "BluetoothPage" },
         // SYSTEM
-        { group: "SYSTEM",    key: "keybinds",   name: "Keybinds",   icon: "\ue612", page: "KeybindsPage" },
-        { group: "SYSTEM",    key: "system",     name: "System",     icon: "󰒓", page: "SystemPage" }
+        { group: "SYSTEM",    key: "keybinds",   name: "Keybinds",   icon: "keyboard_command_key", page: "KeybindsPage" },
+        { group: "SYSTEM",    key: "system",     name: "System",     icon: "computer",             page: "SystemPage" }
     ]
 
     readonly property var filteredNavItems: {
@@ -252,10 +253,9 @@ Scope {
                                 anchors.rightMargin: 8
                                 spacing: 6
 
-                                Text {
-                                    text: "󰍉"
-                                    font.family: Theme.iconFont
-                                    font.pixelSize: 12
+                                LucidIcon {
+                                    name: "search"
+                                    size: 14
                                     color: searchInput.activeFocus ? Theme.accentSolid : Theme.textFaint
                                 }
 
@@ -295,12 +295,11 @@ Scope {
                                     }
                                 }
 
-                                Text {
+                                LucidIcon {
                                     visible: root.searchQuery !== ""
-                                    text: "×"
+                                    name: "close"
+                                    size: 14
                                     color: Theme.textDim
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 13
                                     MouseArea {
                                         anchors.fill: parent
                                         anchors.margins: -4
@@ -321,12 +320,11 @@ Scope {
                             border.color: closeMa.containsMouse ? Theme.alpha(Theme.danger, 0.55) : "transparent"
                             Behavior on color { ColorAnimation { duration: 110 } }
 
-                            Text {
+                            LucidIcon {
                                 anchors.centerIn: parent
-                                text: "×"
+                                name: "close"
+                                size: 16
                                 color: closeMa.containsMouse ? Theme.danger : Theme.textDim
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 16
                             }
 
                             MouseArea {
@@ -432,12 +430,13 @@ Scope {
                                                 anchors.rightMargin: 10
                                                 spacing: 10
 
-                                                Text {
-                                                    text: navEntry.modelData.icon
-                                                    font.family: Theme.iconFont
-                                                    font.pixelSize: 14
+                                                LucidIcon {
+                                                    name: navEntry.modelData.icon
+                                                    fill: navEntry.isSelected ? 1 : 0
+                                                    size: 16
                                                     Layout.preferredWidth: 18
-                                                    horizontalAlignment: Text.AlignHCenter
+                                                    Layout.preferredHeight: 16
+                                                    Layout.alignment: Qt.AlignVCenter
                                                     color: navEntry.isSelected ? Theme.accentSolid : Theme.textDim
                                                 }
 

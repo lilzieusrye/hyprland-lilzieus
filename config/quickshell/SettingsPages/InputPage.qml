@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import "../"
+import "../icons"
 
 Item {
     id: page
@@ -946,12 +947,12 @@ Item {
                                             font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                         }
 
-                                        Text {
+                                        LucidIcon {
                                             visible: page.kbLayouts.length > 1
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: "\u00d7"
+                                            name: "close"
+                                            size: 13
                                             color: removeMouse.containsMouse ? Theme.danger : Theme.textDim
-                                            font.family: Theme.fontFamily; font.pixelSize: 14
 
                                             MouseArea {
                                                 id: removeMouse

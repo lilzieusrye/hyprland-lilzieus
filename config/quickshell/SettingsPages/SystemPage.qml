@@ -3,12 +3,13 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import "../"
+import "../icons"
 
 Item {
     id: page
 
     // ── Config ────────────────────────────────────────────────
-    readonly property string mono: "JetBrainsMono Nerd Font"
+    readonly property string mono: Theme.monoFont
     readonly property int hardwareLabelSize: Theme.textSizeGroup
     readonly property int hardwareTextSize: Theme.textSizeGroup
     readonly property int rightMargin: 10
@@ -313,17 +314,37 @@ Item {
     // ── Components ────────────────────────────────────────────
     component InfoRow: Column {
         property string icon: ""
+        property string sym: ""
         property string label: ""
         property string value: ""
         spacing: 2
 
-        Text {
-            text: icon + "  " + label
-            color: Theme.textFaint
-            font.family: Theme.fontFamily
-            font.pixelSize: 10
-            font.bold: true
-            font.letterSpacing: 0.7
+        Row {
+            spacing: 5
+            LucidIcon {
+                visible: sym !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                name: sym
+                size: 12
+                color: Theme.accentSolid
+            }
+            Text {
+                visible: sym === "" && icon !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: icon
+                color: Theme.accentSolid
+                font.family: Theme.iconFont
+                font.pixelSize: 11
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: label
+                color: Theme.textFaint
+                font.family: Theme.fontFamily
+                font.pixelSize: 10
+                font.bold: true
+                font.letterSpacing: 0.7
+            }
         }
         Text {
             text: value
@@ -661,12 +682,11 @@ Process {
                             opacity: btnArea.containsMouse ? 1.0 : (hoverArea.containsMouse ? 0.9 : 0.25)
                             Behavior on opacity { NumberAnimation { duration: 140 } }
 
-                            Text {
+                            LucidIcon {
                                 anchors.centerIn: parent
-                                text: "✎"
+                                name: "edit"
                                 color: btnArea.containsMouse ? Theme.accentSolid : Theme.textDim
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                size: 13
                             }
 
                             MouseArea {
@@ -703,9 +723,9 @@ Process {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 12
-                        InfoRow { icon: "\uf31b"; label: "OS"; value: page.os }
-                        InfoRow { icon: "󱂬"; label: "WM"; value: page.wm }
-                        InfoRow { icon: "󰔛"; label: "UPTIME"; value: page.uptime }
+                        InfoRow { sym: "computer"; label: "OS"; value: page.os }
+                        InfoRow { sym: "window"; label: "WM"; value: page.wm }
+                        InfoRow { sym: "schedule"; label: "UPTIME"; value: page.uptime }
                     }
                 }
             }

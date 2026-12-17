@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import "../"
+import "../icons"
 
 Item {
     id: page
@@ -123,9 +124,10 @@ Item {
     readonly property var workspaceStyleOptions: ["slide", "slidefade", "slidevert", "slidefadevert"]
     // ids are the exact font family names (check with: fc-list : family | sort -u)
     readonly property var fontOptions: [
-        "JetBrains Mono", "JetBrainsMono Nerd Font", "Iosevka Nerd Font", "Roboto Mono"
+        "Google Sans Flex", "JetBrains Mono", "JetBrainsMono Nerd Font", "Iosevka Nerd Font", "Roboto Mono"
     ]
     readonly property var fontLabels: ({
+        "Google Sans Flex": "GOOGLE SANS",
         "JetBrains Mono": "JETBRAINS",
         "JetBrainsMono Nerd Font": "JETBRAINS NF",
         "Iosevka Nerd Font": "IOSEVKA NF",
@@ -1025,14 +1027,13 @@ Item {
             label: sh.actionLabel
             onClicked: sh.action()
         }
-        Text {
+        LucidIcon {
             id: chev
             anchors.right: parent.right
-            anchors.rightMargin: 4
+            anchors.rightMargin: 2
             anchors.verticalCenter: parent.verticalCenter
-            text: "\uf077"
-            font.family: Theme.iconFont
-            font.pixelSize: 11
+            name: "expand_less"
+            size: 16
             color: hdrMouse.containsMouse ? Theme.accentSolid : Theme.textFaint
             rotation: sh.folded ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }

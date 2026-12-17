@@ -11,6 +11,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
+import "icons"
 Scope {
     id: root
     readonly property var defaults: ({
@@ -329,6 +330,11 @@ Scope {
         if (flip) return down ? "\uf077" : up ? "\uf078" : right ? "\uf053" : "\uf054";
         return down ? "\uf078" : up ? "\uf077" : right ? "\uf054" : "\uf053";
     }
+    function traySym(flip) {
+        const down = trayEdge === Edges.Bottom, up = trayEdge === Edges.Top, right = trayEdge === Edges.Right;
+        if (flip) return down ? "expand_less" : up ? "expand_more" : right ? "chevron_left" : "chevron_right";
+        return down ? "expand_more" : up ? "expand_less" : right ? "chevron_right" : "chevron_left";
+    }
     function trayHostOf(item) {
         let p = item;
         while (p) {
@@ -455,6 +461,15 @@ Scope {
         "\uDB80\uDC7F", "\uDB80\uDC80", "\uDB80\uDC81", "\uDB80\uDC82", "\uDB80\uDC79"
     ]
     readonly property string batGlyphV: batGlyphsV[Math.max(0, Math.min(10, Math.round(batPct / 10)))]
+    readonly property var batSyms: [
+        "battery_0_bar", "battery_1_bar", "battery_2_bar", "battery_3_bar",
+        "battery_4_bar", "battery_5_bar", "battery_6_bar", "battery_full"
+    ]
+    readonly property string batSym: batCharging
+        ? "battery_charging_full"
+        : batLow
+          ? "battery_alert"
+          : batSyms[Math.max(0, Math.min(7, Math.round(batPct * 7 / 100)))]
     function fmtTime(sec) {
         const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
         return h > 0 ? h + "h " + m + "m" : m + "m";
@@ -490,6 +505,10 @@ Scope {
     readonly property string btGlyph: !btOn ? "\uf294"
     : btConnectedNames.length > 0 ? "\uDB80\uDCB1"
     : "\uf294"
+    readonly property string btSym: !btOn ? "bluetooth_disabled"
+    : btConnecting ? "bluetooth_searching"
+    : btConnectedNames.length > 0 ? "bluetooth_connected"
+    : "bluetooth"
     readonly property string btTip: !btOn ? "Bluetooth: off"
     : btConnecting ? "Bluetooth: connecting…"
     : btConnectedNames.length > 0 ? "Bluetooth: " + btConnectedNames.join(", ")
@@ -513,11 +532,11 @@ Scope {
         { id: "net",      l: "Network" },
         { id: "netspeed", l: "Net speed" },
         { id: "weather",  l: "Weather" },
-        { id: "notif",    l: "Notifications", cmd: "qs ipc call notifications toggle", g: "\uDB80\uDC9C",
+        { id: "notif",    l: "Notifications", cmd: "qs ipc call notifications toggle", g: "\uDB80\uDC9C", sym: "notifications",
                                               tip: "Notifications", hint: "Toggle notification panel" },
-        { id: "settings", l: "Settings",      cmd: "qs ipc call settings toggle", g: "\uDB81\uDC93",
+        { id: "settings", l: "Settings",      cmd: "qs ipc call settings toggle", g: "\uDB81\uDC93", sym: "settings",
                                               tip: "Settings", hint: "Open settings" },
-        { id: "power",    l: "Power",         cmd: "qs ipc call powermenu toggle", g: "\u23FB",
+        { id: "power",    l: "Power",         cmd: "qs ipc call powermenu toggle", g: "\u23FB", sym: "power_settings_new",
                                               tip: "Power menu", hint: "Open" }
     ]
     readonly property var moduleIds: moduleDefs.map(d => d.id)
@@ -733,6 +752,16 @@ Scope {
         if (c === 65 || c === 82) return "\uDB81\uDD96";
         return "\uDB81\uDD97";
     }
+    function wxSym(c) {
+        if (c === 0 || c === 1) return wxDay ? "clear_day" : "clear_night";
+        if (c === 2) return wxDay ? "partly_cloudy_day" : "partly_cloudy_night";
+        if (c === 3) return "cloud";
+        if (c === 45 || c === 48) return "foggy";
+        if (c >= 95) return "thunderstorm";
+        if (c === 56 || c === 57 || c === 66 || c === 67) return "weather_snowy";
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "weather_snowy";
+        return "rainy";
+    }
     readonly property string wxTemp: !cfg.weatherNumber ? ""
         : wxOk
         ? Math.round(cfg.weatherF ? wxTempC * 9 / 5 + 32 : wxTempC) + (cfg.weatherSymbol ? "°" : "") : "–"
@@ -802,6 +831,8 @@ Scope {
     readonly property bool netOff: !wifiOn && netState === "disconnected"
     readonly property string netGlyph: netState === "wifi" ? "\uDB81\uDDA9"
                                      : netState === "ethernet" ? "\uDB80\uDE00" : "\uDB81\uDDAA"
+    readonly property string netSym: netState === "wifi" ? "wifi"
+                                   : netState === "ethernet" ? "lan" : "wifi_off"
     readonly property string netTip: {
         const w = wifiOn ? "" : " · Wi-Fi off";
         if (netState === "ethernet") return "Ethernet" + (netName !== "" ? ": " + netName : "") + w;
@@ -1088,6 +1119,7 @@ Scope {
     }
     component RingGauge: Item {
         id: rg; property real level: 0; property string glyph: ""; property string glyphFont: Theme.iconFont
+        property string sym: ""; property real symFill: 0
         property string mid: ""; property color fg: IconTune.color(mid, "normal"); property bool warning: false
         property int size: 0; property real strokeRatio: 0.09; property real minStroke: 1.5
         readonly property int diameter: size > 0 ? size
@@ -1116,7 +1148,16 @@ Scope {
                 }
             }
         }
+        LucidIcon {
+            anchors.centerIn: parent
+            visible: rg.sym !== "" && valid
+            name: rg.sym
+            fill: rg.symFill
+            color: rg.fg
+            size: Math.max(10, Math.round(rg.diameter * 0.54))
+        }
         Text {
+            visible: rg.sym === ""
             anchors.centerIn: parent; text: rg.glyph; color: rg.fg; font.family: rg.glyphFont
             font.pixelSize: Math.round(rg.diameter * 0.5); renderType: Text.NativeRendering
         }
@@ -1124,6 +1165,8 @@ Scope {
     component Mod: Interactive {
         id: mod; property string text: ""; property string vtext: text; property string glyph: ""
         property string vglyph: glyph; property Component iconComp: null; property bool meter: false
+        property string sym: ""; property string vsym: sym; property string ringSym: ""; property string plainSym: ""
+        property real symFill: 0
         property bool ringOn: false; property bool labelOn: false; property string labelText: ""
         property string numText: ""; property real ringLevel: 0; property string ringGlyph: ""
         property string plainGlyph: ""; property Component plainIcon: null
@@ -1141,8 +1184,10 @@ Scope {
         readonly property string shown: !meter ? (root.vertical ? vtext : text)
             : asLabel ? (numText !== "" ? labelText + (root.vertical ? "\n" : " ") + numText : labelText)
             : numText
-        readonly property string shownGlyph: !meter ? (root.vertical ? vglyph : glyph)
-            : (ringOn || asLabel ? "" : plainGlyph)
+        readonly property string shownSym: !meter ? (root.vertical ? vsym : sym)
+            : (ringOn || asLabel ? "" : plainSym)
+        readonly property string shownGlyph: shownSym !== "" ? ""
+            : (!meter ? (root.vertical ? vglyph : glyph) : (ringOn || asLabel ? "" : plainGlyph))
         readonly property Component shownIcon: !meter ? iconComp : ringOn ? ringC : asLabel ? null : plainIcon
         Component {
             id: ringC
@@ -1150,7 +1195,8 @@ Scope {
                 size: mod.tn.ringSize !== 0
                       ? Math.max(10, Math.min(root.panelThick - 4, Math.round(root.sz.icon * 1.5) + mod.tn.ringSize))
                       : 0
-                mid: mod.mid; level: mod.ringLevel; glyph: mod.ringGlyph; fg: mod.fg; warning: mod.warning
+                mid: mod.mid; level: mod.ringLevel; glyph: mod.ringGlyph; sym: mod.ringSym; symFill: mod.symFill
+                fg: mod.fg; warning: mod.warning
             }
         }
         Layout.alignment: Qt.AlignCenter
@@ -1177,6 +1223,21 @@ Scope {
                     }
                 ]
             }
+            LucidIcon {
+                id: symIcon; visible: mod.shownSym !== "" && valid; Layout.alignment: Qt.AlignCenter
+                name: mod.shownSym; fill: mod.symFill; color: mod.fg
+                size: Math.max(10, Math.round(mod.glyphSize + mod.tn.glyphSize))
+                transform: [
+                    Translate { x: mod.iconX + mod.tn.iconX; y: mod.iconY + mod.iconYEff },
+                    Scale {
+                        xScale: mod.glyphXScale * mod.tn.scaleX; yScale: mod.tn.scaleY; origin.x: symIcon.width / 2
+                        origin.y: symIcon.height / 2
+                    },
+                    Rotation {
+                        angle: mod.tn.rotation; origin.x: symIcon.width / 2; origin.y: symIcon.height / 2
+                    }
+                ]
+            }
             Text {
                 id: glyphText; visible: mod.shownGlyph !== ""; Layout.alignment: Qt.AlignCenter
                 horizontalAlignment: Text.AlignHCenter; text: mod.shownGlyph; color: mod.fg
@@ -1196,7 +1257,7 @@ Scope {
             Text {
                 visible: mod.shown !== ""; Layout.alignment: Qt.AlignCenter; horizontalAlignment: Text.AlignHCenter
                 text: mod.shown; color: mod.fg
-                font.family: (root.defMap[mod.mid] && root.defMap[mod.mid].g) ? Theme.iconFont : Theme.fontFamily
+                font.family: Theme.fontFamily
                 font.bold: mod.bold
                 font.pixelSize: mod.baseSize + mod.tn.textSize; renderType: Text.NativeRendering
                 transform: Translate { x: mod.textX + mod.tn.textX; y: mod.textY + mod.tn.textY }
@@ -1204,13 +1265,14 @@ Scope {
         }
     }
     component StatBadge: Interactive {
-        id: stat; anchors.verticalCenterOffset: 1; property string label: ""; property string icon: ""
+        id: stat; anchors.verticalCenterOffset: 0; property string label: ""; property string icon: ""
+        property string sym: ""
         property string iconFont: Theme.iconFont; property int pct: 0; property bool known: true
         property bool isTemp: false; property string valueText: known ? String(pct) : "–"
         property string unit: known ? (isTemp ? "°C" : "%") : ""; property real level: known ? pct / 100 : 0
         warning: known && pct >= (isTemp ? cfg.tempWarn : cfg.statsWarn)
-        readonly property bool ring: cfg.statsRing && icon !== ""
-        readonly property bool useIcon: cfg.statsIcons && icon !== ""
+        readonly property bool ring: cfg.statsRing && (sym !== "" || icon !== "")
+        readonly property bool useIcon: cfg.statsIcons && (sym !== "" || icon !== "")
         readonly property string shownLabel: useIcon ? icon : label
         readonly property string shownValue: valueText + (cfg.statsPercent ? unit : "")
         readonly property color fg: IconTune.color(mid, warning ? "warning" : "normal")
@@ -1252,11 +1314,20 @@ Scope {
                 RingGauge {
                     mid: stat.mid; visible: stat.ring; Layout.alignment: Qt.AlignCenter; size: stat.ringPx
                     strokeRatio: 0.08; minStroke: 1.2; level: stat.level; glyph: stat.icon; glyphFont: stat.iconFont
+                    sym: stat.sym
                     fg: stat.fg; warning: stat.warning
                     transform: Translate { x: stat.tn.iconX; y: stat.tn.iconY }
                 }
+                LucidIcon {
+                    visible: !stat.ring && stat.useIcon && stat.sym !== "" && valid
+                    Layout.alignment: Qt.AlignCenter
+                    name: stat.sym
+                    color: Qt.alpha(stat.fg, 0.8)
+                    size: Math.max(10, stat.fontPx + 3)
+                    transform: Translate { x: stat.tn.iconX; y: stat.tn.iconY }
+                }
                 Text {
-                    visible: !stat.ring; Layout.alignment: Qt.AlignCenter; text: stat.shownLabel
+                    visible: !stat.ring && !(stat.useIcon && stat.sym !== ""); Layout.alignment: Qt.AlignCenter; text: stat.shownLabel
                     color: Qt.alpha(stat.fg, 0.75); font.family: stat.useIcon ? stat.iconFont : Theme.fontFamily
                     font.pixelSize: stat.useIcon ? stat.fontPx + 2 : Math.max(4, stat.fontPx - 1)
                     transform: Translate { x: stat.useIcon ? stat.tn.iconX : stat.tn.textX
@@ -1378,23 +1449,21 @@ Scope {
         // screen-space offset -> this (possibly rotated) strip's local axes
         function lx(sx, sy) { return !root.vertical ? sx : cfg.position === "left" ? -sy : sy }
         function ly(sx, sy) { return !root.vertical ? sy : cfg.position === "left" ? sx : -sx }
-        // widest of both glyphs, so toggling play/pause never shifts the title
-        readonly property real glyphW: Math.ceil(Math.max(gPlay.width, gPause.width))
+        readonly property real glyphW: Math.round(root.sz.mq + 4)
         readonly property real titleW: Math.min(mq.textW, mq.maxW)
         readonly property real totalW: glyphW + glyphGap + titleW
-        TextMetrics { id: gPlay;  text: "\uDB81\uDC0A"; font.family: Theme.iconFont; font.pixelSize: root.sz.mq }
-        TextMetrics { id: gPause; text: "\uDB80\uDFE4"; font.family: Theme.iconFont; font.pixelSize: root.sz.mq }
         // fixed icon
         Item {
             id: iconBox
             width: strip.glyphW; height: parent.height
-            Text {
+            LucidIcon {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: strip.lx(strip.tn.iconX, strip.tn.iconY)
-                anchors.verticalCenterOffset: (root.vertical ? 0 : root.iconYOffset) + strip.ly(strip.tn.iconX, strip.tn.iconY)
-                text: mq.glyph; color: Theme.text; font.family: Theme.iconFont
-                font.pixelSize: root.sz.mq
-                renderType: root.vertical ? Text.QtRendering : Text.NativeRendering
+                anchors.verticalCenterOffset: strip.ly(strip.tn.iconX, strip.tn.iconY)
+                name: mq.playing ? "pause" : "play_arrow"
+                fill: 1
+                color: Theme.text
+                size: Math.round(root.sz.mq + 3)
             }
         }
         // scrolling title
@@ -1458,8 +1527,11 @@ Scope {
             id: ic; property var def: root.defMap[mid] ?? ({}); readonly property bool isNotif: mid === "notif"
             readonly property bool isSettings: mid === "settings"
             readonly property bool isPower: mid === "power"                                   // NEW
-            baseSize: mid === "power" ? root.sz.power - 3 : root.sz.icon - 2
-            text: isNotif && root.notifDnd ? "\uec08" : (def.g ?? ""); tip: isNotif ? root.notifTip : (def.tip ?? "")
+            glyphSize: mid === "power" ? Math.round(root.sz.power * 0.94) : Math.round(root.sz.icon * 0.94)
+            sym: isNotif && root.notifDnd ? "notifications_off" : (def.sym ?? "")
+            symFill: isNotif && root.notifCount > 0 && !root.notifDnd ? 1 : 0
+            text: ""
+            tip: isNotif ? root.notifTip : (def.tip ?? "")
             primaryHint: isSettings ? root.actionHint(cfg.settingsPrimary) : (def.hint ?? "")
             secondaryHint: isSettings ? root.actionHint(cfg.settingsSecondary)
                          : isNotif ? (root.notifDnd ? "Turn off Do Not Disturb" : "Turn on Do Not Disturb")
@@ -1520,12 +1592,13 @@ Scope {
         id: weatherC
         Mod {
             id: wxMod
-            glyph: cfg.weatherIcon ? root.wxGlyph(root.wxCode) : ""
-            vglyph: root.wxGlyph(root.wxCode)
+            sym: cfg.weatherIcon ? root.wxSym(root.wxCode) : ""
+            vsym: root.wxSym(root.wxCode)
             text: cfg.weatherIcon || !root.wxOk ? root.wxTemp
                 : root.wxText + (root.wxTemp !== "" ? "  " + root.wxTemp : "")
             vtext: root.wxTemp
-            glyphSize: root.sz.icon - 2; baseSize: root.sz.clock; bold: true
+            glyphSize: Math.round(root.sz.icon * 0.96); baseSize: root.sz.clock; bold: true
+            spacing: Math.round(5 * root.bs)
             tip: root.wxTip; primaryHint: "Weather panel"; secondaryHint: "Bar settings"; tertiaryHint: "Refresh"
             onPrimary: root.openSidepanelAt(null, "weather"); onSecondary: root.openSettings()
             onTertiary: root.refreshWeather()
@@ -1534,7 +1607,7 @@ Scope {
     Component {
         id: netC
         Mod {
-            glyphSize: root.sz.icon - 2; glyph: root.netGlyph; tone: root.netOff ? "off" : "ok"
+            glyphSize: Math.round(root.sz.icon * 0.94); sym: root.netSym; tone: root.netOff ? "off" : "ok"
             warning: root.netState === "disconnected" && root.wifiOn; tip: root.netTip
             primaryHint: "Open network settings"; secondaryHint: root.wifiOn ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
             onPrimary: root.run("qs ipc call settings network"); onSecondary: root.toggleWifi()
@@ -1563,7 +1636,7 @@ Scope {
     Component {
         id: btC
         Mod {
-            glyphSize: root.sz.icon - 2; glyph: root.btGlyph
+            glyphSize: Math.round(root.sz.icon * 0.94); sym: root.btSym
             tone: !root.btOn ? "off" : root.btConnectedNames.length > 0 ? "connected" : "idle"; disabled: !root.hasBt
             disabledReason: "No Bluetooth adapter"; tip: root.btTip; primaryHint: "Open Bluetooth settings"
             secondaryHint: root.btOn ? "Turn Bluetooth off" : "Turn Bluetooth on"
@@ -1573,14 +1646,14 @@ Scope {
     Component {
         id: cpuC
         StatBadge {
-            label: "CPU"; icon: "\uEF8E"; iconFont: Theme.tablerFont; pct: root.cpuUsage
+            label: "CPU"; sym: "memory"; icon: "\uEF8E"; iconFont: Theme.tablerFont; pct: root.cpuUsage
             tip: "CPU usage: " + root.cpuUsage + "%"
         }
     }
     Component {
         id: ramC
         StatBadge {
-            label: "RAM"; icon: "\uD800\uDEB7"; iconFont: Theme.tablerFont; pct: root.memPercent
+            label: "RAM"; sym: "memory_alt"; icon: "\uD800\uDEB7"; iconFont: Theme.tablerFont; pct: root.memPercent
             tip: "Memory: " + root.memUsedG.toFixed(1) + " / " + root.memTotalG.toFixed(1)
                  + " GiB (" + root.memPercent + "%)"
         }
@@ -1588,21 +1661,21 @@ Scope {
     Component {
         id: gpuC
         StatBadge {
-            label: "GPU"; icon: "\uD800\uDE99"; iconFont: Theme.tablerFont; known: root.gpuHasUsage
+            label: "GPU"; sym: "developer_board"; icon: "\uD800\uDE99"; iconFont: Theme.tablerFont; known: root.gpuHasUsage
             pct: root.gpuUsage; tip: root.gpuHasUsage ? "GPU usage: " + root.gpuUsage + "%" : "GPU usage: unavailable"
         }
     }
     Component {
         id: cpuTempC
         StatBadge {
-            label: "CPUT"; icon: "\uEB38"; iconFont: Theme.tablerFont
+            label: "CPUT"; sym: "thermostat"; icon: "\uEB38"; iconFont: Theme.tablerFont
             isTemp: true; known: root.cpuTemp >= 0; pct: root.cpuTemp; tip: root.tempTip("CPU", root.cpuTemp)
         }
     }
     Component {
         id: gpuTempC
         StatBadge {
-            label: "GPUT"; icon: "\uEB38"; iconFont: Theme.tablerFont
+            label: "GPUT"; sym: "thermostat"; icon: "\uEB38"; iconFont: Theme.tablerFont
             isTemp: true; known: root.gpuTemp >= 0; pct: root.gpuTemp; tip: root.tempTip("GPU", root.gpuTemp)
         }
     }
@@ -1792,14 +1865,27 @@ Component {
                         readonly property var tn: root.tune("tasks", root.vertical)
                         primaryHint: "Focus window"; tertiaryHint: "Close window"; onPrimary: modelData.activate()
                         onTertiary: modelData.close()
+                        readonly property string tonalSlot: LucidAppIcons.slotFor(task.modelData.appId, "", root.appName(task.modelData.appId))
+                        TonalAppIcon {
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: task.tn.x + task.tn.iconX
+                            anchors.verticalCenterOffset: task.tn.y + task.tn.iconY
+                            visible: task.tonalSlot !== "" && valid
+                            slot: task.tonalSlot
+                            size: Math.round(root.taskIconPx * 1.05)
+                            hovered: task.hovered
+                            opacity: task.modelData.activated ? 1 : 0.62
+                            Behavior on opacity { NumberAnimation { duration: 140 } }
+                        }
                         Image {
                             id: appIcon; anchors.centerIn: parent; width: root.taskIconPx; height: root.taskIconPx
                             anchors.horizontalCenterOffset: task.tn.x + task.tn.iconX
                             anchors.verticalCenterOffset: task.tn.y + task.tn.iconY
                             sourceSize: Qt.size(width, height); asynchronous: true; smooth: true; visible: false
-                            source: root.iconFor(task.modelData.appId)
+                            source: task.tonalSlot === "" ? root.iconFor(task.modelData.appId) : ""
                         }
                         MultiEffect {
+                            visible: task.tonalSlot === ""
                             anchors.fill: appIcon; source: appIcon; colorization: cfg.tasksColor === "accent" ? 1.0 : 0.0
                             colorizationColor: IconTune.color("tasks", task.modelData.activated ? "taskActive" : "normal")
                             opacity: task.modelData.activated ? 1 : 0.5
@@ -1881,7 +1967,7 @@ Component {
     Mod {
         id: arrow
         property bool open: false
-        mid: "tray"; glyphSize: root.sz.icon - 2; glyph: root.trayChevron(open)
+        mid: "tray"; glyphSize: Math.round(root.sz.icon * 0.96); sym: root.traySym(open)
         tip: "System tray"; primaryHint: open ? "Hide tray" : "Show tray"
         noSecondary: true; noTip: open
         onPrimary: open = !open
@@ -1972,10 +2058,12 @@ Component {
             readonly property real level: ready ? sink.audio.volume : 0
             readonly property bool muted: ready ? sink.audio.muted : false
             readonly property string speaker: muted || level <= 0 ? "\uDB81\uDD81" : "\uDB81\uDD7E"
+            readonly property string speakerSym: muted || level <= 0 ? "volume_off" : level < 0.35 ? "volume_down" : "volume_up"
             ringOn: cfg.volRing; labelOn: cfg.volLabel; labelText: "VOL"
             numText: cfg.volNumber && ready
                 ? String(muted ? 0 : Math.round(level * 100)) + (cfg.volPercent ? "%" : "") : ""
-            ringLevel: muted ? 0 : level; ringGlyph: speaker; plainGlyph: speaker; warning: muted; disabled: !ready
+            ringLevel: muted ? 0 : level; ringSym: speakerSym; plainSym: speakerSym; symFill: !muted && level > 0 ? 1 : 0
+            glyphSize: Math.round(root.sz.icon * 0.94); warning: muted; disabled: !ready
             disabledReason: "No audio output available"
             tip: !ready ? "Volume" : muted ? "Volume: muted" : "Volume: " + Math.round(level * 100) + "%"
             primaryHint: "Open sound settings"; secondaryHint: "Mute / unmute"; scrollHint: "Adjust volume"
@@ -1995,7 +2083,8 @@ Component {
         Mod {
             id: bat; meter: true; ringOn: cfg.batRing; labelOn: cfg.batLabel; labelText: "BAT"
             numText: cfg.batNumber ? String(root.batPct) + (cfg.batPercent ? "%" : "") : ""
-            ringLevel: root.batPct / 100; ringGlyph: "\uDB80\uDC79"; plainGlyph: root.vertical ? "" : root.batGlyphV
+            ringLevel: root.batPct / 100; ringSym: root.batSym; plainSym: root.vertical ? "" : root.batSym
+            glyphSize: Math.round(root.sz.icon * 0.98)
             plainIcon: root.vertical ? batHoriz : null; warning: root.batLow; tip: root.batTip
             Component {
                 id: batHoriz
@@ -2033,8 +2122,10 @@ Component {
         id: brightC
         Mod {
             id: br; meter: true; readonly property string look: cfg.lightIcons === "star" ? "star" : "normal"
-            ringOn: cfg.brightRing; ringLevel: root.brightLevel; ringGlyph: look === "star" ? "\u2726" : "\uf185"
-            plainGlyph: ringGlyph; variant: look; disabled: !root.hasBacklight
+            readonly property string brSym: look === "star" ? "auto_awesome"
+                : root.brightLevel < 0.35 ? "brightness_low" : root.brightLevel < 0.7 ? "brightness_medium" : "brightness_high"
+            ringOn: cfg.brightRing; ringLevel: root.brightLevel; ringSym: brSym; plainSym: brSym
+            variant: look; disabled: !root.hasBacklight
             disabledReason: "No backlight detected"; tip: root.brightTip; primaryHint: "Quick actions"
             secondaryHint: "Bar settings"; scrollHint: "Adjust brightness"; onPrimary: root.qa(["toggle"])
             onSecondary: root.openSettings()
@@ -2045,8 +2136,9 @@ Component {
         id: nightC
         Mod {
             id: ng; meter: true; readonly property string look: cfg.lightIcons === "star" ? "star" : "normal"
-            ringOn: cfg.nightRing; ringLevel: root.nightLevel; ringGlyph: look === "star" ? "\u2727" : "\uf186"
-            plainGlyph: ringGlyph; variant: look; active: root.nightOn; tip: root.nightTip
+            readonly property string ngSym: look === "star" ? "auto_awesome" : "nightlight"
+            ringOn: cfg.nightRing; ringLevel: root.nightLevel; ringSym: ngSym; plainSym: ngSym; symFill: root.nightOn ? 1 : 0
+            variant: look; active: root.nightOn; tip: root.nightTip
             primaryHint: root.nightOn ? "Turn night light off" : "Turn night light on"; secondaryHint: "Quick actions"
             scrollHint: "Adjust temperature"; onPrimary: root.toggleNight(); onSecondary: root.qa(["toggle"])
             onScrolled: delta => { const d = root.notch("night", delta); if (d !== 0) root.nightAdjust(d); }

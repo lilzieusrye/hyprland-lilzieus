@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../"
+import "../icons"
 
 Item {
     id: page
@@ -131,8 +132,8 @@ Item {
     component MuteButton: Rectangle {
         id: mb
         property bool muted: false
-        property string iconOn: "\uf028"
-        property string iconMuted: "\uf026"
+        property string iconOn: "volume_up"
+        property string iconMuted: "volume_off"
         signal clicked()
 
         width: 30; height: 30; radius: 8
@@ -141,11 +142,12 @@ Item {
         border.width: 1
         border.color: muted ? Theme.danger : (mbMouse.containsMouse ? Theme.accentSolid : Theme.border)
 
-        Text {
+        LucidIcon {
             anchors.centerIn: parent
-            text: mb.muted ? mb.iconMuted : mb.iconOn
+            name: mb.muted ? mb.iconMuted : mb.iconOn
+            fill: mb.muted ? 0 : 1
             color: mb.muted ? Theme.danger : Theme.accentSolid
-            font.family: Theme.iconFont; font.pixelSize: 12
+            size: 16
         }
 
         MouseArea {
@@ -330,11 +332,11 @@ Item {
                 border.width: 1
                 border.color: di.expanded ? Theme.accentSolid : (chevMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
-                Text {
+                LucidIcon {
                     anchors.centerIn: parent
-                    text: di.expanded ? "\uf077" : "\uf078"
+                    name: di.expanded ? "expand_less" : "expand_more"
                     color: di.expanded ? Theme.accentSolid : Theme.textDim
-                    font.family: Theme.iconFont; font.pixelSize: 10
+                    size: 16
                 }
 
                 MouseArea {
@@ -512,8 +514,8 @@ Item {
                             MuteButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 muted: page.inputMuted
-                                iconOn: "\uf130"
-                                iconMuted: "\uf131"
+                                iconOn: "mic"
+                                iconMuted: "mic_off"
                                 onClicked: if (page.source?.audio) page.source.audio.muted = !page.source.audio.muted
                             }
 

@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import Quickshell.Bluetooth
 import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
+import "icons"
 
 Scope {
     id: root
@@ -503,12 +504,12 @@ Scope {
     }
     function iconFor(name) {
         switch (name) {
-        case "wifi":  return wifiOn ? "\udb81\udda9" : "\udb81\uddaa"
-        case "bt":    return !btOn ? "\udb80\udcb2" : (btConnected ? "\udb80\udcb1" : "\udb80\udcaf")
-        case "night": return "\uf186"
-        case "dnd":   return "\udb80\udf77" 
-        case "bright": return "\uf185"
-        case "game":  return "\udb80\ude97"
+        case "wifi":  return wifiOn ? "wifi" : "wifi_off"
+        case "bt":    return !btOn ? "bluetooth_disabled" : (btConnected ? "bluetooth_connected" : "bluetooth")
+        case "night": return "nightlight"
+        case "dnd":   return "do_not_disturb_on"
+        case "bright": return brightness < 0.35 ? "brightness_low" : (brightness < 0.7 ? "brightness_medium" : "brightness_high")
+        case "game":  return "sports_esports"
         }
         return ""
     }
@@ -769,12 +770,12 @@ Scope {
     // critical (lowercase substrings of appName)
     property var dndMuteCritical: ["discord", "vesktop", "webcord", "armcord"]
 
-    readonly property string icDown: "\uDB80\uDD40"
-    readonly property string icRight: "\uDB80\uDD42"
-    readonly property string icUp: "\uDB80\uDD43"
-    readonly property string icLeft: "\uDB80\uDD41"
-    readonly property string icCopy: "\uDB80\uDD8F"
-    readonly property string icCheck: "\uDB80\uDD2C"
+    readonly property string icDown: "expand_more"
+    readonly property string icRight: "chevron_right"
+    readonly property string icUp: "expand_less"
+    readonly property string icLeft: "chevron_left"
+    readonly property string icCopy: "content_copy"
+    readonly property string icCheck: "check"
 
     signal rowsAboutToRebuild()
     signal rowsRebuilt()
@@ -812,7 +813,7 @@ Scope {
         return ""
     }
     function glyphFor(app, summary) {
-        return guessKind(app, summary) === "reminder" ? "󰂞" : "\uDB80\uDC9C";
+        return guessKind(app, summary) === "reminder" ? "alarm" : "notifications";
     }
     function fmtTime(ms) {
         const d = new Date(ms)
@@ -1757,7 +1758,7 @@ Scope {
                                             spacing: root.px(4)
                                             IconBtn {
                                                 visible: false
-                                                icon: root.soundEnabled ? "󰕾" : "󰖁"
+                                                icon: root.soundEnabled ? "volume_up" : "volume_off"
                                                 tip: "Sound: " + (root.soundEnabled ? "ON" : "OFF")
                                                 rest: root.soundEnabled ? 0.08 : 0.3
                                                 onClicked: root.toggleSound()
@@ -1770,7 +1771,7 @@ Scope {
                                             }
                                             IconBtn {
                                                 visible: history.count > 0
-                                                icon: "󰆴"
+                                                icon: "delete_sweep"
                                                 tip: "Clear all"
                                                 tint: root.cAccent
                                                 rest: 0.1
@@ -1778,7 +1779,7 @@ Scope {
                                                 onClicked: root.clearHistory()
                                             }
                                             IconBtn {
-                                                icon: "󰅖"
+                                                icon: "close"
                                                 tip: "Close (Esc)"
                                                 tint: Theme.textDim
                                                 hoverTint: Theme.danger
@@ -1872,12 +1873,11 @@ Scope {
                                                         hoverEnabled: true
                                                         onClicked: root.toggleCollapse(rowItem.groupName)
                                                     }
-                                                    Text {
+                                                    LucidIcon {
                                                         id: chev
                                                         anchors { left: parent.left; leftMargin: root.px(8); verticalCenter: parent.verticalCenter }
-                                                        text: rowItem.collapsed ? root.icRight : root.icDown
-                                                        font.family: Theme.iconFont
-                                                        font.pixelSize: root.px(13)
+                                                        name: rowItem.collapsed ? root.icRight : root.icDown
+                                                        size: root.px(15)
                                                         color: Theme.textDim
                                                     }
                                                     Thumb {
@@ -1921,7 +1921,7 @@ Scope {
                                                     IconBtn {
                                                         id: hClear
                                                         base: 20
-                                                        icon: "󰆴"
+                                                        icon: "delete"
                                                         tip: "Clear " + rowItem.groupName
                                                         tint: root.cAccent
                                                         rest: 0.0
@@ -2069,7 +2069,7 @@ Scope {
                                                                 IconBtn {
                                                                     base: 20
                                                                     rest: 0.0
-                                                                    icon: "󰅖"
+                                                                    icon: "close"
                                                                     tip: "Remove"
                                                                     tint: root.cAccent
                                                                     hot: 0.25
@@ -2160,7 +2160,7 @@ Scope {
         id: th
         property real size: 40
         property string src: ""
-        property string glyph: "󰂚"
+        property string glyph: "notifications"
         width: root.px(size)
         height: width
         radius: root.px(8)
@@ -2173,12 +2173,11 @@ Scope {
             sourceSize: Qt.size(th.width * 2, th.height * 2)
             source: th.src
         }
-        Text {
+        LucidIcon {
             anchors.centerIn: parent
             visible: im.status !== Image.Ready
-            text: th.glyph
-            font.family: Theme.iconFont
-            font.pixelSize: Math.round(th.width * 0.45)
+            name: th.glyph
+            size: Math.round(th.width * 0.56)
             color: Theme.text
         }
     }
@@ -2201,14 +2200,12 @@ Scope {
         radius: Math.round(width / 3)
         color: Theme.alpha(tint, area.containsMouse ? hot : rest)
 
-        Text {
+        LucidIcon {
             anchors.centerIn: parent
-            text: b.icon
-            font.family: Theme.iconFont
-            font.pixelSize: Math.round(b.width * 0.54)
+            name: b.icon
+            size: Math.round(b.width * 0.62)
             color: area.containsMouse ? b.hoverTint : b.tint
             opacity: area.containsMouse ? 1 : b.restOpacity
-            Behavior on color { ColorAnimation { duration: 120 } }
             Behavior on opacity { NumberAnimation { duration: 120 } }
         }
         MouseArea {
@@ -2273,12 +2270,12 @@ Scope {
 
         Column {
             anchors.centerIn: parent
-            spacing: root.px(2)
-            Text {
+            spacing: root.px(3)
+            LucidIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: tl.icon
-                font.family: Theme.iconFont
-                font.pixelSize: root.px(20)
+                name: tl.icon
+                fill: tl.on ? 1 : 0
+                size: root.px(20)
                 color: tl.on ? root.cAccent : Theme.text
             }
             Lbl {

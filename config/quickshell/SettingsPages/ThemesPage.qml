@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell.Io
 import Quickshell
 import "../"
+import "../icons"
 
 Item {
     id: page
@@ -1291,13 +1292,11 @@ function parseTheme(text) {
                                 anchors.margins: 4
                                 radius: 10
                                 color: delMa.containsMouse ? Theme.alpha(Theme.accent, 0.25) : "#00000000"
-                                Text {
+                                LucidIcon {
                                     anchors.centerIn: parent
-                                    text: "×"
-                                    color: delMa.containsMouse ? Theme.accent : Theme.textDim
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.textSizeBody
-                                    font.bold: true
+                                    name: "close"
+                                    size: 12
+                                    color: delMa.containsMouse ? Theme.accentSolid : Theme.textDim
                                 }
                                 MouseArea {
                                     id: delMa

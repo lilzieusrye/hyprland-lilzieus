@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
+import "icons"
 
 // CalendarWeather.qml  (put it next to SidePanel.qml)
 Item {
@@ -36,8 +37,8 @@ Item {
     function fs(n) { return Math.round(n * ui * tx) }
     function pad2(n) { return String(n).padStart(2, "0") }
 
-    readonly property string icLeft: "\uDB80\uDD41"
-    readonly property string icRight: "\uDB80\uDD42"
+    readonly property string icLeft: "chevron_left"
+    readonly property string icRight: "chevron_right"
     readonly property bool showWx: mode === "weather"
 
     function clockText(d) {
@@ -100,15 +101,14 @@ Item {
     readonly property string windText: Math.round(useF ? windKmh * 0.621371 : windKmh) + (useF ? " mph" : " km/h")
 
     function glyphFor(c, day) {
-        if (c === 0 || c === 1) return day ? "\uDB81\uDD99" : "\uDB81\uDD94"
-        if (c === 2) return day ? "\uDB81\uDD95" : "\uDB83\uDF31"
-        if (c === 3) return "\uDB81\uDD90"
-        if (c === 45 || c === 48) return "\uDB81\uDD91"
-        if (c >= 95) return "\uDB81\uDE7E"
-        if (c === 56 || c === 57 || c === 66 || c === 67) return "\uDB81\uDE7F"
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "\uDB81\uDD98"
-        if (c === 65 || c === 82) return "\uDB81\uDD96"
-        return "\uDB81\uDD97"
+        if (c === 0 || c === 1) return day ? "clear_day" : "clear_night"
+        if (c === 2) return day ? "partly_cloudy_day" : "partly_cloudy_night"
+        if (c === 3) return "cloud"
+        if (c === 45 || c === 48) return "foggy"
+        if (c >= 95) return "thunderstorm"
+        if (c === 56 || c === 57 || c === 66 || c === 67) return "weather_snowy"
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "weather_snowy"
+        return "rainy"
     }
     function fmtT(c) { return Math.round(useF ? c * 9 / 5 + 32 : c) + "°" }
     function hourLabel(h) {
@@ -304,11 +304,10 @@ Item {
         radius: Math.round(width / 3)
         color: Theme.alpha(tint, area.containsMouse ? hot : rest)
 
-        Text {
+        LucidIcon {
             anchors.centerIn: parent
-            text: b.icon
-            font.family: Theme.iconFont
-            font.pixelSize: Math.round(b.width * 0.54)
+            name: b.icon
+            size: Math.round(b.width * 0.68)
             color: b.tint
         }
         MouseArea {
@@ -346,11 +345,10 @@ Item {
         property string value: ""
         property string label: ""
         spacing: cw.px(6)
-        Text {
+        LucidIcon {
             anchors.verticalCenter: parent.verticalCenter
-            text: st.glyph
-            font.family: Theme.iconFont
-            font.pixelSize: cw.px(19)
+            name: st.glyph
+            size: cw.px(20)
             color: Theme.textDim
         }
         Column {
@@ -729,11 +727,10 @@ Item {
 
                             Row {
                                 spacing: cw.px(14)            // space between the icon and the temperature
-                                Text {
+                                LucidIcon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: cw.glyphFor(cw.code, cw.isDay)
-                                    font.family: Theme.iconFont
-                                    font.pixelSize: cw.px(34)
+                                    name: cw.glyphFor(cw.code, cw.isDay)
+                                    size: cw.px(36)
                                     color: Theme.text
                                 }
                                 Column {
@@ -759,10 +756,10 @@ Item {
                             columnSpacing: cw.px(14)
                             rowSpacing: cw.px(8)
 
-                            Stat { glyph: "\uDB81\uDD9D"; value: cw.windText; label: "WIND" }
-                            Stat { glyph: "\uDB81\uDD8E"; value: cw.humidity + "%"; label: "HUMIDITY" }
-                            Stat { glyph: "\uDB81\uDD97"; value: cw.rainPct + "%"; label: "RAIN" }
-                            Stat { glyph: "\uDB81\uDD0F"; value: cw.fmtT(cw.feelsC); label: "FEELS" }
+                            Stat { glyph: "air"; value: cw.windText; label: "WIND" }
+                            Stat { glyph: "water_drop"; value: cw.humidity + "%"; label: "HUMIDITY" }
+                            Stat { glyph: "umbrella"; value: cw.rainPct + "%"; label: "RAIN" }
+                            Stat { glyph: "thermostat"; value: cw.fmtT(cw.feelsC); label: "FEELS" }
                         }
                     }
 
@@ -853,12 +850,11 @@ Item {
                                     color: hc.index === 0 ? Theme.text : Theme.textDim
                                     text: cw.fmtT(hc.modelData.t)
                                 }
-                                Text {
+                                LucidIcon {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     y: chart.height - chart.labelH + cw.px(1)
-                                    text: cw.glyphFor(hc.modelData.code, hc.modelData.day)
-                                    font.family: Theme.iconFont
-                                    font.pixelSize: cw.px(12)
+                                    name: cw.glyphFor(hc.modelData.code, hc.modelData.day)
+                                    size: cw.px(13)
                                     color: Theme.textDim
                                 }
                                 Lbl {
