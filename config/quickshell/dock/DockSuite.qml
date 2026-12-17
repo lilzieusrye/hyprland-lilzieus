@@ -21,7 +21,8 @@ Scope {
 
     property var clients: []
     property string activeAddr: ""
-    property bool hasFullscreen: false
+    property var fullscreenMonitors: ({})
+    property bool allMonitorsFullscreen: false
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     readonly property string cfgPath: stateDir + "/dock.json"
@@ -336,26 +337,37 @@ Scope {
                 } catch (e) {
                     suite.activeAddr = "";
                 }
-                let fs = false;
+                let fsMons = {};
+                let allFs = false;
                 try {
                     const mons = JSON.parse(monsJson);
-                    if (Array.isArray(mons)) {
-                        const actWs = {};
+                    if (Array.isArray(mons) && mons.length > 0) {
+                        const wsToMon = {};
+                        let activeCount = 0;
+                        let fsCount = 0;
                         for (let i = 0; i < mons.length; i++) {
-                            const id = mons[i] && mons[i].activeWorkspace ? mons[i].activeWorkspace.id : null;
-                            if (id !== null && id !== undefined) actWs[id] = true;
+                            const m = mons[i];
+                            if (!m || m.disabled) continue;
+                            activeCount++;
+                            const id = m.activeWorkspace ? m.activeWorkspace.id : null;
+                            if (id !== null && id !== undefined) wsToMon[id] = m.name;
                         }
                         for (let i = 0; i < parsedClients.length; i++) {
                             const c = parsedClients[i];
                             if (c && c.mapped && !c.hidden && Number(c.fullscreen || 0) > 0
-                                && c.workspace && actWs[c.workspace.id]) {
-                                fs = true;
-                                break;
+                                && c.workspace && wsToMon[c.workspace.id]) {
+                                const monName = wsToMon[c.workspace.id];
+                                if (!fsMons[monName]) {
+                                    fsMons[monName] = true;
+                                    fsCount++;
+                                }
                             }
                         }
+                        allFs = activeCount > 0 && fsCount >= activeCount;
                     }
                 } catch (e) {}
-                suite.hasFullscreen = fs;
+                suite.fullscreenMonitors = fsMons;
+                suite.allMonitorsFullscreen = allFs;
             }
         }
     }
@@ -383,7 +395,7 @@ Scope {
     CavaEngine {
         id: cava
         enabled: suite.waveEnabled
-        paused: suite.hasFullscreen
+        paused: suite.allMonitorsFullscreen
         bands: suite.desiredBands
     }
 
@@ -401,7 +413,7 @@ Scope {
                 levels: cava.levels
                 frameTick: cava.frameTick
                 waveActive: cava.active
-                waveEnabled: suite.waveEnabled
+                waveEnabled: suite.waveEnabled && !Boolean(suite.fullscreenMonitors[screenPair.modelData.name])
                 onTop: suite.waveOnTop
                 dockLeft: dock.shellLeft
                 dockRight: dock.shellRight
