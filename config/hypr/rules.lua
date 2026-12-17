@@ -40,8 +40,8 @@ hl.window_rule({
     name = "kitty-scratchpad",
     match = { class = "^kitty-scratch$" },
     float = true,
-    center = true,
-    size = "(monitor_w*0.74) (monitor_h*0.72)",
+    size = "(monitor_w*0.288) (monitor_h*0.658)",
+    move = "(monitor_w-window_w-26) (monitor_h*0.068)",
     workspace = "special:scratch",
 })
 
