@@ -1,0 +1,20 @@
+{
+  "tiltStrength": 7,
+  "settingsScale": 1,
+  "settingsBorder": true,
+  "bgAlpha": 1,
+  "radius": 10,
+  "borderOpacity": 1,
+  "hyprBorderStyle": "full",
+  "fontFamily": "JetBrains Mono",
+  "hideSettingsIcons": false,
+  "bgImageEnabled": false,
+  "bgImagePath": "",
+  "bgImageOpacity": 1,
+  "bgImageBlur": 0,
+  "bgImageFadeTop": 1,
+  "bgImageFadeBottom": 0,
+  "bgImageZoom": 1,
+  "bgImagePosX": 0,
+  "bgImagePosY": 0
+}

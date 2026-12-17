@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+export XDG_CONFIG_HOME="$HOME/.local/share/lilzieus-session/config"
+export DCONF_PROFILE="$HOME/.local/share/lilzieus-session/dconf-profile"
+export HYPR_PREFIX="$HOME/.local/opt/hyprland-0.57.2"
+export PATH="$HYPR_PREFIX/bin:$PATH"
+# NOTE: Hyprland binaries in $HYPR_PREFIX/bin already embed RUNPATH=$HYPR_PREFIX/lib.
+# Exporting LD_LIBRARY_PATH session-wide hijacks system binaries (e.g. xdg-desktop-portal-hyprland)
+# and causes dual libhyprutils.so.10 + libhyprutils.so.13 loads.
+# export LD_LIBRARY_PATH="$HYPR_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$HYPR_PREFIX/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+# Auto-sync ~/.config entries into lilzieus-session/config while keeping GTK3/GTK4 isolated for Hyprland
+mkdir -p "$XDG_CONFIG_HOME"
+for item in "$HOME/.config"/* "$HOME/.config"/.[!.]*; do
+  [ -e "$item" ] || continue
+  name="$(basename "$item")"
+  case "$name" in
+    gtk-3.0|gtk-4.0) continue ;;
+  esac
+  if [ ! -e "$XDG_CONFIG_HOME/$name" ] && [ ! -L "$XDG_CONFIG_HOME/$name" ]; then
+    ln -s "$item" "$XDG_CONFIG_HOME/$name"
+  fi
+done
+find "$XDG_CONFIG_HOME" -maxdepth 1 -xtype l -delete 2>/dev/null || true
+
+if [ -x "$HYPR_PREFIX/bin/start-hyprland" ]; then
+  exec "$HYPR_PREFIX/bin/start-hyprland" "$@"
+else
+  exec "$HYPR_PREFIX/bin/Hyprland" "$@"
+fi

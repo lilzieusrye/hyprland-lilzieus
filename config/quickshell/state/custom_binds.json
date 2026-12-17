@@ -1,0 +1,20 @@
+[
+  {
+    "id": "display_menu",
+    "key": "SUPER + P",
+    "label": "Chọn màn hình",
+    "cmd": "~/.config/hypr/scripts/display-menu"
+  },
+  {
+    "id": "wallpaper_random",
+    "key": "SUPER + ALT + W",
+    "label": "Đổi hình nền ngẫu nhiên",
+    "cmd": "~/.config/hypr/scripts/wallpaper-random.sh"
+  },
+  {
+    "id": "text_editor",
+    "key": "SUPER + E",
+    "label": "Text Editor",
+    "cmd": "gnome-text-editor"
+  }
+]

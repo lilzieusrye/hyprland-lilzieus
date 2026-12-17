@@ -1,0 +1,125 @@
+-- ~/.config/hypr/hyprland.lua
+-- Docs: https://wiki.hypr.land/Configuring/Start/
+
+---- MY PROGRAMS ----
+
+mainMod    = "SUPER"
+terminal = "env GLFW_IM_MODULE=ibus kitty -1 -o linux_display_server=x11"
+menu       = "rofi -show drun"
+fileManager = "nautilus --new-window"
+browser    = "brave"
+
+-- Overrides written by Quickshell (Settings > Configs): mainMod, browser.
+-- Must load before keybinds.lua, which reads these globals when binding.
+do
+    local f = os.getenv("HOME") .. "/.config/quickshell/state/prefs.lua"
+    local fh = io.open(f, "r")
+    if fh then
+        fh:close()
+        local ok, err = pcall(dofile, f)
+        if not ok then print("state/prefs.lua failed: " .. tostring(err)) end
+    end
+end
+
+---- AUTOSTART ----
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
+    hl.exec_cmd("env -u LD_LIBRARY_PATH ~/.local/bin/hypridle")
+    hl.exec_cmd("fcitx5 -d --replace")
+    -- hl.exec_cmd("dunst") replaced with quickshell
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- hl.exec_cmd("nm-applet")
+    hl.exec_cmd('rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db" && (wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & wait)')
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
+    hl.exec_cmd("~/.config/hypr/scripts/live-wallpaper-pause.sh")
+    hl.exec_cmd("QS_ICON_THEME=Papirus qs")
+end)
+
+---- ENVIRONMENT VARIABLES ----
+
+-- Fcitx5 on Wayland: GTK3/4 & Chromium/Brave use native text-input-v3 (do NOT set GTK_IM_MODULE).
+-- Leave SDL_IM_MODULE unset so games don't get movement keys intercepted.
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("QT_IM_MODULE", "fcitx")
+hl.env("QT_IM_MODULES", "wayland;fcitx")
+hl.env("XCURSOR_SIZE", "14")
+hl.env("QT_QPA_PLATFORM", "wayland")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+---- INPUT ----
+
+hl.config({
+    input = {
+        kb_layout = "us",
+        follow_mouse = 1,
+        sensitivity = 0.5,
+        touchpad = {
+            natural_scroll = false,
+            tap_to_click = true,
+        },
+    },
+})
+
+-- LAYOUT
+hl.config({
+    dwindle = { preserve_split = true },
+})
+hl.config({
+    master = { new_status = "master" },
+})
+
+-- MISC, RENDER, XWAYLAND & DEBUG
+hl.config({
+    misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        force_default_wallpaper = 0,
+        allow_session_lock_restore = true,
+        animate_manual_resizes = false,
+        animate_mouse_windowdragging = false,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
+    },
+    render = {
+        direct_scanout = 1,
+        new_render_scheduling = false,
+    },
+    xwayland = {
+        force_zero_scaling = true,
+    },
+    debug = {
+        vfr = true,
+        disable_logs = true,
+    },
+})
+
+do
+    local f = os.getenv("HOME") .. "/.config/quickshell/state/devices.lua"
+    local fh = io.open(f, "r")
+    if fh then
+        fh:close()
+        local ok, err = pcall(dofile, f)
+        if not ok then print("state/devices.lua failed: " .. tostring(err)) end
+    end
+end
+
+---- SPLIT-OUT FILES ----
+
+require("monitors")
+require("keybinds")
+require("look")
+require("rules")
+do
+    local f = os.getenv("HOME") .. "/.config/quickshell/state/look.lua"
+    local fh = io.open(f, "r")
+    if fh then
+        fh:close()
+        local ok, err = pcall(dofile, f)
+        if not ok then print("state/look.lua failed: " .. tostring(err)) end
+    end
+end
+
+-- Set the resolved browser so xdg-settings and CLI apps follow prefs.lua cleanly.
+hl.env("BROWSER", browser)

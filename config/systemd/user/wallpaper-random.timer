@@ -1,0 +1,10 @@
+[Unit]
+Description=Rotate Hyprland wallpaper every 5 minutes
+
+[Timer]
+OnActiveSec=5min
+OnUnitActiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "sensitivity": 0,
+    "accel_profile": "flat",
+    "touchpad.scroll_factor": 2,
+    "touchpad.natural_scroll": true
+  }
+}

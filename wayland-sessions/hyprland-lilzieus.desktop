@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland lilzieus (0.57.2)
+Comment=Hyprland 0.57.2 desktop with Quickshell (isolated from GNOME)
+Exec="__HOME__/.local/bin/hyprland-0.57.2"
+Type=Application
+DesktopNames=Hyprland
