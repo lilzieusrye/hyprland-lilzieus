@@ -35,6 +35,16 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
+-- Scratchpad floating kitty drawer (SUPER + Z)
+hl.window_rule({
+    name = "kitty-scratchpad",
+    match = { class = "^kitty-scratch$" },
+    float = true,
+    center = true,
+    size = "(monitor_w*0.74) (monitor_h*0.72)",
+    workspace = "special:scratch",
+})
+
 hl.window_rule({
     name = "file-picker-float",
     match = { class = "^(xdg-desktop-portal-gtk)$" },

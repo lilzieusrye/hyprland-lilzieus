@@ -42,9 +42,11 @@ Sau khi cài xong:
 | Phím tắt | Chức năng |
 | --- | --- |
 | `SUPER + T` | Mở terminal (`kitty`) |
+| `SUPER + Z` | Bật/ẩn ngăn kéo Scratchpad `kitty` floating (`special:scratch`) |
 | `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) |
 | `SUPER + V` | Mở Clipboard History (`cliphist` + ảnh preview) |
-| `SUPER + G` | Mở Workspace Overview toàn màn hình |
+| `SUPER + G` / Vuốt 3 ngón lên | Mở Workspace Overview toàn màn hình (vuốt 3 ngón xuống để đóng) |
+| Vuốt 3 ngón trái / phải | Chuyển workspace kế tiếp / trước đó (1 workspace mỗi lần vuốt) |
 | `SUPER + SHIFT + S` / `Print` | Mở LucidShot (Chụp / Vẽ / Ghim nổi / Quay màn hình + GIF) |
 | `SUPER + B` | Mở trình duyệt |
 | `SUPER + X` | Mở quản lý file (`nautilus`) |

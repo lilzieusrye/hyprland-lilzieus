@@ -142,7 +142,40 @@ end
 local home = os.getenv("HOME")
 local menu = "rofi -show drun"
 
+local scratch_pending_at = 0
+hl.on("window.open", function(w)
+    if scratch_pending_at > 0 and w ~= nil and w.class == "kitty-scratch" then
+        scratch_pending_at = 0
+        local active_sp = hl.get_active_special_workspace()
+        if active_sp == nil or active_sp.name ~= "special:scratch" then
+            hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
+        end
+    end
+end)
+
+local function toggle_scratch_kitty()
+    local scratch = nil
+    for _, w in ipairs(hl.get_windows()) do
+        if w.class == "kitty-scratch" then
+            scratch = w
+            break
+        end
+    end
+    if scratch == nil then
+        local now = os.time()
+        if scratch_pending_at > 0 and (now - scratch_pending_at) < 3 then
+            return
+        end
+        scratch_pending_at = now
+        hl.dispatch(hl.dsp.exec_cmd("env GLFW_IM_MODULE=ibus kitty --class kitty-scratch -o linux_display_server=x11"))
+    else
+        scratch_pending_at = 0
+        hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
+    end
+end
+
 bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
+bind(mainMod .. " + Z",                     toggle_scratch_kitty)
 bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 bind(mainMod .. " + " .. overview_key,      hl.dsp.exec_cmd("qs ipc call overview toggle"))
 bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
