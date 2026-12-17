@@ -77,6 +77,12 @@ esac
 [[ -n "$theme_img" && -f "$theme_img" ]] || exit 0
 [[ "$4" == "notheme" ]] && exit 0
 # run theme.py, then make open GTK apps (Thunar etc.) reload the new colors
-setsid -f bash -c '
-    python3 "$HOME/.config/lilzieus/bin/theme.py" wallpaper "$1"
-' _ "$theme_img" >>"$HOME/.cache/lilzieus/theme.log" 2>&1
+if [[ "$4" == "sync" ]]; then
+    # used by the 5-minute timer: stay in the foreground so a oneshot service waits for it
+    python3 "$HOME/.config/lilzieus/bin/theme.py" wallpaper "$theme_img" \
+        >>"$HOME/.cache/lilzieus/theme.log" 2>&1
+else
+    setsid -f bash -c '
+        python3 "$HOME/.config/lilzieus/bin/theme.py" wallpaper "$1"
+    ' _ "$theme_img" >>"$HOME/.cache/lilzieus/theme.log" 2>&1
+fi

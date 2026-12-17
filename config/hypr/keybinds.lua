@@ -163,23 +163,7 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
             end
         end
 
-        if target == nil then
-            local now = os.time()
-            if scratch_pending[win_class] and (now - scratch_pending[win_class]) < 3 then
-                return
-            end
-            scratch_pending[win_class] = now
-            hl.dispatch(hl.dsp.exec_cmd(launch_cmd))
-            return
-        end
-
-        scratch_pending[win_class] = nil
         local mon = hl.get_active_monitor()
-        local active_ws = hl.get_active_workspace()
-        local addr = "address:" .. target.address
-        local on_current_ws = active_ws ~= nil and target.workspace ~= nil and target.workspace.id == active_ws.id
-        local was_hiding = scratch_hiding[win_class] == true
-
         local mx = (mon and mon.x) or 0
         local my = (mon and mon.y) or 0
         local mw = (mon and mon.width) or 1920
@@ -189,6 +173,34 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
         local tx = (side == "left") and (mx + 26) or (mx + mw - tw - 26)
         local ty = my + math.floor(mh * 0.068)
         local off_y = my - th - 36
+
+        -- cursor goes to the middle of the drawer once it is summoned
+        local function center_cursor()
+            local ok, err = pcall(function()
+                hl.dispatch(hl.dsp.cursor.move({
+                    x = tx + math.floor(tw / 2),
+                    y = ty + math.floor(th / 2),
+                }))
+            end)
+            if not ok then print("keybinds.lua: cursor move failed: " .. tostring(err)) end
+        end
+
+        if target == nil then
+            local now = os.time()
+            if scratch_pending[win_class] and (now - scratch_pending[win_class]) < 3 then
+                return
+            end
+            scratch_pending[win_class] = now
+            hl.dispatch(hl.dsp.exec_cmd(launch_cmd))
+            hl.timer(center_cursor, { timeout = 350, type = "oneshot" })
+            return
+        end
+
+        scratch_pending[win_class] = nil
+        local active_ws = hl.get_active_workspace()
+        local addr = "address:" .. target.address
+        local on_current_ws = active_ws ~= nil and target.workspace ~= nil and target.workspace.id == active_ws.id
+        local was_hiding = scratch_hiding[win_class] == true
 
         local gen = (scratch_gen[win_class] or 0) + 1
         scratch_gen[win_class] = gen
@@ -215,6 +227,7 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
                 hl.dispatch(hl.dsp.focus({ window = addr }))
                 hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false, window = addr }))
                 hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false, window = addr }))
+                center_cursor()
             else
                 -- Stage off-top while still hidden, then move onto active workspace and glide down
                 hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false, window = addr }))
@@ -231,6 +244,7 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
                     if scratch_gen[win_class] ~= gen then return end
                     scratch_timers[win_class] = nil
                     hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false, window = addr }))
+                    center_cursor()
                 end, { timeout = 16, type = "oneshot" })
             end
         end

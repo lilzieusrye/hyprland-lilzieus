@@ -48,9 +48,13 @@ idx="$(shuf -i "0-$(( ${#candidates[@]} - 1 ))" -n 1)"
 next="${candidates[$idx]}"
 
 if [[ -x "$HOME/.config/quickshell/hyprquickpaper/commands.sh" ]]; then
-    exec "$HOME/.config/quickshell/hyprquickpaper/commands.sh" "$next" "$TRANSITION" "$DURATION" notheme
+    exec "$HOME/.config/quickshell/hyprquickpaper/commands.sh" "$next" "$TRANSITION" "$DURATION" sync
 else
     mkdir -p "$HOME/.cache/lilzieus"
     printf '%s\n' "$next" > "$HOME/.cache/lilzieus/last-wallpaper"
-    exec awww img "$next" --resize crop -t "$TRANSITION" --transition-duration "$DURATION"
+    awww img "$next" --resize crop -t "$TRANSITION" --transition-duration "$DURATION"
+    if [[ -f "$HOME/.config/lilzieus/bin/theme.py" ]]; then
+        python3 "$HOME/.config/lilzieus/bin/theme.py" wallpaper "$next" \
+            >> "$HOME/.cache/lilzieus/theme.log" 2>&1 || true
+    fi
 fi

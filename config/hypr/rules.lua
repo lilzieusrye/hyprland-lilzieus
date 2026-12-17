@@ -103,7 +103,7 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "lucidshot|dock|audiowave" },
+    match = { namespace = "lucidshot|dock|audiowave|opacity-switcher" },
     no_anim = true,
     blur = false,
 })

@@ -25,5 +25,6 @@ ShellRoot {
     LucidShot {}
     DockSuite {}
     DisplaySwitcher {}
+    OpacitySwitcher {}
     SoundEvents {}
 }
