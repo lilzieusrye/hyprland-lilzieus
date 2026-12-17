@@ -4,7 +4,7 @@ Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary
 
 ## Cách cài đặt
 
-### Cách 1: Clone trực tiếp từ GitHub (khuyên dùng)
+### Clone trực tiếp từ GitHub
 
 ```bash
 git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git
@@ -12,31 +12,10 @@ cd hyprland-lilzieus
 ./install.sh
 ```
 
-### Cách 2: Tải file nén từ GitHub Releases
-
-```bash
-curl -LO https://github.com/lilzieusrye/hyprland-lilzieus/releases/latest/download/hyprland-lilzieus-ubuntu2604.tar.gz
-tar -xzf hyprland-lilzieus-ubuntu2604.tar.gz
-cd hyprland-lilzieus-ubuntu2604
-./install.sh
-```
 
 Sau khi cài xong:
 1. **Log out** khỏi phiên Ubuntu hiện tại.
 2. Ở màn hình đăng nhập GDM, bấm biểu tượng **bánh răng** góc dưới bên phải → chọn **`Hyprland lilzieus (0.57.2)`** → đăng nhập.
-
-## Bao gồm những gì
-
-- **Prebuilt binaries (Ubuntu 26.04 x86_64):** `Hyprland 0.57.2`, `quickshell` (`qs`), `awww`, `hypridle`, `matugen`, `mpvpaper` (tự động `patchelf` `RUNPATH` thành `$ORIGIN/../lib` khi cài).
-- **Tách riêng khỏi GNOME:** dùng `XDG_CONFIG_HOME` & `DCONF_PROFILE` riêng tại `~/.local/share/lilzieus-session`, tự đồng bộ biến môi trường vào `dbus`/`systemd --user`, backup config cũ vào `~/.config-backup-lilzieus-*`.
-- **Tối ưu mượt & nhẹ trên Intel/AMD:** tự bật tần số quét tối đa (`highrr`), bật `new_render_scheduling` + `direct_scanout = 2` (chỉ game) + `vfr`, tinh chỉnh blur nhẹ GPU, chạy `kitty` native Wayland, bật Intel VA-API cho Brave (`brave-flags.conf`), `AudioWave` vẽ bằng GPU SceneGraph 30fps (64 band, qua `pulse`/PipeWire-Pulse) và tự tạm dừng khi fullscreen, tinh chỉnh `repeat_rate`/`repeat_delay` nhạy hơn.
-- **Kèm sẵn bộ 47 hình nền chất lượng cao:** tự copy vào `~/Pictures/Wallpapers` khi chạy `./install.sh`, tự bỏ qua đổi hình nền khi đang fullscreen.
-- **Tự nhận phần cứng & app:** tự nhận cổng màn hình `eDP-*` / `HDMI-*` / `DP-*` (kèm overlay `DisplaySwitcher` qua `SUPER + P`), hệ thống âm thanh phản hồi (`sounds/`), và trình duyệt sẵn có (`brave` / `chrome` / `firefox`).
-- **Tích hợp sẵn bộ công cụ Quickshell đồng bộ theme:**
-  - **Workspace Overview (`SUPER + G`):** lưới toàn màn hình tự tối ưu diện tích hiện live preview (`ScreencopyView`) toàn bộ workspace, click nhảy nhanh, kéo thả chuyển/swap cửa sổ, chuột giữa hoặc nút `×` đóng nhanh.
-  - **Quickshell Launcher (`SUPER + A` / `SUPER + V`):** giao diện phẳng cỡ lớn gồm 3 chế độ `APPS` (fuzzy search + MRU + nhảy tới cửa sổ đang mở), `CLIP` (`cliphist` kèm ảnh thumbnail & preview lớn), `THEME` (27 preset + Dark/Light + Matugen).
-  - **LucidShot (`SUPER + SHIFT + S` / `Print`):** đóng băng màn hình hỗ trợ `SHOT` (chọn vùng / tự snap cửa sổ / toàn màn hình, vẽ chú thích `PEN`/`ARROW`/`BOX`/`MARK`/`BLUR`, **ghim ảnh nổi trên mọi cửa sổ** qua `PinBoard`) và `RECORD` (`wf-recorder` thu tiếng hệ thống + xuất GIF qua `ffmpeg`).
-  - **Notch Dock & Audio Wave:** thanh dock đáy kiểu notch bo cong mềm (`DockFlare`), nút Launcher 2×2, tự nhận app đã cài để ghim mặc định, gom app đang mở kèm chấm trạng thái & badge đếm cửa sổ, menu chuột phải (ghim/bỏ ghim, đóng cửa sổ, bật/tắt **Auto-Hide** & **Audio Wave**); dải sóng nhạc stereo chạy xuyên suốt mép đáy màn hình (`cava` tự kích hoạt qua PipeWire, `0%` CPU khi im lặng, tự tách gọn quanh dock).
 
 ## Phím tắt chính
 
