@@ -51,6 +51,10 @@ Scope {
         }
         if (fallbackClass) {
             const c = String(fallbackClass).toLowerCase();
+            if (c === "org.quickshell") {
+                const qsIcon = Quickshell.iconPath("preferences-system", true);
+                if (qsIcon) return qsIcon;
+            }
             const p2 = Quickshell.iconPath(c, true);
             if (p2) return p2;
         }

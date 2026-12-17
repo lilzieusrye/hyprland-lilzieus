@@ -55,6 +55,15 @@ hl.window_rule({
     move = "26 (monitor_h*0.068)",
 })
 
+-- Native Quickshell Settings floating window (supports SUPER+drag and cross-monitor move)
+hl.window_rule({
+    name = "quickshell-settings",
+    match = { title = "^Hyprland Settings$" },
+    float = true,
+    center = true,
+    size = "1080 720",
+})
+
 hl.window_rule({
     name = "file-picker-float",
     match = { class = "^(xdg-desktop-portal-gtk)$" },
