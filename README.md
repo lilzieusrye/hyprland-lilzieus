@@ -2,6 +2,14 @@
 
 Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary đã build cho **Ubuntu 26.04 x86_64**), hỗ trợ máy **Intel và AMD**, tách riêng hoàn toàn khỏi GNOME mặc định của Ubuntu.
 
+## Ảnh chụp hệ thống
+
+![Desktop](assets/screenshots/desktop.png)
+
+| Launcher | Settings | Side Panel |
+| --- | --- | --- |
+| ![Launcher](assets/screenshots/launcher.png) | ![Settings](assets/screenshots/settings.png) | ![Side Panel](assets/screenshots/sidepanel.png) |
+
 ## Cách cài đặt
 
 ### Clone trực tiếp từ GitHub
