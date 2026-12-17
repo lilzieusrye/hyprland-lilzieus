@@ -21,7 +21,6 @@ Scope {
 
     property var clients: []
     property string activeAddr: ""
-    property var activeWsByMon: ({})
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     readonly property string cfgPath: stateDir + "/dock.json"
@@ -304,20 +303,17 @@ Scope {
         }
     }
 
-    // ---- Reactive Hyprland client + active window + monitor workspace tracking ----
+    // ---- Reactive Hyprland client + active window tracking ----
     Process {
         id: clientPoller
-        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n---MONS---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\" \"$(hyprctl monitors -j)\""]
+        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const raw = text;
-                const sep1 = "\n---ACTIVE---\n";
-                const sep2 = "\n---MONS---\n";
-                const i1 = raw.indexOf(sep1);
-                const i2 = raw.indexOf(sep2);
-                const clientsJson = i1 >= 0 ? raw.slice(0, i1) : raw;
-                const activeJson = (i1 >= 0 && i2 > i1) ? raw.slice(i1 + sep1.length, i2) : (i1 >= 0 ? raw.slice(i1 + sep1.length) : "");
-                const monsJson = i2 >= 0 ? raw.slice(i2 + sep2.length) : "";
+                const sep = "\n---ACTIVE---\n";
+                const idx = raw.indexOf(sep);
+                const clientsJson = idx >= 0 ? raw.slice(0, idx) : raw;
+                const activeJson = idx >= 0 ? raw.slice(idx + sep.length) : "";
                 try {
                     const parsed = JSON.parse(clientsJson);
                     if (Array.isArray(parsed)) suite.clients = parsed;
@@ -328,18 +324,6 @@ Scope {
                 } catch (e) {
                     suite.activeAddr = "";
                 }
-                try {
-                    const mons = JSON.parse(monsJson);
-                    if (Array.isArray(mons)) {
-                        const map = ({});
-                        for (let i = 0; i < mons.length; i++) {
-                            const m = mons[i];
-                            if (m && m.name && m.activeWorkspace && m.activeWorkspace.id > 0)
-                                map[String(m.name)] = Number(m.activeWorkspace.id);
-                        }
-                        suite.activeWsByMon = map;
-                    }
-                } catch (e) {}
             }
         }
     }
@@ -400,8 +384,6 @@ Scope {
                 waveOnTop: suite.waveOnTop
                 pinnedItems: suite.dockModels.pinned
                 runningItems: suite.dockModels.running
-                allClients: suite.clients
-                activeWsByMon: suite.activeWsByMon
 
                 onLaunchRequested: item => suite.launchItem(item)
                 onFocusWindowRequested: (addr, wsId) => suite.focusWindow(addr, wsId)

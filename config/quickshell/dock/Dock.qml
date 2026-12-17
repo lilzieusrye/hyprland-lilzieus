@@ -21,8 +21,6 @@ PanelWindow {
     property bool waveOnTop: false
     property var pinnedItems: []      // [{ id, name, icon, entry, windows, focused }]
     property var runningItems: []     // unpinned running [{ id, appClass, name, icon, entry, windows, focused }]
-    property var allClients: []       // raw hyprctl clients -j
-    property var activeWsByMon: ({})  // monitor name -> active workspace id from hyprctl monitors -j
 
     signal launchRequested(var item)
     signal focusWindowRequested(string addr, int wsId)
@@ -49,57 +47,7 @@ PanelWindow {
         return Math.max(0, Math.min(1, 1.0 - hidden / dockWin.dockBarHeight));
     }
 
-    // Active monitor & workspace window presence for dynamic auto-hide
-    readonly property var dockMonitor: Hyprland.monitorFor(dockWin.screen) || Hyprland.focusedMonitor
-    readonly property int activeWsId: {
-        const sName = dockWin.screen ? String(dockWin.screen.name || "") : "";
-        if (sName !== "" && dockWin.activeWsByMon && dockWin.activeWsByMon[sName] > 0)
-            return Number(dockWin.activeWsByMon[sName]);
-        const m = dockWin.dockMonitor;
-        if (m && m.activeWorkspace && m.activeWorkspace.id > 0) return Number(m.activeWorkspace.id);
-        for (const w of Hyprland.workspaces.values) {
-            if (w && w.id > 0 && w.focused) return Number(w.id);
-        }
-        return -1;
-    }
-
-    // Auto-hide whenever ANY mapped visible window exists on this workspace (tiled or floating)
-    readonly property bool workspaceHasWindow: {
-        if (!dockWin.autoHide) return false;
-        const wsId = dockWin.activeWsId;
-        if (wsId <= 0) return false;
-
-        for (let i = 0; i < dockWin.allClients.length; i++) {
-            const c = dockWin.allClients[i];
-            if (!c || c.hidden || !c.mapped || !c.workspace) continue;
-            if (Number(c.workspace.id) === wsId) return true;
-        }
-        return false;
-    }
-
-    property bool dynamicHidden: false
-    onWorkspaceHasWindowChanged: {
-        if (dockWin.dynamicHidden === dockWin.workspaceHasWindow) {
-            hideDebounce.stop();
-            return;
-        }
-        hideDebounce.interval = dockWin.workspaceHasWindow ? 140 : 120;
-        hideDebounce.restart();
-    }
-    onAutoHideChanged: {
-        hideDebounce.stop();
-        dockWin.dynamicHidden = dockWin.workspaceHasWindow;
-    }
-    Component.onCompleted: {
-        dockWin.dynamicHidden = dockWin.workspaceHasWindow;
-    }
-
-    Timer {
-        id: hideDebounce
-        onTriggered: dockWin.dynamicHidden = dockWin.workspaceHasWindow
-    }
-
-    // Hover / menu hold state (with smooth grace handoff from bottom edge reveal strip -> dock shell)
+    // Hover / menu hold state (always auto-hidden unless pointer hovers bottom edge or menu is open)
     property bool menuOpen: false
     property var menuTarget: null      // null = dock settings menu; object = app item
     property real menuAnchorX: dockWin.width * 0.5
@@ -128,7 +76,7 @@ PanelWindow {
         }
     }
 
-    readonly property bool dockRevealed: dockWin.dockEnabled && (!dockWin.autoHide || !dockWin.dynamicHidden || dockWin.hoverHeld || dockWin.menuOpen)
+    readonly property bool dockRevealed: dockWin.dockEnabled && (!dockWin.autoHide || dockWin.hoverHeld || dockWin.menuOpen)
 
     function showTooltip(label, sub, item) {
         if (dockWin.menuOpen || !item) return;
