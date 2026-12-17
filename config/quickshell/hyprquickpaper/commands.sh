@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export PATH="$HOME/.local/bin:$HOME/.local/opt/hyprland-0.57.2/bin:$PATH"
 # Usage: commands.sh <wallpaper-file> [transition] [duration-seconds]
 # transition: fade, wipe, grow, outer, wave, center, any, random (default: outer)
 # Both optional arguments are passed in by the wallpaper picker's settings menu.

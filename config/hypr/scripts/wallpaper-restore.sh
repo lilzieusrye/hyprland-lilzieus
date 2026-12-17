@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Draw the wallpaper recorded by theme.py (set by the installer or the picker).
+export PATH="$HOME/.local/bin:$HOME/.local/opt/hyprland-0.57.2/bin:$PATH"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/lilzieus/state.json"
 
 img="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("wallpaper",""))' "$state" 2>/dev/null)"

@@ -89,8 +89,8 @@ if os.path.exists(json_path):
         pass
 
 mons = data.setdefault("monitors", {})
-mons.setdefault(laptop, {"transform": 0, "mode": "preferred", "scale": 1, "position": "0x0"})
-mons.setdefault(ext, {"transform": 0, "mode": "preferred", "scale": 1, "position": "1920x0"})
+mons.setdefault(laptop, {"transform": 0, "mode": "highrr", "scale": 1, "position": "0x0"})
+mons.setdefault(ext, {"transform": 0, "mode": "highrr", "scale": 1, "position": "1920x0"})
 
 mons[laptop]["disabled"] = lap_dis
 mons[laptop].pop("mirror", None)
@@ -107,7 +107,7 @@ with open(json_path, "w", encoding="utf-8") as f:
 
 lines = []
 for name, cfg in mons.items():
-    mode = cfg.get("mode", "preferred")
+    mode = cfg.get("mode", "highrr")
     pos = cfg.get("position", "auto")
     scale = cfg.get("scale", 1)
     transform = cfg.get("transform", 0)
@@ -126,7 +126,7 @@ PY
 monitor_lua() {
     local mon="$1" fallback_pos="$2" mirror="${3:-}"
     local mode pos scale transform
-    mode=$(get_field "$mon" mode preferred)
+    mode=$(get_field "$mon" mode highrr)
     pos=$(get_field "$mon" position "$fallback_pos")
     scale=$(get_field "$mon" scale 1)
     transform=$(get_field "$mon" transform 0)

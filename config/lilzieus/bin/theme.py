@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 HOME = Path.home()
+os.environ["PATH"] = f"{HOME / '.local/bin'}:{HOME / '.local/opt/hyprland-0.57.2/bin'}:{os.environ.get('PATH', '')}"
 os.environ["DCONF_PROFILE"] = str(HOME / ".local/share/lilzieus-session/dconf-profile")
 os.environ["XDG_CONFIG_HOME"] = str(HOME / ".local/share/lilzieus-session/config")
 CFG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
