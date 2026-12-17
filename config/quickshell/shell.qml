@@ -1,6 +1,9 @@
 //@ pragma UseQApplication
 import Quickshell
 import "colorpicker"
+import "overview"
+import "launcher"
+import "lucidshot"
 
 ShellRoot {
     VolumeOsd {}
@@ -15,4 +18,7 @@ ShellRoot {
     ColorPicker {}
     DisplayGuard {}
     Lock {}
+    WorkspaceOverview {}
+    Launcher {}
+    LucidShot {}
 }

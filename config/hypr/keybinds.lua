@@ -28,6 +28,7 @@ local shot_key          = "Delete"
 local shot_area_key     = "SHIFT + Delete"
 local ocr_key           = "SHIFT + F12"
 local mic_key           = "M"
+local overview_key      = "G"
 
 do
     local f = os.getenv("HOME") .. "/.config/quickshell/state/binds.lua"
@@ -62,6 +63,7 @@ do
             if kb_shot_area     then shot_area_key     = kb_shot_area end
             if kb_ocr           then ocr_key           = kb_ocr end
             if kb_mic           then mic_key           = kb_mic end
+            if kb_overview      then overview_key      = kb_overview end
         end
     end
 end
@@ -127,6 +129,7 @@ shot_key          = normalize_key(shot_key)
 shot_area_key     = normalize_key(shot_area_key)
 ocr_key           = normalize_key(ocr_key)
 mic_key           = normalize_key(mic_key)
+overview_key      = normalize_key(overview_key)
 
 -- A single bad key string must not take the rest of the config down with it.
 local function bind(keys, ...)
@@ -140,7 +143,8 @@ local home = os.getenv("HOME")
 local menu = "rofi -show drun"
 
 bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
-bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("pgrep -x rofi >/dev/null && pkill -x rofi || " .. menu))
+bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+bind(mainMod .. " + " .. overview_key,      hl.dsp.exec_cmd("qs ipc call overview toggle"))
 bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
 bind(mainMod .. " + " .. files_key,         hl.dsp.exec_cmd(fileManager))
 bind(mainMod .. " + " .. browser_key,       hl.dsp.exec_cmd("python3 " .. home .. "/.config/hypr/scripts/default-browser.py"))
@@ -159,7 +163,7 @@ bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 bind(mainMod .. " + " .. bar_key, hl.dsp.exec_cmd("qs ipc call bar toggle"))
-bind(mainMod .. " + " .. clipboard_key, hl.dsp.exec_cmd("pgrep -x rofi >/dev/null && pkill -x rofi || cliphist list | rofi -dmenu -p '' | cliphist decode | wl-copy"))
+bind(mainMod .. " + " .. clipboard_key, hl.dsp.exec_cmd("qs ipc call launcher clipboard"))
 
 bind(shot_key, hl.dsp.exec_cmd([==[sh -c '
 conf="$HOME/.config/quickshell/state/screenshot.conf"
@@ -176,7 +180,8 @@ grim "$file" || exit 1
 if [ "${shot_full_clip:-1}" = 1 ]; then wl-copy --type image/png < "$file"; fi
 qs ipc call screenshot notify "$file"
 ']==]))
-bind(shot_area_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/screenshot-area.sh"))
+bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
+bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
 
 bind(ocr_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ocr-area.sh"))
 

@@ -66,3 +66,15 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.95,
 })
+
+hl.layer_rule({
+    match = { namespace = "workspace-overview|lucidshot-cards|lucidshot-rec" },
+    blur = true,
+    ignore_alpha = 0.01,
+})
+
+hl.layer_rule({
+    match = { namespace = "lucidshot" },
+    no_anim = true,
+    blur = false,
+})

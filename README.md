@@ -31,13 +31,20 @@ Sau khi cài xong:
 - **Tách riêng khỏi GNOME:** dùng `XDG_CONFIG_HOME` & `DCONF_PROFILE` riêng tại `~/.local/share/lilzieus-session`, backup config cũ vào `~/.config-backup-lilzieus-*`.
 - **Tối ưu mượt trên Intel/AMD:** tắt blur/shadow nặng, bật `vfr`, tắt spam debug log, tự bỏ qua đổi hình nền khi đang fullscreen, chuyển workspace + delay `0.5s` trước khi tắt màn rời.
 - **Tự nhận phần cứng & app:** tự nhận cổng màn hình `eDP-*` / `HDMI-*` / `DP-*` và trình duyệt sẵn có (`brave` / `chrome` / `firefox`).
+- **Tích hợp sẵn bộ công cụ Quickshell đồng bộ theme:**
+  - **Workspace Overview (`SUPER + G`):** lưới toàn màn hình tự tối ưu diện tích hiện live preview (`ScreencopyView`) toàn bộ workspace, click nhảy nhanh, kéo thả chuyển/swap cửa sổ, chuột giữa hoặc nút `×` đóng nhanh.
+  - **Quickshell Launcher (`SUPER + A` / `SUPER + V`):** giao diện phẳng cỡ lớn gồm 3 chế độ `APPS` (fuzzy search + MRU + nhảy tới cửa sổ đang mở), `CLIP` (`cliphist` kèm ảnh thumbnail & preview lớn), `THEME` (27 preset + Dark/Light + Matugen).
+  - **LucidShot (`SUPER + SHIFT + S` / `Print`):** đóng băng màn hình hỗ trợ `SHOT` (chọn vùng / tự snap cửa sổ / toàn màn hình, vẽ chú thích `PEN`/`ARROW`/`BOX`/`MARK`/`BLUR`, **ghim ảnh nổi trên mọi cửa sổ** qua `PinBoard`) và `RECORD` (`wf-recorder` thu tiếng hệ thống + xuất GIF qua `ffmpeg`).
 
 ## Phím tắt chính
 
 | Phím tắt | Chức năng |
 | --- | --- |
 | `SUPER + T` | Mở terminal (`kitty`) |
-| `SUPER + A` | Mở app launcher (`rofi`) |
+| `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) |
+| `SUPER + V` | Mở Clipboard History (`cliphist` + ảnh preview) |
+| `SUPER + G` | Mở Workspace Overview toàn màn hình |
+| `SUPER + SHIFT + S` / `Print` | Mở LucidShot (Chụp / Vẽ / Ghim nổi / Quay màn hình + GIF) |
 | `SUPER + B` | Mở trình duyệt |
 | `SUPER + X` | Mở quản lý file (`nautilus`) |
 | `SUPER + E` | Mở Text Editor |

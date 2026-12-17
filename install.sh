@@ -38,6 +38,9 @@ APT_PKGS=(
     wl-clipboard
     grim
     slurp
+    wf-recorder
+    ffmpeg
+    pulseaudio-utils
     socat
     jq
     curl
@@ -270,7 +273,10 @@ echo "     bên phải -> chọn 'Hyprland lilzieus (0.57.2)' rồi đăng nhậ
 echo ""
 echo "  Phím tắt cơ bản:"
 echo "    SUPER + T        : Mở terminal (kitty)"
-echo "    SUPER + A        : Mở app launcher (rofi)"
+echo "    SUPER + A        : Mở Quickshell Launcher (Apps / Clipboard / Theme)"
+echo "    SUPER + V        : Mở Clipboard History (có preview ảnh)"
+echo "    SUPER + G        : Mở Workspace Overview toàn màn hình"
+echo "    SUPER + SHIFT + S / Print : Mở LucidShot (Chụp / Vẽ / Ghim / Quay + GIF)"
 echo "    SUPER + B        : Mở trình duyệt"
 echo "    SUPER + X        : Mở quản lý file (nautilus)"
 echo "    SUPER + Q        : Đóng cửa sổ"
