@@ -54,7 +54,7 @@ Scope {
             + "higher_cutoff_freq = 7500\n"
             + "sleep_timer = 2\n\n"
             + "[input]\n"
-            + "method = pipewire\n"
+            + "method = pulse\n"
             + "source = auto\n\n"
             + "[smoothing]\n"
             + "noise_reduction = 52\n\n"

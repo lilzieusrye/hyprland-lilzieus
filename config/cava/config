@@ -8,7 +8,7 @@ bar_spacing = 0.4
 max_height = 100
 
 [input]
-method = pipewire
+method = pulse
 source = auto
 
 [output]

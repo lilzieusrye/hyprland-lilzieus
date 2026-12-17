@@ -29,7 +29,7 @@ Sau khi cài xong:
 
 - **Prebuilt binaries (Ubuntu 26.04 x86_64):** `Hyprland 0.57.2`, `quickshell` (`qs`), `awww`, `hypridle`, `matugen`, `mpvpaper` (tự động `patchelf` `RUNPATH` thành `$ORIGIN/../lib` khi cài).
 - **Tách riêng khỏi GNOME:** dùng `XDG_CONFIG_HOME` & `DCONF_PROFILE` riêng tại `~/.local/share/lilzieus-session`, tự đồng bộ biến môi trường vào `dbus`/`systemd --user`, backup config cũ vào `~/.config-backup-lilzieus-*`.
-- **Tối ưu mượt & nhẹ trên Intel/AMD:** tự bật tần số quét tối đa (`highrr`), bật `new_render_scheduling` + `direct_scanout = 2` (chỉ game) + `vfr`, tinh chỉnh blur nhẹ GPU, chạy `kitty` native Wayland, bật Intel VA-API cho Brave (`brave-flags.conf`), `AudioWave` chạy PipeWire 30fps siêu nhẹ và tự tạm dừng khi fullscreen, tinh chỉnh `repeat_rate`/`repeat_delay` nhạy hơn.
+- **Tối ưu mượt & nhẹ trên Intel/AMD:** tự bật tần số quét tối đa (`highrr`), bật `new_render_scheduling` + `direct_scanout = 2` (chỉ game) + `vfr`, tinh chỉnh blur nhẹ GPU, chạy `kitty` native Wayland, bật Intel VA-API cho Brave (`brave-flags.conf`), `AudioWave` vẽ bằng GPU SceneGraph 30fps (64 band, qua `pulse`/PipeWire-Pulse) và tự tạm dừng khi fullscreen, tinh chỉnh `repeat_rate`/`repeat_delay` nhạy hơn.
 - **Kèm sẵn bộ 47 hình nền chất lượng cao:** tự copy vào `~/Pictures/Wallpapers` khi chạy `./install.sh`, tự bỏ qua đổi hình nền khi đang fullscreen.
 - **Tự nhận phần cứng & app:** tự nhận cổng màn hình `eDP-*` / `HDMI-*` / `DP-*` (kèm overlay `DisplaySwitcher` qua `SUPER + P`), hệ thống âm thanh phản hồi (`sounds/`), và trình duyệt sẵn có (`brave` / `chrome` / `firefox`).
 - **Tích hợp sẵn bộ công cụ Quickshell đồng bộ theme:**
