@@ -22,9 +22,9 @@ PanelWindow {
     property real dockRight: 0
     property real dockReveal: 0 // 0 = hidden, 1 = fully visible
 
-    readonly property int visualBars: Math.max(48, Math.min(96, Math.round(Math.max(1, width) / 20)))
-    readonly property real slotW: width > 0 ? (width / visualBars) : 20
-    readonly property real barW: Math.max(3, Math.floor(slotW * 0.46))
+    readonly property int visualBars: Math.max(80, Math.min(240, Math.round(Math.max(1, width) / 8)))
+    readonly property real slotW: width > 0 ? (width / visualBars) : 8
+    readonly property real barW: Math.max(2, Math.min(3, Math.floor(slotW * 0.38)))
 
     WlrLayershell.namespace: "audiowave"
     WlrLayershell.layer: waveWin.onTop ? WlrLayer.Top : WlrLayer.Bottom
@@ -160,7 +160,7 @@ PanelWindow {
                 y: waveContainer.height - barH
                 width: waveWin.barW
                 // Extend slightly below bottom edge so only top cap appears rounded (flush bottom)
-                height: barH > 0 ? (barH + Math.min(width * 0.5, 4)) : 0
+                height: barH > 0 ? (barH + 2) : 0
                 visible: barH > 0
                 radius: width * 0.5
                 antialiasing: false
