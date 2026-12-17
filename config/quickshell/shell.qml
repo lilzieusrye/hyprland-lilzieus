@@ -4,6 +4,7 @@ import "colorpicker"
 import "overview"
 import "launcher"
 import "lucidshot"
+import "dock"
 
 ShellRoot {
     VolumeOsd {}
@@ -21,4 +22,5 @@ ShellRoot {
     WorkspaceOverview {}
     Launcher {}
     LucidShot {}
+    DockSuite {}
 }

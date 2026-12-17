@@ -35,6 +35,7 @@ Sau khi cài xong:
   - **Workspace Overview (`SUPER + G`):** lưới toàn màn hình tự tối ưu diện tích hiện live preview (`ScreencopyView`) toàn bộ workspace, click nhảy nhanh, kéo thả chuyển/swap cửa sổ, chuột giữa hoặc nút `×` đóng nhanh.
   - **Quickshell Launcher (`SUPER + A` / `SUPER + V`):** giao diện phẳng cỡ lớn gồm 3 chế độ `APPS` (fuzzy search + MRU + nhảy tới cửa sổ đang mở), `CLIP` (`cliphist` kèm ảnh thumbnail & preview lớn), `THEME` (27 preset + Dark/Light + Matugen).
   - **LucidShot (`SUPER + SHIFT + S` / `Print`):** đóng băng màn hình hỗ trợ `SHOT` (chọn vùng / tự snap cửa sổ / toàn màn hình, vẽ chú thích `PEN`/`ARROW`/`BOX`/`MARK`/`BLUR`, **ghim ảnh nổi trên mọi cửa sổ** qua `PinBoard`) và `RECORD` (`wf-recorder` thu tiếng hệ thống + xuất GIF qua `ffmpeg`).
+  - **Notch Dock & Audio Wave:** thanh dock đáy kiểu notch bo cong mềm (`DockFlare`), nút Launcher 2×2, tự nhận app đã cài để ghim mặc định, gom app đang mở kèm chấm trạng thái & badge đếm cửa sổ, menu chuột phải (ghim/bỏ ghim, đóng cửa sổ, bật/tắt **Auto-Hide** & **Audio Wave**); dải sóng nhạc stereo chạy xuyên suốt mép đáy màn hình (`cava` tự kích hoạt qua PipeWire, `0%` CPU khi im lặng, tự tách gọn quanh dock).
 
 ## Phím tắt chính
 

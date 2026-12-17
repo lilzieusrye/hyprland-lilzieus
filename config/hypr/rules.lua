@@ -74,7 +74,7 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "lucidshot" },
+    match = { namespace = "lucidshot|dock|audiowave" },
     no_anim = true,
     blur = false,
 })
