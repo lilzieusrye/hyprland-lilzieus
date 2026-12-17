@@ -35,20 +35,22 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- Scratchpad floating kitty drawer (SUPER + Z, top-right)
+-- Scratchpad floating kitty drawer (SUPER + Z, top-right, slide down from top)
 hl.window_rule({
     name = "kitty-scratchpad",
     match = { class = "^kitty-scratch$" },
     float = true,
+    animation = "slide top",
     size = "(monitor_w*0.288) (monitor_h*0.658)",
     move = "(monitor_w-window_w-26) (monitor_h*0.068)",
 })
 
--- Scratchpad floating text editor drawer (SUPER + E, top-left — symmetric with kitty)
+-- Scratchpad floating text editor drawer (SUPER + E, top-left — symmetric with kitty, slide down from top)
 hl.window_rule({
     name = "editor-scratchpad",
     match = { class = "^org\\.gnome\\.TextEditor$" },
     float = true,
+    animation = "slide top",
     size = "(monitor_w*0.288) (monitor_h*0.658)",
     move = "26 (monitor_h*0.068)",
 })

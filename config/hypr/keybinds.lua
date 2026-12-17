@@ -142,8 +142,19 @@ end
 local home = os.getenv("HOME")
 local menu = "rofi -show drun"
 
--- Reusable floating scratchpad drawer toggle (supports opening multiple drawers side-by-side)
+-- Reusable floating scratchpad drawer toggle (slides down from top on show, up into top on hide)
 local scratch_pending = {}
+local scratch_hiding = {}
+local scratch_gen = {}
+local scratch_timers = {}
+
+local function cancel_scratch_timer(key)
+    local t = scratch_timers[key]
+    if t ~= nil then
+        pcall(function() t:set_enabled(false) end)
+        scratch_timers[key] = nil
+    end
+end
 
 local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
     return function()
@@ -168,34 +179,62 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
         scratch_pending[win_class] = nil
         local mon = hl.get_active_monitor()
         local active_ws = hl.get_active_workspace()
+        local addr = "address:" .. target.address
         local on_current_ws = active_ws ~= nil and target.workspace ~= nil and target.workspace.id == active_ws.id
+        local was_hiding = scratch_hiding[win_class] == true
 
-        if on_current_ws then
-            -- Hide silently into its dedicated special drawer
-            hl.dispatch(hl.dsp.window.move({
-                workspace = "special:" .. special_name,
-                follow = false,
-                window = "address:" .. target.address,
-            }))
-        else
-            -- Bring onto the current workspace, position cleanly on its side, and focus
-            if active_ws ~= nil then
+        local mx = (mon and mon.x) or 0
+        local my = (mon and mon.y) or 0
+        local mw = (mon and mon.width) or 1920
+        local mh = (mon and mon.height) or 1080
+        local tw = math.floor(mw * 0.288)
+        local th = math.floor(mh * 0.658)
+        local tx = (side == "left") and (mx + 26) or (mx + mw - tw - 26)
+        local ty = my + math.floor(mh * 0.068)
+        local off_y = my - th - 36
+
+        local gen = (scratch_gen[win_class] or 0) + 1
+        scratch_gen[win_class] = gen
+        cancel_scratch_timer(win_class)
+
+        if on_current_ws and not was_hiding then
+            -- Slide straight up out of the top edge, then silently tuck into its special drawer
+            scratch_hiding[win_class] = true
+            hl.dispatch(hl.dsp.window.move({ x = tx, y = off_y, relative = false, window = addr }))
+            scratch_timers[win_class] = hl.timer(function()
+                if scratch_gen[win_class] ~= gen then return end
+                scratch_hiding[win_class] = false
+                scratch_timers[win_class] = nil
                 hl.dispatch(hl.dsp.window.move({
-                    workspace = active_ws.id,
+                    workspace = "special:" .. special_name,
                     follow = false,
-                    window = "address:" .. target.address,
+                    window = addr,
                 }))
-            end
-            hl.dispatch(hl.dsp.focus({ window = "address:" .. target.address }))
-            if mon ~= nil then
-                local tw = math.floor(mon.width * 0.288)
-                local th = math.floor(mon.height * 0.658)
-                local mx = mon.x or 0
-                local my = mon.y or 0
-                local tx = (side == "left") and (mx + 26) or (mx + mon.width - tw - 26)
-                local ty = my + math.floor(mon.height * 0.068)
-                hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false }))
-                hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false }))
+            end, { timeout = 230, type = "oneshot" })
+        else
+            -- Summon: reverse mid-flight if hiding, or enter above top edge and glide down smoothly
+            scratch_hiding[win_class] = false
+            if was_hiding and on_current_ws then
+                hl.dispatch(hl.dsp.focus({ window = addr }))
+                hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false, window = addr }))
+                hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false, window = addr }))
+            else
+                -- Stage off-top while still hidden, then move onto active workspace and glide down
+                hl.dispatch(hl.dsp.window.resize({ x = tw, y = th, relative = false, window = addr }))
+                hl.dispatch(hl.dsp.window.move({ x = tx, y = off_y, relative = false, window = addr }))
+                if active_ws ~= nil then
+                    hl.dispatch(hl.dsp.window.move({
+                        workspace = active_ws.id,
+                        follow = false,
+                        window = addr,
+                    }))
+                end
+                hl.dispatch(hl.dsp.focus({ window = addr }))
+                scratch_timers[win_class] = hl.timer(function()
+                    if scratch_gen[win_class] ~= gen then return end
+                    scratch_timers[win_class] = nil
+                    hl.dispatch(hl.dsp.window.move({ x = tx, y = ty, relative = false, window = addr }))
+                end, { timeout = 16, type = "oneshot" })
             end
         end
     end
