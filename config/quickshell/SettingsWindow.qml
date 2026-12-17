@@ -17,14 +17,12 @@ Scope {
     property int selectedIndex: 0
     property string searchQuery: ""
 
-    // Streamlined, grouped pages (dropped broken Arch UpdatesPage & slow StoragePage)
+    // Streamlined, grouped pages (Bar & SidePanel baked as defaults; Arch Updates, Storage dropped)
     readonly property var navItems: [
         // INTERFACE
         { group: "INTERFACE", key: "appearance", name: "Appearance", icon: "󰏘", page: "AppearancePage" },
         { group: "INTERFACE", key: "themes",     name: "Themes",     icon: "󰉼", page: "ThemesPage" },
-        { group: "INTERFACE", key: "bar",        name: "Bar",        icon: "\ue690", page: "BarPage" },
         { group: "INTERFACE", key: "dock",       name: "Dock & Wave",icon: "󰘔", page: "DockPage" },
-        { group: "INTERFACE", key: "sidepanel",  name: "Side Panel", icon: "\uec02", page: "SidePanelPage" },
         // DEVICES
         { group: "DEVICES",   key: "display",    name: "Display",    icon: "󰍹", page: "DisplayPage" },
         { group: "DEVICES",   key: "sound",      name: "Audio",      icon: "󰕾", page: "AudioPage" },
@@ -99,9 +97,9 @@ Scope {
         function sound(): void      { root.openByKey("sound") }
         function appearance(): void { root.openByKey("appearance") }
         function themes(): void     { root.openByKey("themes") }
-        function bar(): void        { root.openByKey("bar") }
+        function bar(): void        { root.show() }
         function dock(): void       { root.openByKey("dock") }
-        function sidepanel(): void  { root.openByKey("sidepanel") }
+        function sidepanel(): void  { root.show() }
         function display(): void    { root.openByKey("display") }
         function input(): void      { root.openByKey("input") }
         function network(): void    { root.openByKey("network") }

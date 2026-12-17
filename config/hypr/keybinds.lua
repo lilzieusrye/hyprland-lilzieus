@@ -26,7 +26,6 @@ local float_key         = "Space"
 local record_key        = "R"
 local shot_key          = "Delete"
 local shot_area_key     = "SHIFT + Delete"
-local ocr_key           = "SHIFT + F12"
 local mic_key           = "M"
 local overview_key      = "G"
 
@@ -61,7 +60,6 @@ do
             if kb_record        then record_key        = kb_record end
             if kb_shot          then shot_key          = kb_shot end
             if kb_shot_area     then shot_area_key     = kb_shot_area end
-            if kb_ocr           then ocr_key           = kb_ocr end
             if kb_mic           then mic_key           = kb_mic end
             if kb_overview      then overview_key      = kb_overview end
         end
@@ -127,7 +125,6 @@ float_key         = normalize_key(float_key)
 record_key        = normalize_key(record_key)
 shot_key          = normalize_key(shot_key)
 shot_area_key     = normalize_key(shot_area_key)
-ocr_key           = normalize_key(ocr_key)
 mic_key           = normalize_key(mic_key)
 overview_key      = normalize_key(overview_key)
 
@@ -295,8 +292,6 @@ qs ipc call screenshot notify "$file"
 ']==]))
 bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
 bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
-
-bind(ocr_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ocr-area.sh"))
 
 -- Custom binds created in Settings > Keybinds (state/custom_binds.lua).
 -- Keys are stored as full chords (SUPER only if it was held), so mainMod is not prepended.

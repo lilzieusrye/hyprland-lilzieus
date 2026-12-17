@@ -13,13 +13,11 @@ Scope {
     property bool cancelled: false
     property string imagePath: ""
 
-    property string kind: "screenshot"   // "screenshot" | "ocr" | "keyboard"
+    property string kind: "screenshot"   // "screenshot" | "keyboard" | "mic"
     property string kbLayout: ""         // xkb description, e.g. "English (US)"
     property string kbDevice: ""         // keyboard device name
     property double kbLastShown: 0
-    property string ocrState: ""         // "working" | "done" | "empty" | "cancelled"
     property bool micMuted: false        // used when kind === "mic"
-    property string ocrText: ""
 
     // window size, reported by the OSD window (used to keep the card on screen)
     property real winW: 0
@@ -226,8 +224,6 @@ Scope {
             // show a placeholder so there is something to tweak
             kind = "screenshot"
             cancelled = false
-            ocrState = ""
-            ocrText = ""
             imagePath = ""
             showing = true
         }
@@ -245,41 +241,22 @@ Scope {
 
     function toggleSettings() { settingsOpen ? closeSettings() : openSettings() }
 
-    readonly property bool isOcr: kind === "ocr"
     readonly property bool isKb: kind === "keyboard"
     readonly property bool isMic: kind === "mic"
     readonly property string titleText: {
         if (isMic) return micMuted ? "Microphone muted" : "Microphone on"
         if (isKb) return kbLayout
-        if (isOcr) {
-            switch (ocrState) {
-            case "working":   return "Reading text…"
-            case "done":      return "Text copied"
-            case "empty":     return "No text found"
-            default:          return "OCR cancelled"
-            }
-        }
         return cancelled ? "Screenshot cancelled" : "Screenshot saved"
     }
     readonly property string subText: {
         if (isMic) return micMuted ? "Input is off" : "Input is live"
         if (isKb) return "Keyboard layout"
-        if (isOcr) {
-            switch (ocrState) {
-            case "working":   return "Please wait"
-            case "done":      return "Copied to clipboard"
-            case "empty":     return "Try a larger area"
-            default:          return "No area selected"
-            }
-        }
         return cancelled ? "No area selected" : "Copied to clipboard"
     }
 
     function showOsd(path) {
         kind = "screenshot"
         cancelled = false
-        ocrState = ""
-        ocrText = ""
         imagePath = path
         showing = true
         hideTimer.interval = root.showMs
@@ -297,8 +274,6 @@ Scope {
         kbDevice = device
         kbLayout = layoutName
         cancelled = false
-        ocrState = ""
-        ocrText = ""
         imagePath = ""
         showing = true
         hideTimer.interval = root.showMs
@@ -310,8 +285,6 @@ Scope {
         kind = "mic"
         micMuted = muted
         cancelled = false
-        ocrState = ""
-        ocrText = ""
         imagePath = ""
         showing = true
         hideTimer.interval = root.showMs
@@ -321,23 +294,9 @@ Scope {
     function showCancelled() {
         kind = "screenshot"
         cancelled = true
-        ocrState = ""
-        ocrText = ""
         imagePath = ""
         showing = true
         hideTimer.interval = root.showMs
-        hideTimer.restart()
-    }
-
-    function showOcr(state, text) {
-        kind = "ocr"
-        ocrState = state
-        ocrText = text
-        cancelled = false
-        imagePath = ""
-        showing = true
-        // "working" gets a long fallback so the OSD can't get stuck if the script dies
-        hideTimer.interval = state === "working" ? 15000 : root.showMs
         hideTimer.restart()
     }
 
@@ -389,14 +348,6 @@ Scope {
     IpcHandler {
         target: "keyboard"
         function show(name: string): void { root.showKeyboard("test", name) }
-    }
-
-    IpcHandler {
-        target: "ocr"
-        function working(): void { root.showOcr("working", "") }
-        function done(preview: string): void { root.showOcr("done", preview) }
-        function empty(): void { root.showOcr("empty", "") }
-        function cancelled(): void { root.showOcr("cancelled", "") }
     }
 
     // ---- the OSD window ------------------------------------------------------
@@ -513,8 +464,6 @@ Scope {
                         visible: !root.imagePath
                         text: root.isMic ? (root.micMuted ? "󰍭" : "󰍬")
                               : root.isKb ? "󰌌"
-                              : root.isOcr
-                              ? (root.ocrState === "done" || root.ocrState === "working" ? "Aa" : "󰜺")
                               : (root.cancelled ? "󰜺" : "󰄀")
                         font.family: "Symbols Nerd Font"
                         font.pixelSize: Math.max(12, thumb.width * 0.37)
@@ -536,17 +485,13 @@ Scope {
                         font.bold: true
                         color: Theme.text
                     }
-                    // middle line: filename for screenshots, text preview for OCR
+                    // middle line: filename for screenshots
                     Text {
-                        visible: root.showDetail && !root.isMic && (root.isOcr ? root.ocrState === "done"
-                                                   : root.isKb ? root.kbDevice !== ""
-                                                   : !root.cancelled)
-                        text: root.isOcr ? root.ocrText
-                              : root.isKb ? root.kbDevice
-                              : root.imagePath.split("/").pop()
+                        visible: root.showDetail && !root.isMic && (root.isKb ? root.kbDevice !== "" : !root.cancelled)
+                        text: root.isKb ? root.kbDevice : root.imagePath.split("/").pop()
                         font.pixelSize: Math.max(8, root.ts - 2)
                         color: Theme.textDim
-                        elide: root.isOcr ? Text.ElideRight : Text.ElideMiddle
+                        elide: Text.ElideMiddle
                         width: parent.width
                     }
                     // bottom line

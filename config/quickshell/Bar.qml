@@ -14,30 +14,30 @@ import Quickshell.Services.Mpris
 Scope {
     id: root
     readonly property var defaults: ({
-        position: "left", style: "islands", thickness: 21, margin: 4, insetH: 11, insetV: 8,
-        reserveSpace: true, allScreens: true, dragModules: true, autoFit: true,
-        scale: 1, barScale: 0.75, bgOpacity: 0.2, border: true, borderOpacity: 0.3, radius: 15, calRadius: 15, calScale: 0.9,
+        position: "top", style: "floating", thickness: 25, margin: 4, insetH: 20, insetV: 8,
+        reserveSpace: true, allScreens: true, dragModules: false, autoFit: true,
+        scale: 1.1, barScale: 1.05, bgOpacity: 0.3, border: true, borderOpacity: 0.7, radius: 15, calRadius: 15, calScale: 0.9,
         tooltips: true, tooltipHints: false, tooltipBorder: true, tipDelay: 450, tooltipScale: 0.85,
-        modPad: 0, islandGap: 4, wsDot: 15, wsGap: 10, wsScroll: true, wsStyle: "minimal",
-        wsTextScale: 1.15, wsText: true,
-        tasksScale: 0.75, tasksGap: 2, tasksColor: "accent",
-        statsRing: true, statsNumbers: false, statsPercent: false, statsIcons: false, statsScale: 1, statsBorder: false, statsRadius: 24, statsGap: 0, statsWarn: 85, tempWarn: 85, batLowPct: 15,
-        batNumber: false, batPercent: false, batRing: true, batLabel: false,
-        volStep: 5, volMax: 100, volNumber: false, volPercent: false, volRing: true, volLabel: false,
+        modPad: 5, islandGap: 4, wsDot: 15, wsGap: 10, wsScroll: true, wsStyle: "dots",
+        wsTextScale: 1.2, wsText: true,
+        tasksScale: 1, tasksGap: 3, tasksColor: "accent",
+        statsRing: true, statsNumbers: true, statsPercent: true, statsIcons: false, statsScale: 1, statsBorder: false, statsRadius: 24, statsGap: 0, statsWarn: 85, tempWarn: 85, batLowPct: 20,
+        batNumber: true, batPercent: true, batRing: false, batLabel: false,
+        volStep: 5, volMax: 150, volNumber: true, volPercent: true, volRing: false, volLabel: false,
         trayArrow: true, lightIcons: "star", brightStep: 5, nightStep: 100, brightRing: true, nightRing: true,
-        clock24: true, clockSeconds: false, clockPadHour: true, clockAmPm: true, clockDate: true, clockDay: false, clockDot: true, clockDayOnly: false, clockCase: "normal", dateOrder: "md", weekMonday: true,
-        weatherIcon: false, weatherF: false, weatherCity: "", weatherCase: "upper", weatherSymbol: false, weatherNumber: true,
-        mediaMaxW: 110, mediaScroll: true, mediaMusicOnly: true,
-        stripCorner: "tab", stripRadius: 12, stripFlare: 10, stripDivide: "sections", stripPad: 16, stripFrame: true, frameRadius: 16, borderWidth: 1,
+        clock24: true, clockSeconds: false, clockPadHour: true, clockAmPm: true, clockDate: true, clockDay: true, clockDot: true, clockDayOnly: false, clockCase: "upper", dateOrder: "dm", weekMonday: true,
+        weatherIcon: true, weatherF: false, weatherCity: "", weatherCase: "lower", weatherSymbol: true, weatherNumber: true,
+        mediaMaxW: 110, mediaScroll: false, mediaMusicOnly: true,
+        stripCorner: "tab", stripRadius: 12, stripFlare: 10, stripDivide: "sections", stripPad: 16, stripFrame: true, frameRadius: 16, borderWidth: 3,
         iconHX: 0, iconHY: 0, textHX: 0, textHY: 0, iconVX: 0, iconVY: 0, textVX: 0, textVY: 0,
-        clockPrimary: "calendar", clockSecondary: "settings", clockTertiary: "barsettings",
-        settingsPrimary: "settings", settingsSecondary: "barsettings", settingsTertiary: "none",
-        hidden: "gputemp,settings,bright,night,weather,ram,netspeed",
-        startMods: "cputemp,cpu,gpu,ram,tasks,tray,ws,gputemp",
+        clockPrimary: "calendar", clockSecondary: "settings", clockTertiary: "settings",
+        settingsPrimary: "settings", settingsSecondary: "settings", settingsTertiary: "none",
+        hidden: "gputemp,night",
+        startMods: "cputemp,cpu,gpu,ram,tasks,ws,tray,gputemp",
         midLeftMods: "",
         centerMods: "clock,weather",
         midRightMods: "",
-        endMods: "media,volume,net,bt,notif,power,bright,night,battery,settings,netspeed"
+        endMods: "power,media,volume,bright,net,bt,notif,night,settings,battery,netspeed"
     })
     readonly property var positions: ["top", "right", "bottom", "left"]
     readonly property var styles: ["floating", "joined", "strip", "islands"]
@@ -622,7 +622,7 @@ Scope {
         function onPositionChanged() { root.rebuildBar(); }
         function onStyleChanged() { root.rebuildBar(); }
     }
-    function openSettings() { run("qs ipc call settings bar"); }
+    function openSettings() { run("qs ipc call settings toggle"); }
     function actionHint(a) {
         return a === "calendar" ? "Side panel"
              : a === "settings" ? "Settings"
@@ -849,7 +849,7 @@ Scope {
     readonly property string notifTip: (notifCount > 0 ? "Notifications: " + notifCount : "No notifications")
                                        + (notifDnd ? " · Do Not Disturb" : "")
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/lilzieus/notifications.json"; printErrors: false; watchChanges: true
+        path: Quickshell.env("HOME") + "/.cache/43pr/notifications.json"; printErrors: false; watchChanges: true
         onFileChanged: reload()
         onLoaded: {
             try { root.notifCount = JSON.parse(text()).length; }

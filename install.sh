@@ -60,8 +60,6 @@ APT_PKGS=(
     power-profiles-daemon
     papirus-icon-theme
     imagemagick
-    tesseract-ocr
-    tesseract-ocr-eng
     fcitx5
     fcitx5-unikey
     fcitx5-frontend-gtk3

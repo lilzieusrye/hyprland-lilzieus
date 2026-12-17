@@ -14,15 +14,15 @@ Scope {
     readonly property string home: Quickshell.env("HOME")
     // ───────────────────────── Settings (the important ones) ─────────────────────────
     readonly property var numSpec: ({
-        uiScale:        { min: 70,   max: 160,  def: 90,   step: 5,   unit: "%" },
-        textSize:       { min: 70,   max: 160,  def: 80,   step: 5,   unit: "%" },
-        panelWidth:     { min: 280,  max: 520,  def: 340,  step: 5,   unit: "px" },
+        uiScale:        { min: 70,   max: 160,  def: 100,  step: 5,   unit: "%" },
+        textSize:       { min: 70,   max: 160,  def: 135,  step: 5,   unit: "%" },
+        panelWidth:     { min: 280,  max: 520,  def: 450,  step: 5,   unit: "px" },
         panelHeight:    { min: 30,   max: 100,  def: 100,  step: 5,   unit: "%" },
-        notifsHeight:   { min: 0,    max: 800,  def: 775,  step: 5,   unit: "px" },
+        notifsHeight:   { min: 0,    max: 800,  def: 300,  step: 5,   unit: "px" },
         cornerRadius:   { min: 0,    max: 40,   def: 16,   step: 2,   unit: "px" },
         bgOpacity:      { min: 0,    max: 100,  def: 70,   step: 5,   unit: "%" },
-        borderOpacity:  { min: 0,    max: 100,  def: 100,  step: 5,   unit: "%" },
-        animMs:         { min: 0,    max: 500,  def: 200,  step: 20,  unit: " ms" },
+        borderOpacity:  { min: 0,    max: 100,  def: 70,   step: 5,   unit: "%" },
+        animMs:         { min: 0,    max: 500,  def: 100,  step: 20,  unit: " ms" },
         groupLimit:     { min: 2,    max: 8,    def: 3,    step: 1,   unit: "" },
         notifBgOpacity: { min: 0,    max: 100,  def: 30,   step: 5,   unit: "%" },
         notifBgFadeTop:    { min: 0, max: 100,  def: 100,  step: 5,   unit: "%" },
@@ -31,9 +31,9 @@ Scope {
         notifBgPosX:       { min: -100, max: 100, def: 0,  step: 1,   unit: "%" },
         notifBgPosY:       { min: -100, max: 100, def: 0,  step: 1,   unit: "%" },
         brightnessStep: { min: 1,    max: 20,   def: 5,    step: 1,   unit: "%" },
-        nightTemp:      { min: 2500, max: 6500, def: 4800, step: 100, unit: " K" },
+        nightTemp:      { min: 2500, max: 6500, def: 4000, step: 100, unit: " K" },
         nightStep:      { min: 50,   max: 500,  def: 100,  step: 50,  unit: " K" },
-        tiltStrength:   { min: 0,    max: 15,   def: 1,    step: 1,   unit: "" },
+        tiltStrength:   { min: 0,    max: 15,   def: 4,    step: 1,   unit: "" },
         notifTextSize:  { min: 70,   max: 200,  def: 100,  step: 5,   unit: "%" },
         quickColumns:   { min: 2,    max: 8,    def: 6,    step: 1,   unit: "" }
     })
@@ -43,14 +43,14 @@ Scope {
         showQuick: true,
         showNotifs: true,
         showTileLabels: false,
-        border: false,
+        border: true,
         weekMonday: true,
         clock24: true,
-        clockSeconds: false,
+        clockSeconds: true,
         toasts: true,
         soundEnabled: true,
         notifBgEnabled: false,
-        syncOpacity: true,
+        syncOpacity: false,
         scrollSwitch: true,
         showCity: true,
         notifTitleUpper: false
@@ -337,7 +337,7 @@ Scope {
 
     Process {
         id: mkdirProc
-        command: ["mkdir", "-p", root.home + "/.config/quickshell/state", root.home + "/.cache/lilzieus"]
+        command: ["mkdir", "-p", root.home + "/.config/quickshell/state", root.home + "/.cache/43pr"]
         running: true
         onExited: root.dirsReady = true
     }
@@ -961,7 +961,7 @@ Scope {
     // history file (the bar reads it for the notification count)
     FileView {
         id: store
-        path: root.home + "/.cache/lilzieus/notifications.json"
+        path: root.home + "/.cache/43pr/notifications.json"
         printErrors: false
         onLoaded: {
             try {
