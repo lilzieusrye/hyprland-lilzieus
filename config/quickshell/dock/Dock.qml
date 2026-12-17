@@ -16,12 +16,13 @@ PanelWindow {
 
     // Provided by DockSuite
     property bool dockEnabled: true
-    property bool autoHide: false
+    property bool autoHide: true
     property bool waveEnabled: true
     property bool waveOnTop: false
     property var pinnedItems: []      // [{ id, name, icon, entry, windows, focused }]
     property var runningItems: []     // unpinned running [{ id, appClass, name, icon, entry, windows, focused }]
     property var allClients: []       // raw hyprctl clients -j
+    property var activeWsByMon: ({})  // monitor name -> active workspace id from hyprctl monitors -j
 
     signal launchRequested(var item)
     signal focusWindowRequested(string addr, int wsId)
@@ -48,77 +49,86 @@ PanelWindow {
         return Math.max(0, Math.min(1, 1.0 - hidden / dockWin.dockBarHeight));
     }
 
-    // Active monitor & window overlap detection for dynamic auto-hide
+    // Active monitor & workspace window presence for dynamic auto-hide
     readonly property var dockMonitor: Hyprland.monitorFor(dockWin.screen) || Hyprland.focusedMonitor
     readonly property int activeWsId: {
+        const sName = dockWin.screen ? String(dockWin.screen.name || "") : "";
+        if (sName !== "" && dockWin.activeWsByMon && dockWin.activeWsByMon[sName] > 0)
+            return Number(dockWin.activeWsByMon[sName]);
         const m = dockWin.dockMonitor;
         if (m && m.activeWorkspace && m.activeWorkspace.id > 0) return Number(m.activeWorkspace.id);
+        for (const w of Hyprland.workspaces.values) {
+            if (w && w.id > 0 && w.focused) return Number(w.id);
+        }
         return -1;
     }
 
-    readonly property bool workspaceObstructsDock: {
+    // Auto-hide whenever ANY mapped visible window exists on this workspace (tiled or floating)
+    readonly property bool workspaceHasWindow: {
         if (!dockWin.autoHide) return false;
-        const m = dockWin.dockMonitor;
-        if (!m) return false;
         const wsId = dockWin.activeWsId;
         if (wsId <= 0) return false;
 
-        const monX = Number(m.x || 0);
-        const monY = Number(m.y || 0);
-        const monW = Number(m.width || (dockWin.screen ? dockWin.screen.width : 1920));
-        const monH = Number(m.height || (dockWin.screen ? dockWin.screen.height : 1080));
-        const dW = Math.max(260, shell.implicitWidth + dockWin.flareSize * 2);
-        const rx = monX + (monW - dW) * 0.5;
-        const ry = monY + monH - dockWin.dockBarHeight - 4;
-
         for (let i = 0; i < dockWin.allClients.length; i++) {
             const c = dockWin.allClients[i];
-            if (!c || c.hidden || !c.workspace) continue;
-            if (Number(c.workspace.id) !== wsId) continue;
-            if (!c.floating || c.fullscreen) return true;
-            if (c.at && c.size) {
-                const cx = Number(c.at[0]);
-                const cy = Number(c.at[1]);
-                const cw = Number(c.size[0]);
-                const ch = Number(c.size[1]);
-                if (cx < rx + dW && cx + cw > rx && cy < monY + monH && cy + ch > ry)
-                    return true;
-            }
+            if (!c || c.hidden || !c.mapped || !c.workspace) continue;
+            if (Number(c.workspace.id) === wsId) return true;
         }
         return false;
     }
 
     property bool dynamicHidden: false
-    onWorkspaceObstructsDockChanged: {
-        if (dockWin.dynamicHidden === dockWin.workspaceObstructsDock) {
+    onWorkspaceHasWindowChanged: {
+        if (dockWin.dynamicHidden === dockWin.workspaceHasWindow) {
             hideDebounce.stop();
             return;
         }
-        hideDebounce.interval = dockWin.workspaceObstructsDock ? 280 : 320;
+        hideDebounce.interval = dockWin.workspaceHasWindow ? 140 : 120;
         hideDebounce.restart();
     }
     onAutoHideChanged: {
         hideDebounce.stop();
-        dockWin.dynamicHidden = dockWin.workspaceObstructsDock;
+        dockWin.dynamicHidden = dockWin.workspaceHasWindow;
+    }
+    Component.onCompleted: {
+        dockWin.dynamicHidden = dockWin.workspaceHasWindow;
     }
 
     Timer {
         id: hideDebounce
-        onTriggered: dockWin.dynamicHidden = dockWin.workspaceObstructsDock
+        onTriggered: dockWin.dynamicHidden = dockWin.workspaceHasWindow
     }
 
-    // Hover / menu hold state
+    // Hover / menu hold state (with smooth grace handoff from bottom edge reveal strip -> dock shell)
     property bool menuOpen: false
     property var menuTarget: null      // null = dock settings menu; object = app item
     property real menuAnchorX: dockWin.width * 0.5
+    property bool hoverHeld: false
 
     property string hoveredLabel: ""
     property string hoveredSub: ""
     property real hoveredCenterX: dockWin.width * 0.5
     property bool tooltipShown: false
 
-    readonly property bool pointerOverDock: shellHover.hovered || revealMouse.containsMouse || (dockWin.menuOpen && menuHover.hovered)
-    readonly property bool dockRevealed: dockWin.dockEnabled && (!dockWin.autoHide || !dockWin.dynamicHidden || dockWin.pointerOverDock || dockWin.menuOpen)
+    readonly property bool pointerActive: shellHover.hovered || revealMouse.containsMouse || (dockWin.menuOpen && menuHover.hovered)
+    onPointerActiveChanged: {
+        if (dockWin.pointerActive) {
+            hoverReleaseTimer.stop();
+            dockWin.hoverHeld = true;
+        } else {
+            hoverReleaseTimer.restart();
+        }
+    }
+
+    Timer {
+        id: hoverReleaseTimer
+        interval: 260
+        onTriggered: {
+            if (!dockWin.pointerActive) dockWin.hoverHeld = false;
+        }
+    }
+
+    readonly property bool dockRevealed: dockWin.dockEnabled && (!dockWin.autoHide || !dockWin.dynamicHidden || dockWin.hoverHeld || dockWin.menuOpen)
 
     function showTooltip(label, sub, item) {
         if (dockWin.menuOpen || !item) return;
@@ -222,14 +232,14 @@ PanelWindow {
         id: dockContentRoot
         anchors.fill: parent
 
-        // Thin 6px bottom-center trigger strip when dock is auto-hidden
+        // Thin 7px bottom-center trigger strip whenever auto-hide is enabled (stays active for smooth handoff)
         Item {
             id: revealTrigger
-            visible: dockWin.dockEnabled && dockWin.autoHide && !dockWin.dockRevealed
+            visible: dockWin.dockEnabled && dockWin.autoHide
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(360, shell.implicitWidth + dockWin.flareSize * 2)
-            height: 6
+            width: Math.max(420, shell.implicitWidth + dockWin.flareSize * 2)
+            height: 7
 
             MouseArea {
                 id: revealMouse
