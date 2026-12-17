@@ -156,7 +156,7 @@ bind(mainMod .. " + " .. wallpapers_key,    hl.dsp.exec_cmd("qs -n -p ~/.config/
 bind(mainMod .. " + " .. colorpicker_key, hl.dsp.exec_cmd("qs ipc call colorpicker toggle"))
 bind(mainMod .. " + " .. fullscreen_key,    hl.dsp.window.fullscreen({ mode = 0 }))
 bind(mainMod .. " + " .. opacity_key,       hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacity.sh"))
-bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/lilzieus/bin/theme.py toggle"))
+bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/43pr/bin/theme.py toggle"))
 bind(mainMod .. " + " .. todo_key,          hl.dsp.exec_cmd("qs ipc call todo toggle"))
 
 bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -213,13 +213,13 @@ bind(mainMod .. " + " .. float_key, function()
     if w ~= nil and w.floating then
         local mon = hl.get_active_monitor()
         if mon ~= nil then
-            local target_w = math.floor(mon.width * 0.7)
-            local target_h = math.floor(mon.height * 0.7)
+            local target_w = math.floor(mon.width * 0.85)
+            local target_h = math.floor(mon.height * 0.85)
             hl.dispatch(hl.dsp.window.resize({ x = target_w, y = target_h, relative = false }))
             local mon_x = mon.x or 0
             local mon_y = mon.y or 0
             local target_x = mon_x + math.floor((mon.width - target_w) / 2)
-            local target_y = mon_y + math.floor((mon.height - target_h) / 2)
+            local target_y = mon_y + math.max(36, math.floor((mon.height - target_h) / 2) - 10)
             hl.dispatch(hl.dsp.window.move({ x = target_x, y = target_y, relative = false }))
         end
     end
