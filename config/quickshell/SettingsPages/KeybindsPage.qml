@@ -624,28 +624,27 @@ Item {
     // ------------------------------------------------------------------
 
     component SectionTitle: Text {
-        color: Theme.text
+        color: Theme.textFaint
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.textSizeSection
+        font.pixelSize: 10
         font.bold: true
-        font.letterSpacing: 2
+        font.letterSpacing: 0.8
     }
 
     component InputField: TextField {
         id: fld
         height: 34
-        placeholderTextColor: Theme.textDim
+        placeholderTextColor: Theme.textFaint
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.textSizeGroup
-        font.bold: true
-        font.letterSpacing: 1
+        font.pixelSize: 11
+        font.bold: false
         selectByMouse: true
         background: Rectangle {
-            radius: Theme.radius
-            color: "#00000000"
+            radius: 8
+            color: Theme.alpha(Theme._bgBase, 0.72)
             border.width: 1
-            border.color: fld.activeFocus ? Theme.accent : Theme.border
+            border.color: fld.activeFocus ? Theme.accentSolid : Theme.border
         }
     }
 
@@ -654,8 +653,8 @@ Item {
         default property alias contentData: cardColumn.data
         width: parent.width
         height: cardColumn.implicitHeight + 28
-        radius: Theme.radius
-        color: "#00000000"
+        radius: 10
+        color: Theme.bgCard
         border.width: 1
         border.color: Theme.border
 
@@ -663,7 +662,7 @@ Item {
             id: cardColumn
             x: 14; y: 14
             width: parent.width - 28
-            spacing: 16
+            spacing: 12
         }
     }
 
@@ -674,20 +673,20 @@ Item {
         signal clicked()
 
         height: 34
-        radius: Theme.radius
-        color: current ? Theme.alpha(Theme.accent, 0.10)
-                       : (choiceMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+        radius: 8
+        color: current ? Theme.alpha(Theme.accentSolid, 0.16)
+                       : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current || choiceMouse.containsMouse ? Theme.accent : Theme.border
+        border.color: current ? Theme.accentSolid : (choiceMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
         Text {
             anchors.centerIn: parent
             text: choice.label
-            color: choice.current ? Theme.accent : Theme.textDim
+            color: choice.current ? Theme.accentSolid : Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeGroup
+            font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -704,22 +703,21 @@ Item {
         property string label: ""
         signal clicked()
 
-        height: 18
+        height: 20
         width: tinyText.implicitWidth + 12
-        radius: Theme.radius
-        color: tinyMouse.containsMouse ? Theme.alpha(Theme.accent, 0.10) : "#00000000"
+        radius: 5
+        color: tinyMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.18) : Theme.alpha(Theme.text, 0.06)
         border.width: 1
-        border.color: tinyMouse.containsMouse ? Theme.accent : Theme.border
+        border.color: tinyMouse.containsMouse ? Theme.accentSolid : Theme.border
 
         Text {
             id: tinyText
             anchors.centerIn: parent
             text: tiny.label
-            color: tinyMouse.containsMouse ? Theme.accent : Theme.textDim
+            color: tinyMouse.containsMouse ? Theme.accentSolid : Theme.textDim
             font.family: Theme.fontFamily
-            font.pixelSize: Math.max(8, Theme.textSizeSmall - 2)
+            font.pixelSize: 9
             font.bold: true
-            font.letterSpacing: 1
         }
 
         MouseArea {
@@ -736,7 +734,7 @@ Item {
         wrapMode: Text.WordWrap
         color: Theme.textDim
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.textSizeSmall
+        font.pixelSize: 11
     }
     component ShotOption: Column {
         id: opt
@@ -753,9 +751,9 @@ Item {
             text: opt.title
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeGroup
+            font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
         }
 
         Row {
@@ -780,19 +778,19 @@ Item {
     component CodeBlock: Rectangle {
         property alias text: codeText.text
         width: parent.width
-        height: codeText.implicitHeight + 16
-        radius: Theme.radius
-        color: Theme.alpha(Theme.accent, 0.06)
+        height: codeText.implicitHeight + 18
+        radius: 8
+        color: Theme.alpha(Theme._bgBase, 0.65)
         border.width: 1
         border.color: Theme.border
         Text {
             id: codeText
-            x: 8; y: 8
-            width: parent.width - 16
+            x: 10; y: 9
+            width: parent.width - 20
             wrapMode: Text.WrapAnywhere
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeSmall
+            font.pixelSize: 11
         }
     }
 
@@ -800,61 +798,73 @@ Item {
         id: row
         required property string bindId
         required property string label
-        // Non-empty for fixed (hardcoded) binds: shown as-is, not editable
         property string fixedChord: ""
         property bool noSuper: false
         property bool custom: false
         readonly property bool fixed: fixedChord !== ""
 
         width: parent.width
-        height: 46
-        radius: Theme.radius
+        height: 50
+        radius: 8
 
         color: page.editingId === bindId
-               ? Theme.alpha(Theme.accent, 0.12)
+               ? Theme.alpha(Theme.accentSolid, 0.16)
                : (rowMouse.containsMouse
-                  ? Theme.alpha(Theme.accent, 0.06)
-                  : "#00000000")
+                  ? Theme.alpha(Theme.text, 0.08)
+                  : Theme.alpha(Theme._bgBase, 0.45))
 
         border.width: 1
-        border.color: page.editingId === bindId || rowMouse.containsMouse
-                      ? Theme.accent : Theme.border
+        border.color: page.editingId === bindId
+                      ? Theme.accentSolid
+                      : (rowMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
         Column {
             anchors.fill: parent
             anchors.leftMargin: 10
-            anchors.rightMargin: fixedTag.visible ? fixedTag.width + 20
-                                 : (customTools.visible ? customTools.width + 20 : 10)
-            anchors.topMargin: 5
-            anchors.bottomMargin: 5
-            spacing: 2
+            anchors.rightMargin: fixedTag.visible ? fixedTag.width + 16
+                                 : (customTools.visible ? customTools.width + 16 : 10)
+            anchors.topMargin: 6
+            anchors.bottomMargin: 6
+            spacing: 3
 
             Text {
                 width: parent.width
                 text: row.label
                 color: Theme.textDim
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeGroup
+                font.pixelSize: 10
                 font.bold: true
-                font.letterSpacing: 1
+                font.letterSpacing: 0.4
                 elide: Text.ElideRight
             }
 
-            Text {
-                width: parent.width
-                text: row.fixed
-                      ? row.fixedChord
-                      : (page.editingId === row.bindId
-                         ? "PRESS A KEY"
-                         : (row.noSuper
-                            ? page.prettyKey(row.bindId).toUpperCase()
-                            : "SUPER + " + page.prettyKey(row.bindId)))
+            Rectangle {
+                height: 18
+                width: Math.min(parent.width, chordTxt.implicitWidth + 12)
+                radius: 4
                 color: page.editingId === row.bindId
-                       ? Theme.accent : Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeSmall
-                font.bold: true
-                elide: Text.ElideRight
+                    ? Theme.alpha(Theme.accentSolid, 0.25)
+                    : Theme.alpha(Theme.text, 0.07)
+
+                Text {
+                    id: chordTxt
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    width: parent.width - 12
+                    text: row.fixed
+                          ? row.fixedChord
+                          : (page.editingId === row.bindId
+                             ? "PRESS A KEY..."
+                             : (row.noSuper
+                                ? page.prettyKey(row.bindId).toUpperCase()
+                                : "SUPER + " + page.prettyKey(row.bindId)))
+                    color: page.editingId === row.bindId ? Theme.accentSolid : Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
             }
         }
 
@@ -866,43 +876,38 @@ Item {
             onClicked: if (!row.fixed) page.beginEdit(row.bindId)
         }
 
-        // Small tag on binds that cannot be edited
         Rectangle {
             id: fixedTag
             visible: row.fixed
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             height: 18
-            width: fixedTagText.implicitWidth + 12
-            radius: Theme.radius
-            color: "#00000000"
-            border.width: 1
-            border.color: Theme.border
+            width: fixedTagText.implicitWidth + 10
+            radius: 5
+            color: Theme.alpha(Theme.text, 0.05)
 
             Text {
                 id: fixedTagText
                 anchors.centerIn: parent
                 text: "FIXED"
-                color: Theme.textDim
+                color: Theme.textFaint
                 font.family: Theme.fontFamily
-                font.pixelSize: Math.max(8, Theme.textSizeSmall - 2)
+                font.pixelSize: 8
                 font.bold: true
-                font.letterSpacing: 1
             }
         }
 
-        // Edit / delete for user-created binds
         Row {
             id: customTools
             visible: row.custom
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
 
             TinyButton { label: "EDIT"; onClicked: page.openForm(row.bindId) }
-            TinyButton { label: "DELETE"; onClicked: page.deleteCustom(row.bindId) }
+            TinyButton { label: "DEL"; onClicked: page.deleteCustom(row.bindId) }
         }
     }
 
@@ -913,34 +918,31 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.leftMargin: page.marginLeft
-        anchors.rightMargin: page.marginRight
-        anchors.topMargin: page.marginTop
-        anchors.bottomMargin: page.marginBottom
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
-            background: Rectangle { color: "transparent"; radius: width / 2 }
-            contentItem: Rectangle { color: "transparent"; radius: width / 2 }
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
+            }
         }
 
         Column {
             id: content
-            width: flick.width
-            spacing: 14
+            width: flick.width - 10
+            spacing: 12
 
-            Text {
-                text: "KEYBINDS"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeTitle
-                font.letterSpacing: 3
+            SHeader {
+                title: "KEYBINDS"
+                subtitle: "Click any binding to record a new key, add custom shortcuts, or pick default browser"
             }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.border }
 
             Column {
                 width: parent.width

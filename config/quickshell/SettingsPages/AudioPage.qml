@@ -102,13 +102,13 @@ Item {
     // ------------------------------------------------------------------
 
     component SectionTitle: Text {
-        color: Theme.text
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true; font.letterSpacing: 2
+        color: Theme.textFaint
+        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.8
     }
 
     component GroupLabel: Text {
-        color: Theme.text
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup; font.bold: true; font.letterSpacing: 1
+        color: Theme.textDim
+        font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
     }
 
     component Card: Rectangle {
@@ -116,18 +116,18 @@ Item {
         default property alias contentData: cardColumn.data
         width: parent.width
         height: cardColumn.implicitHeight + 28
-        radius: Theme.radius
-        color: "#00000000"; border.width: 1; border.color: Theme.border
+        radius: 10
+        color: Theme.bgCard; border.width: 1; border.color: Theme.border
 
         Column {
             id: cardColumn
             x: 14; y: 14
             width: parent.width - 28
-            spacing: 16
+            spacing: 14
         }
     }
 
-    // 28x28 mute toggle (speaker / mic icon), turns red while muted
+    // 30x30 mute toggle (speaker / mic icon), turns danger when muted
     component MuteButton: Rectangle {
         id: mb
         property bool muted: false
@@ -135,17 +135,17 @@ Item {
         property string iconMuted: "\uf026"
         signal clicked()
 
-        width: 28; height: 28; radius: Theme.radius
-        color: muted ? Theme.alpha(Theme.danger, 0.15)
-                     : (mbMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : Theme.alpha(Theme.accent, 0.10))
+        width: 30; height: 30; radius: 8
+        color: muted ? Theme.alpha(Theme.danger, 0.18)
+                     : (mbMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.18) : Theme.alpha(Theme.text, 0.06))
         border.width: 1
-        border.color: muted ? Theme.danger : (mbMouse.containsMouse ? Theme.accent : Theme.border)
+        border.color: muted ? Theme.danger : (mbMouse.containsMouse ? Theme.accentSolid : Theme.border)
 
         Text {
             anchors.centerIn: parent
             text: mb.muted ? mb.iconMuted : mb.iconOn
-            color: mb.muted ? Theme.danger : Theme.accent
-            font.family: Theme.iconFont; font.pixelSize: Theme.textSizeGroup
+            color: mb.muted ? Theme.danger : Theme.accentSolid
+            font.family: Theme.iconFont; font.pixelSize: 12
         }
 
         MouseArea {
@@ -163,19 +163,20 @@ Item {
         property bool current: false
         signal clicked()
 
-        width: parent.width; height: 28; radius: Theme.radius
-        color: current ? Theme.alpha(Theme.accent, 0.10) : (lbMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+        width: parent.width; height: 32; radius: 8
+        color: current ? Theme.alpha(Theme.accentSolid, 0.16)
+             : (lbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current || lbMouse.containsMouse ? Theme.accent : Theme.border
+        border.color: current ? Theme.accentSolid : (lbMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
         Text {
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.leftMargin: 10; anchors.rightMargin: 10
+            anchors.leftMargin: 12; anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: lb.label
             elide: Text.ElideRight
-            color: lb.current ? Theme.accent : Theme.text
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true; font.letterSpacing: 1
+            color: lb.current ? Theme.accentSolid : Theme.text
+            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.3
         }
 
         MouseArea {
@@ -194,10 +195,11 @@ Item {
         property bool unavailable: false
         signal clicked()
 
-        height: 24; radius: Theme.radius
-        color: current ? Theme.alpha(Theme.accent, 0.10) : (pbMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+        height: 26; radius: 7
+        color: current ? Theme.alpha(Theme.accentSolid, 0.16)
+             : (pbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.03))
         border.width: 1
-        border.color: current || pbMouse.containsMouse ? Theme.accent : Theme.border
+        border.color: current ? Theme.accentSolid : (pbMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
         Text {
             anchors.left: parent.left; anchors.right: tag.left
@@ -205,8 +207,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: pb.label
             elide: Text.ElideRight
-            color: pb.current ? Theme.accent : (pb.unavailable ? Theme.textDim : Theme.text)
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSmall; font.letterSpacing: 1
+            color: pb.current ? Theme.accentSolid : (pb.unavailable ? Theme.textDim : Theme.text)
+            font.family: Theme.fontFamily; font.pixelSize: 10; font.letterSpacing: 0.3
         }
 
         Text {
@@ -215,8 +217,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: pb.unavailable
             text: "UNPLUGGED"
-            color: Theme.textDim
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSmall; font.letterSpacing: 1
+            color: Theme.textFaint
+            font.family: Theme.fontFamily; font.pixelSize: 9; font.bold: true
         }
 
         MouseArea {
@@ -229,18 +231,18 @@ Item {
 
     component EmptyText: Text {
         color: Theme.textDim
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.letterSpacing: 1
+        font.family: Theme.fontFamily; font.pixelSize: 11
     }
 
-    // Thin live level meter: fills with the node's current peak, empty when silent
+    // Thin live level meter
     component LevelBar: Rectangle {
         id: lvl
         property var node: null
         property bool muted: false
         readonly property real level: muted ? 0 : Math.min(1, Math.sqrt(mon.peak))
 
-        width: parent.width; height: 3; radius: 1.5
-        color: Theme.alpha(Theme.accent, 0.10)
+        width: parent.width; height: 4; radius: 2
+        color: Theme.trackBg
 
         PwNodePeakMonitor {
             id: mon
@@ -251,7 +253,7 @@ Item {
         Rectangle {
             height: parent.height; radius: parent.radius
             width: parent.width * lvl.level
-            color: Theme.accent
+            color: Theme.accentSolid
             opacity: lvl.level > 0.02 ? 1 : 0
             Behavior on width { NumberAnimation { duration: 60 } }
             Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -315,24 +317,24 @@ Item {
             spacing: 4
 
             ListButton {
-                width: parent.width - 32
+                width: parent.width - 36
                 label: di.label
                 current: di.current
                 onClicked: di.selected()
             }
 
             Rectangle {
-                width: 28; height: 28; radius: Theme.radius
-                color: di.expanded ? Theme.alpha(Theme.accent, 0.10)
-                                   : (chevMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                width: 32; height: 32; radius: 8
+                color: di.expanded ? Theme.alpha(Theme.accentSolid, 0.16)
+                                   : (chevMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                 border.width: 1
-                border.color: di.expanded || chevMouse.containsMouse ? Theme.accent : Theme.border
+                border.color: di.expanded ? Theme.accentSolid : (chevMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
                 Text {
                     anchors.centerIn: parent
                     text: di.expanded ? "\uf077" : "\uf078"
-                    color: di.expanded ? Theme.accent : Theme.text
-                    font.family: Theme.iconFont; font.pixelSize: Theme.textSizeSmall
+                    color: di.expanded ? Theme.accentSolid : Theme.textDim
+                    font.family: Theme.iconFont; font.pixelSize: 10
                 }
 
                 MouseArea {
@@ -380,37 +382,32 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.leftMargin: page.marginLeft; anchors.rightMargin: page.marginRight
-        anchors.topMargin: page.marginTop; anchors.bottomMargin: page.marginBottom
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
-
-            background: Rectangle {
-                color: "transparent"
-                radius: width / 2
-            }
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
+            background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                color: "transparent"
-                radius: width / 2
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
             }
         }
 
         Column {
             id: content
-            width: flick.width
-            spacing: 14
+            width: flick.width - 10
+            spacing: 12
 
-            Text {
-                text: "AUDIO"; color: Theme.text
-                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeTitle; font.letterSpacing: 3
+            SHeader {
+                title: "AUDIO"
+                subtitle: "PipeWire output and input devices, hardware ports, and per-app volumes"
             }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.border }
 
             // ---------------- OUTPUT ----------------
             Column {

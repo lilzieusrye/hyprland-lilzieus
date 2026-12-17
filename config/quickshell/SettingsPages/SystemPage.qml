@@ -315,113 +315,133 @@ Item {
         property string icon: ""
         property string label: ""
         property string value: ""
-        spacing: 3
+        spacing: 2
 
         Text {
             text: icon + "  " + label
-            color: Theme.textDim
-            font.family: page.mono
-            font.pixelSize: Theme.textSizeSmall
-            font.letterSpacing: 2
+            color: Theme.textFaint
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+            font.bold: true
+            font.letterSpacing: 0.7
         }
         Text {
             text: value
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeGroup
+            font.pixelSize: 12
+            font.bold: true
             elide: Text.ElideRight
-            width: 500
+            width: 480
         }
     }
 
-    // Header layout:  LABEL (left)  ·  info (next to it)  ·  temp / usage (right)
-    component HardwareGraph: Column {
+    // Card-wrapped live telemetry sparkline
+    component HardwareGraph: Rectangle {
         id: block
         property string label: ""
         property string valueText: ""
         property var badges: []
         property var history: []
-        property var history2: []        // second series (network upload)
-        property real maxValue: 100      // scale for the mirrored graph
-        property bool dual: false        // true = mirrored down/up graph
+        property var history2: []
+        property real maxValue: 100
+        property bool dual: false
+
         width: parent.width
-        spacing: 10
+        height: 112
+        radius: 10
+        color: Theme.bgCard
+        border.width: 1
+        border.color: Theme.border
+
         onHistoryChanged: graphCanvas.requestPaint()
         onHistory2Changed: graphCanvas.requestPaint()
 
-        Item {
-            id: header
-            width: parent.width
-            height: 24
+        Column {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
 
-            Text {
-                id: labelText
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: block.label
-                color: Theme.textDim
-                font.family: page.mono
-                font.pixelSize: page.hardwareLabelSize
-                font.letterSpacing: 2
-            }
+            Item {
+                id: header
+                width: parent.width
+                height: 22
 
-            Text {
-                id: infoText
-                anchors.left: labelText.right
-                anchors.leftMargin: 20
-                anchors.verticalCenter: parent.verticalCenter
-                // never overlap the usage on the right
-                width: Math.max(0, Math.min(implicitWidth,
-                    header.width - labelText.implicitWidth - badgeRow.implicitWidth - 40))
-                horizontalAlignment: Text.AlignLeft
-                text: block.valueText
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: page.hardwareTextSize
-                elide: Text.ElideRight
-            }
+                Text {
+                    id: labelText
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: block.label
+                    color: Theme.textFaint
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
+                    font.bold: true
+                    font.letterSpacing: 0.8
+                }
 
-            Row {
-                id: badgeRow
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 20
+                Text {
+                    id: infoText
+                    anchors.left: labelText.right
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, Math.min(implicitWidth,
+                        header.width - labelText.implicitWidth - badgeRow.implicitWidth - 24))
+                    horizontalAlignment: Text.AlignLeft
+                    text: block.valueText
+                    color: Theme.textDim
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
 
-                Repeater {
-                    model: block.badges
-                    Text {
-                        text: modelData
-                        color: Theme.text
-                        font.family: page.mono
-                        font.pixelSize: Theme.textSizeGroup
+                Row {
+                    id: badgeRow
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+
+                    Repeater {
+                        model: block.badges
+                        Rectangle {
+                            height: 20
+                            width: bdgTxt.implicitWidth + 12
+                            radius: 6
+                            color: Theme.alpha(Theme.accentSolid, 0.14)
+                            Text {
+                                id: bdgTxt
+                                anchors.centerIn: parent
+                                text: modelData
+                                color: Theme.accentSolid
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        Item {
-            width: parent.width
-            height: 60
+            Rectangle {
+                width: parent.width
+                height: 58
+                radius: 7
+                color: Theme.alpha(Theme._bgBase, 0.55)
+                border.width: 1
+                border.color: Theme.border
 
-            // hairline frame + accent corner brackets
-            Canvas {
-                anchors.fill: parent
-                onPaint: page.drawFrame(getContext("2d"))
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-            }
-            Canvas {
-                id: graphCanvas
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                anchors.topMargin: 8
-                anchors.bottomMargin: 8
-                onPaint: {
-                    if (block.dual) page.drawMirror(getContext("2d"), block.history, block.history2, block.maxValue)
-                    else page.drawGraph(getContext("2d"), block.history)
+                Canvas {
+                    id: graphCanvas
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    anchors.topMargin: 6
+                    anchors.bottomMargin: 6
+                    onPaint: {
+                        if (block.dual) page.drawMirror(getContext("2d"), block.history, block.history2, block.maxValue)
+                        else page.drawGraph(getContext("2d"), block.history)
+                    }
+                    onWidthChanged: requestPaint()
                 }
-                onWidthChanged: requestPaint()
             }
         }
     }
@@ -536,144 +556,157 @@ Process {
             id: contentColumn
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.rightMargin: page.rightMargin
-            spacing: 14
+            anchors.rightMargin: 10
+            spacing: 12
 
-            // top bar: title (left) + clock (right), scrolls away with the content
-            Item {
-                width: parent.width
-                height: titleText.implicitHeight
+            SHeader {
+                title: "SYSTEM"
+                subtitle: "Host session info, avatar, and live CPU / GPU / RAM / Network telemetry"
 
-                Text {
-                    id: titleText
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "SYSTEM"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.textSizeTitle
-                    font.letterSpacing: 3
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.currentTime
-                    color: Theme.text
-                    font.family: page.mono
-                    font.pixelSize: Theme.textSizeTitle
-                    font.letterSpacing: 1
+                Rectangle {
+                    height: 26
+                    width: clkTxt.implicitWidth + 16
+                    radius: 7
+                    color: Theme.bgCard
+                    border.width: 1
+                    border.color: Theme.border
+                    Text {
+                        id: clkTxt
+                        anchors.centerIn: parent
+                        text: page.currentTime
+                        color: Theme.accentSolid
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
                 }
             }
 
             Rectangle {
                 width: parent.width
-                height: 1
-                color: Theme.border
-            }
+                height: 156
+                radius: 12
+                color: Theme.bgCard
+                border.width: 1
+                border.color: Theme.border
 
-            Row {
-                width: parent.width
-                height: 150
-                spacing: 24
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 22
 
-                Item {
-                    id: avatarBox
-                    width: 150
-                    height: 150
-
-                    AnimatedImage {
-                        id: avatar
-                        playing: page.visible                // pause animation while the page is hidden
-                        anchors.centerIn: parent
-                        width: 140
-                        height: 140
-                        sourceSize: Qt.size(280, 280)
-                        fillMode: Image.PreserveAspectCrop   // fills the circle, any aspect ratio
-                        smooth: true
-                        mipmap: true
-                        asynchronous: true
-                        cache: false
-                        visible: false                        // drawn through the circular mask below
-
-                        // no custom picture (or unreadable) -> default one
-                        onStatusChanged: {
-                            var def = "file://" + page.defaultAvatar
-                            if (status === Image.Error && source.toString() !== def)
-                                source = def
-                        }
-                    }
-
-                    // circle mask
                     Item {
-                        id: avatarMask
-                        anchors.fill: avatar
-                        layer.enabled: true
-                        visible: false
+                        id: avatarBox
+                        width: 128
+                        height: 128
+                        anchors.verticalCenter: parent.verticalCenter
+
                         Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
+                            anchors.centerIn: parent
+                            width: 126
+                            height: 126
+                            radius: 63
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.alpha(Theme.accentSolid, 0.55)
                         }
-                    }
 
-                    MultiEffect {
-                        anchors.fill: avatar
-                        source: avatar
-                        maskEnabled: true
-                        maskSource: avatarMask
-                        opacity: page.avatarOpacity
-                    }
+                        AnimatedImage {
+                            id: avatar
+                            playing: page.visible
+                            anchors.centerIn: parent
+                            width: 120
+                            height: 120
+                            sourceSize: Qt.size(240, 240)
+                            fillMode: Image.PreserveAspectCrop
+                            smooth: true
+                            mipmap: true
+                            asynchronous: true
+                            cache: false
+                            visible: false
 
-                    // Barely-visible change button: left click = pick, right click = reset
-                    Text {
-                        id: changeBtn
-                        anchors { right: parent.right; bottom: parent.bottom }
-                        text: "✎"
-                        color: Theme.textDim
-                        font.family: page.mono
-                        font.pixelSize: Theme.textSizeGroup
-                        opacity: btnArea.containsMouse ? 0.9 : (hoverArea.containsMouse ? 0.8 : 0.1)
-                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                            onStatusChanged: {
+                                var def = "file://" + page.defaultAvatar
+                                if (status === Image.Error && source.toString() !== def)
+                                    source = def
+                            }
+                        }
 
+                        Item {
+                            id: avatarMask
+                            anchors.fill: avatar
+                            layer.enabled: true
+                            visible: false
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: width / 2
+                            }
+                        }
+
+                        MultiEffect {
+                            anchors.fill: avatar
+                            source: avatar
+                            maskEnabled: true
+                            maskSource: avatarMask
+                            opacity: page.avatarOpacity
+                        }
+
+                        Rectangle {
+                            id: changeBtn
+                            anchors { right: parent.right; bottom: parent.bottom; margins: 2 }
+                            width: 24; height: 24; radius: 12
+                            color: Theme._bgBase
+                            border.width: 1
+                            border.color: btnArea.containsMouse ? Theme.accentSolid : Theme.borderAccent
+                            opacity: btnArea.containsMouse ? 1.0 : (hoverArea.containsMouse ? 0.9 : 0.25)
+                            Behavior on opacity { NumberAnimation { duration: 140 } }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✎"
+                                color: btnArea.containsMouse ? Theme.accentSolid : Theme.textDim
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                            }
+
+                            MouseArea {
+                                id: btnArea
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: function(mouse) {
+                                    if (mouse.button === Qt.RightButton) page.resetAvatar()
+                                    else page.pickAvatar()
+                                }
+                            }
+                        }
                         MouseArea {
-                            id: btnArea
+                            id: hoverArea
                             anchors.fill: parent
-                            anchors.margins: -6
                             hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            onClicked: function(mouse) {
-                                if (mouse.button === Qt.RightButton) page.resetAvatar()
-                                else page.pickAvatar()
+                            acceptedButtons: Qt.NoButton
+                            z: -1
+                        }
+                        HoverHandler { id: avatarHover }
+                        WheelHandler {
+                            enabled: avatarHover.hovered
+                            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                            onWheel: function(event) {
+                                page.setAvatarOpacity(page.avatarOpacity + event.angleDelta.y / 120 * 0.05)
+                                event.accepted = true
                             }
                         }
                     }
-                    // lets the button fade in when hovering the picture
-                    MouseArea {
-                        id: hoverArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.NoButton
-                        z: -1
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 12
+                        InfoRow { icon: "\uf31b"; label: "OS"; value: page.os }
+                        InfoRow { icon: "󱂬"; label: "WM"; value: page.wm }
+                        InfoRow { icon: "󰔛"; label: "UPTIME"; value: page.uptime }
                     }
-                    // hover state for the picture
-                    HoverHandler { id: avatarHover }
-                    // scroll over the picture = change its opacity (5% per wheel notch)
-                    WheelHandler {
-                        enabled: avatarHover.hovered
-                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onWheel: function(event) {
-                            page.setAvatarOpacity(page.avatarOpacity + event.angleDelta.y / 120 * 0.05)
-                            event.accepted = true
-                        }
-                    }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 14
-                    InfoRow { icon: "󰣇"; label: "OS"; value: page.os }
-                    InfoRow { icon: "󱂬"; label: "WM"; value: page.wm }
-                    InfoRow { icon: "󰔛"; label: "UPTIME"; value: page.uptime }
                 }
             }
             HardwareGraph {
@@ -685,13 +718,21 @@ Process {
             HardwareGraph {
                 label: "GPU"
                 valueText: SystemStats.gpuName
-                badges: [page.tempText(SystemStats.gpuTemp), SystemStats.gpuHasUsage ? Math.round(SystemStats.gpuUsage) + "%" : "N/A"]
+                badges: {
+                    var t = page.tempText(SystemStats.gpuTemp)
+                    var out = []
+                    if (t && t !== "—" && t !== "-") out.push(t)
+                    out.push(SystemStats.gpuHasUsage ? Math.round(SystemStats.gpuUsage) + "%" : "N/A")
+                    return out
+                }
                 history: SystemStats.gpuHistory
             }
             HardwareGraph {
                 label: "MEMORY"
                 valueText: page.memoryText
-                badges: [SystemStats.ramSpeed, Math.round(SystemStats.memPercent) + "%"]
+                badges: (SystemStats.ramSpeed && SystemStats.ramSpeed !== "Unknown")
+                    ? [SystemStats.ramSpeed, Math.round(SystemStats.memPercent) + "%"]
+                    : [Math.round(SystemStats.memPercent) + "%"]
                 history: SystemStats.memHistory
             }
             HardwareGraph {

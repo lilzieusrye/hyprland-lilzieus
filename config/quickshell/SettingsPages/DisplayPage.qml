@@ -649,39 +649,51 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.leftMargin: page.marginLeft; anchors.rightMargin: page.marginRight
-        anchors.topMargin: page.marginTop; anchors.bottomMargin: page.marginBottom
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
-            background: Rectangle {
-                color: "transparent"
-                radius: width / 2
-            }
-
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
+            background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                color: "transparent"
-                radius: width / 2
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
             }
         }
 
         Column {
             id: content
-            width: flick.width
-            spacing: 14
+            width: flick.width - 10
+            spacing: 12
 
-            Text {
-                text: "DISPLAY"; color: Theme.text
-                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeTitle; font.letterSpacing: 3
+            SHeader {
+                title: "DISPLAY"
+                subtitle: "Monitor resolution, refresh rate, scale, rotation, and arrangement"
+
+                Rectangle {
+                    width: 82; height: 28; radius: 8
+                    color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                    border.width: 1
+                    border.color: resetMouse.containsMouse ? Theme.accentSolid : Theme.border
+                    Text {
+                        anchors.centerIn: parent; text: "RESET"; color: resetMouse.containsMouse ? Theme.accentSolid : Theme.textDim
+                        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.6
+                    }
+                    MouseArea {
+                        id: resetMouse
+                        anchors.fill: parent; hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.resetToConfig()
+                    }
+                }
             }
 
-            Rectangle { width: parent.width; height: 1; color: Theme.border }
-
             Column {
-                width: parent.width; spacing: 8
+                width: parent.width; spacing: 12
 
                 Repeater {
                     model: page.monitors
@@ -691,41 +703,54 @@ Item {
                         required property var modelData
                         property bool off: modelData.disabled === true
                         property bool main: page.isMain(modelData)
-                        // Position controls: the other active monitors and the one we place against.
                         property string refName: ""
                         readonly property var others: page.activeMonitors.filter(m => m.name !== modelData.name)
                         readonly property var refMon: others.find(m => m.name === refName) || others[0]
                         width: parent.width
-                        height: cardColumn.implicitHeight + 20
-                        radius: Theme.radius
-                        color: "#00000000"; border.width: 1
-                        border.color: modelData.focused && !off ? "#454545" : Theme.border
+                        height: cardColumn.implicitHeight + 28
+                        radius: 10
+                        color: Theme.bgCard; border.width: 1
+                        border.color: modelData.focused && !off ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.border
 
                         Column {
                             id: cardColumn
                             anchors.left: parent.left; anchors.right: parent.right
                             anchors.top: parent.top
-                            anchors.margins: 10
-                            spacing: 6
+                            anchors.margins: 14
+                            spacing: 10
 
                             Item {
-                                width: parent.width; height: 24
+                                width: parent.width; height: 28
 
                                 Row {
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 8
+                                    spacing: 10
+
+                                    Rectangle {
+                                        width: 8; height: 8; radius: 4
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: card.off ? Theme.textFaint : (card.modelData.focused ? Theme.accentSolid : Theme.ok)
+                                    }
 
                                     Text {
                                         text: card.modelData.name
                                         color: card.off ? Theme.textDim : Theme.text
-                                        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true
+                                        font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true
+                                        anchors.verticalCenter: parent.verticalCenter
                                     }
 
-                                    Text {
+                                    Rectangle {
                                         visible: !card.off
-                                        text: card.modelData.width + "x" + card.modelData.height + " @ " + Math.round(card.modelData.refreshRate) + "Hz"
-                                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup
+                                        height: 20; width: specTxt.implicitWidth + 14; radius: 6
+                                        color: Theme.alpha(Theme.text, 0.06)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Text {
+                                            id: specTxt
+                                            anchors.centerIn: parent
+                                            text: card.modelData.width + "×" + card.modelData.height + "  @  " + Math.round(card.modelData.refreshRate) + "Hz"
+                                            color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
+                                        }
                                     }
                                 }
 
@@ -736,16 +761,16 @@ Item {
 
                                     Rectangle {
                                         visible: !card.off && page.activeMonitors.length > 1
-                                        width: 84; height: 24; radius: Theme.radius
-                                        color: card.main ? Theme.alpha(Theme.accent, 0.10) : (mainMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                        width: 78; height: 26; radius: 7
+                                        color: card.main ? Theme.alpha(Theme.accentSolid, 0.16) : (mainMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                         border.width: 1
-                                        border.color: card.main || mainMouse.containsMouse ? Theme.accent : Theme.border
+                                        border.color: card.main ? Theme.accentSolid : (mainMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: card.main ? "MAIN" : "SET MAIN"
-                                            color: card.main ? Theme.accent : Theme.text
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true; font.letterSpacing: 1
+                                            color: card.main ? Theme.accentSolid : Theme.text
+                                            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.5
                                         }
 
                                         MouseArea {
@@ -759,16 +784,16 @@ Item {
 
                                     Rectangle {
                                         visible: card.off || page.activeMonitors.length > 1
-                                        width: 72; height: 24; radius: Theme.radius
-                                        color: toggleMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
+                                        width: 74; height: 26; radius: 7
+                                        color: toggleMouse.containsMouse ? Theme.alpha(card.off ? Theme.ok : Theme.danger, 0.18) : Theme.alpha(Theme.text, 0.04)
                                         border.width: 1
-                                        border.color: toggleMouse.containsMouse ? Theme.accent : Theme.border
+                                        border.color: toggleMouse.containsMouse ? (card.off ? Theme.ok : Theme.danger) : Theme.border
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: card.off ? "ENABLE" : "DISABLE"
-                                            color: Theme.text
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true; font.letterSpacing: 1
+                                            color: toggleMouse.containsMouse ? (card.off ? Theme.ok : Theme.danger) : Theme.textDim
+                                            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.5
                                         }
 
                                         MouseArea {
@@ -781,28 +806,31 @@ Item {
                                 }
                             }
 
+                            Rectangle {
+                                visible: !card.off
+                                width: parent.width; height: 1; color: Theme.border
+                            }
+
                             Row {
                                 visible: !card.off
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
 
                                 Text {
-                                    width: 36; anchors.verticalCenter: parent.verticalCenter
-                                    text: "SCALE"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    width: 44; anchors.verticalCenter: parent.verticalCenter
+                                    text: "SCALE"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
                                 DispSlider {
-                                    width: parent.width - 36 - 8
+                                    width: parent.width - 44 - 10
                                     anchors.verticalCenter: parent.verticalCenter
                                     from: page.scaleMin; to: page.scaleMax; step: 0
-                                    unit: "x"; decimals: 2; valueWidth: 44
+                                    unit: "x"; decimals: 2; valueWidth: 48
 
-                                    // While dragging, show the dragged value. Otherwise follow the applied scale.
                                     property real live: 0
                                     onDraggingChanged: if (dragging) live = card.modelData.scale
                                     value: dragging ? live : card.modelData.scale
                                     onMoved: v => { if (dragging) live = v }
 
-                                    // Apply once: on release, or right away for typed values and arrow keys.
                                     onCommitted: v => {
                                         const target = page.pickScale(card.modelData, v)
                                         if (Math.abs(target - card.modelData.scale) > 1e-6)
@@ -813,30 +841,30 @@ Item {
 
                             Row {
                                 visible: !card.off
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
                                 Text {
-                                    width: 36; height: 28
+                                    width: 44; height: 28
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "RES"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    text: "RES"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
                                 Flow {
-                                    width: parent.width - 36 - 8; spacing: 6
+                                    width: parent.width - 44 - 10; spacing: 6
                                     Repeater {
                                         model: card.off ? [] : page.resolutionList(card.modelData)
                                         delegate: Rectangle {
                                             id: resButton
                                             required property string modelData
                                             property bool current: modelData === card.modelData.width + "x" + card.modelData.height
-                                            width: 92; height: 28; radius: Theme.radius
-                                            color: current ? Theme.alpha(Theme.accent, 0.10) : (resMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                            width: 92; height: 28; radius: 7
+                                            color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (resMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current || resMouse.containsMouse ? Theme.accent : Theme.border
+                                            border.color: current ? Theme.accentSolid : (resMouse.containsMouse ? Theme.borderAccent : Theme.border)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: resButton.modelData
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                                color: resButton.current ? Theme.accentSolid : Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                             }
                                             MouseArea {
                                                 id: resMouse
@@ -854,31 +882,31 @@ Item {
 
                             Row {
                                 visible: !card.off
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
                                 Text {
-                                    width: 36; height: 28
+                                    width: 44; height: 28
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "HZ"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    text: "RATE"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
 
                                 Flow {
-                                    width: parent.width - 36 - 8; spacing: 6
+                                    width: parent.width - 44 - 10; spacing: 6
                                     Repeater {
                                         model: card.off ? [] : page.refreshRates(card.modelData)
                                         delegate: Rectangle {
                                             id: rateButton
                                             required property var modelData
                                             property bool current: Math.abs(modelData - card.modelData.refreshRate) < 0.05
-                                            width: 76; height: 28; radius: Theme.radius
-                                            color: current ? Theme.alpha(Theme.accent, 0.10) : (rateMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                            width: 78; height: 28; radius: 7
+                                            color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rateMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current || rateMouse.containsMouse ? Theme.accent : Theme.border
+                                            border.color: current ? Theme.accentSolid : (rateMouse.containsMouse ? Theme.borderAccent : Theme.border)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: rateButton.modelData.toFixed(2)
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                                color: rateButton.current ? Theme.accentSolid : Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                             }
                                             MouseArea {
                                                 id: rateMouse
@@ -891,19 +919,18 @@ Item {
                                 }
                             }
 
-                            // Rotation: 0 / 90 / 180 / 270 degrees (Hyprland transform 0-3).
                             Row {
                                 visible: !card.off
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
                                 Text {
-                                    width: 36; height: 28
+                                    width: 44; height: 28
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "ROT"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    text: "ROT"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
 
                                 Flow {
-                                    width: parent.width - 36 - 8; spacing: 6
+                                    width: parent.width - 44 - 10; spacing: 6
                                     Repeater {
                                         model: card.off ? [] : [
                                             { label: "0°", value: 0 },
@@ -915,15 +942,15 @@ Item {
                                             id: rotButton
                                             required property var modelData
                                             property bool current: (card.modelData.transform || 0) === modelData.value
-                                            width: 76; height: 28; radius: Theme.radius
-                                            color: current ? Theme.alpha(Theme.accent, 0.10) : (rotMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                            width: 78; height: 28; radius: 7
+                                            color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rotMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current || rotMouse.containsMouse ? Theme.accent : Theme.border
+                                            border.color: current ? Theme.accentSolid : (rotMouse.containsMouse ? Theme.borderAccent : Theme.border)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: rotButton.modelData.label
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                                color: rotButton.current ? Theme.accentSolid : Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                             }
                                             MouseArea {
                                                 id: rotMouse
@@ -936,34 +963,33 @@ Item {
                                 }
                             }
 
-                            // Which monitor to position against (only needed with 3+ active monitors).
                             Row {
                                 visible: !card.off && card.others.length > 1
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
                                 Text {
-                                    width: 36; height: 28
+                                    width: 44; height: 28
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "OF"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    text: "OF"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
 
                                 Flow {
-                                    width: parent.width - 36 - 8; spacing: 6
+                                    width: parent.width - 44 - 10; spacing: 6
                                     Repeater {
                                         model: card.off ? [] : card.others.map(m => m.name)
                                         delegate: Rectangle {
                                             id: refButton
                                             required property string modelData
                                             property bool current: card.refMon !== undefined && card.refMon.name === modelData
-                                            width: 92; height: 28; radius: Theme.radius
-                                            color: current ? Theme.alpha(Theme.accent, 0.10) : (refMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                            width: 92; height: 28; radius: 7
+                                            color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (refMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current || refMouse.containsMouse ? Theme.accent : Theme.border
+                                            border.color: current ? Theme.accentSolid : (refMouse.containsMouse ? Theme.borderAccent : Theme.border)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: refButton.modelData
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                                color: refButton.current ? Theme.accentSolid : Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                             }
                                             MouseArea {
                                                 id: refMouse
@@ -976,19 +1002,18 @@ Item {
                                 }
                             }
 
-                            // Position controls: place this monitor left / right / above / below the reference.
                             Row {
                                 visible: !card.off && card.others.length > 0
-                                width: parent.width; spacing: 8
+                                width: parent.width; spacing: 10
                                 Text {
-                                    width: 36; height: 28
+                                    width: 44; height: 28
                                     verticalAlignment: Text.AlignVCenter
-                                    text: "POS"; color: Theme.textDim
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                    text: "POS"; color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                 }
 
                                 Flow {
-                                    width: parent.width - 36 - 8; spacing: 6
+                                    width: parent.width - 44 - 10; spacing: 6
                                     Repeater {
                                         model: card.off ? [] : ["LEFT", "RIGHT", "ABOVE", "BELOW"]
                                         delegate: Rectangle {
@@ -996,15 +1021,15 @@ Item {
                                             required property string modelData
                                             property string side: modelData.toLowerCase()
                                             property bool current: card.refMon !== undefined && page.relation(card.modelData, card.refMon) === side
-                                            width: 76; height: 28; radius: Theme.radius
-                                            color: current ? Theme.alpha(Theme.accent, 0.10) : (posMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                            width: 78; height: 28; radius: 7
+                                            color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (posMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current || posMouse.containsMouse ? Theme.accent : Theme.border
+                                            border.color: current ? Theme.accentSolid : (posMouse.containsMouse ? Theme.borderAccent : Theme.border)
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: posButton.modelData
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                                color: posButton.current ? Theme.accentSolid : Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                             }
                                             MouseArea {
                                                 id: posMouse
@@ -1018,23 +1043,6 @@ Item {
                             }
                         }
                     }
-                }
-            }
-
-            Rectangle {
-                width: parent.width; height: 34; radius: Theme.radius
-                color: resetMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
-                border.width: 1
-                border.color: resetMouse.containsMouse ? Theme.accent : Theme.border
-                Text {
-                    anchors.centerIn: parent; text: "RESET TO CONFIG"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup; font.bold: true; font.letterSpacing: 1
-                }
-                MouseArea {
-                    id: resetMouse
-                    anchors.fill: parent; hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: page.resetToConfig()
                 }
             }
         }

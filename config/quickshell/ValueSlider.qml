@@ -51,8 +51,8 @@ Item {
     property bool editing: false
 
     // ---- look (tweak per use) ----
-    property color accentColor: Theme.accent
-    property color valueColor: Theme.accent2
+    property color accentColor: Theme.accentSolid
+    property color valueColor: Theme.text
 
     signal moved(real v)       // fired on every change (drag, keys, typed value, undo/redo)
     signal committed(real v)   // fired when a drag ends, or after a typed/key/undo change
@@ -73,7 +73,7 @@ Item {
 
     // inside a Cols/Grid take one cell, anywhere else the full width
     width: parent.cellWidth ?? parent.width
-    height: inline ? 28 : 34
+    height: inline ? 30 : 40
     opacity: enabled ? 1.0 : 0.4
     activeFocusOnTab: keyboardAdjust || undoKeys
 
@@ -198,12 +198,12 @@ Item {
     Text {
         visible: !sl.inline
         anchors.left: parent.left
-        anchors.right: valueBox.left; anchors.rightMargin: 6
-        y: 0
+        anchors.right: valueBox.left; anchors.rightMargin: 8
+        y: 1
         elide: Text.ElideRight
         text: sl.label
         color: Theme.textDim
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.letterSpacing: 1
+        font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
     }
 
     Item {
@@ -211,33 +211,44 @@ Item {
         anchors.right: parent.right
         y: sl.inline ? Math.round((sl.height - height) / 2) : 0
         width: sl.inline ? sl.valueWidth
-                         : (sl.editing ? Math.max(48, valueText.implicitWidth) : valueText.implicitWidth)
-        height: valueText.implicitHeight
+                         : Math.max(44, (sl.editing ? Math.max(54, valueText.implicitWidth + 12) : valueText.implicitWidth + 12))
+        height: 20
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 5
+            color: sl.editing ? Theme.alpha(sl.accentColor, 0.16)
+                 : (valueMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.05))
+            border.width: sl.editing ? 1 : 0
+            border.color: sl.accentColor
+        }
 
         Text {
             id: valueText
-            anchors.right: parent.right
+            anchors.centerIn: parent
             visible: !sl.editing
             text: sl.displayText !== "" ? sl.displayText
                   : (sl.zeroText !== "" && sl.value === 0)
                   ? sl.zeroText
                   : (sl.value * sl.displayScale).toFixed(sl.decimals) + sl.unit
             color: valueMouse.containsMouse ? sl.accentColor : sl.valueColor
-            font.family: Theme.fontFamily; font.pixelSize: sl.valueFontSize
+            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
         }
 
         TextInput {
             id: valueEdit
-            anchors.right: parent.right
-            width: parent.width
+            anchors.fill: parent
+            anchors.leftMargin: 4
+            anchors.rightMargin: 4
             visible: sl.editing
-            horizontalAlignment: TextInput.AlignRight
+            verticalAlignment: TextInput.AlignVCenter
+            horizontalAlignment: TextInput.AlignHCenter
             selectByMouse: true
             inputMethodHints: Qt.ImhFormattedNumbersOnly
             color: sl.accentColor
-            selectionColor: sl.accentColor
+            selectionColor: Theme.alpha(sl.accentColor, 0.35)
             selectedTextColor: Theme.text
-            font.family: Theme.fontFamily; font.pixelSize: sl.valueFontSize
+            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
 
             Keys.onReturnPressed: { sl.commitEdit(); sl.editFinished() }
             Keys.onEnterPressed:  { sl.commitEdit(); sl.editFinished() }
@@ -248,7 +259,6 @@ Item {
         MouseArea {
             id: valueMouse
             anchors.fill: parent
-            anchors.margins: -4
             hoverEnabled: true
             enabled: sl.enabled && !sl.editing
             cursorShape: Qt.IBeamCursor
@@ -264,35 +274,38 @@ Item {
         id: track
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
-        anchors.rightMargin: sl.inline ? 8 : 0
-        y: sl.inline ? Math.round((sl.height - height) / 2) : 24
-        height: 4; radius: 2
-        color: Theme.border
+        anchors.rightMargin: sl.inline ? 10 : 0
+        y: sl.inline ? Math.round((sl.height - height) / 2) : 28
+        height: 5; radius: 3
+        color: Theme.trackBg
 
         Rectangle {
-            width: knob.x + knob.width / 2
-            height: parent.height; radius: 2
+            width: Math.max(height, knob.x + knob.width / 2)
+            height: parent.height; radius: 3
             color: sl.accentColor
         }
 
         Rectangle {
             id: knob
-            width: 12; height: 12; radius: 6
+            width: (sl._dragging || trackMouse.containsMouse) ? 15 : 13
+            height: width
+            radius: width / 2
             anchors.verticalCenter: parent.verticalCenter
             x: sl.ratio * (track.width - width)
-            color: sl.accentColor
-            // focus ring for keyboard navigation
-            border.width: sl.activeFocus && !sl.editing ? 2 : 0
-            border.color: Theme.text
+            color: Theme.text
+            border.width: 2.5
+            border.color: sl.accentColor
+            Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
         }
     }
 
     MouseArea {
+        id: trackMouse
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
-        anchors.rightMargin: sl.inline ? 8 : 0
-        y: sl.inline ? Math.round((sl.height - 20) / 2) : 14
-        height: 20
+        anchors.rightMargin: sl.inline ? 10 : 0
+        y: sl.inline ? Math.round((sl.height - 24) / 2) : 16
+        height: 24
         hoverEnabled: true
         preventStealing: true      // keep the page from scrolling while dragging
         enabled: sl.enabled

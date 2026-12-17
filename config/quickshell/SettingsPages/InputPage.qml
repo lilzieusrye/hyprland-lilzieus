@@ -577,36 +577,23 @@ Item {
             readonly property bool on: page.settings[modelData.key] === true
             readonly property bool usable: modelData.touchpad !== true || page.touchpadEnabled
             width: parent ? parent.width : 0
-            height: 28; spacing: 8
+            height: 36; spacing: 10
             opacity: usable ? 1 : 0.4
 
             Text {
-                width: page.labelWidth; height: 28
+                width: Math.max(page.labelWidth, parent.width - 54)
+                height: 36
                 verticalAlignment: Text.AlignVCenter
                 text: tRow.modelData.label; color: Theme.text
-                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                font.family: Theme.fontFamily; font.pixelSize: 12
+                elide: Text.ElideRight
             }
 
-            Rectangle {
-                width: 64; height: 28; radius: Theme.radius
-                color: tRow.on ? Theme.alpha(Theme.accent, 0.10) : (tMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
-                border.width: 1
-                border.color: tRow.on || tMouse.containsMouse ? Theme.accent : Theme.border
-
-                Text {
-                    anchors.centerIn: parent
-                    text: tRow.on ? "ON" : "OFF"
-                    color: tRow.on ? Theme.accent : Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true; font.letterSpacing: 1
-                }
-
-                MouseArea {
-                    id: tMouse
-                    anchors.fill: parent; hoverEnabled: true
-                    enabled: tRow.usable
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: page.setOption(tRow.modelData.key, !tRow.on)
-                }
+            SSwitch {
+                anchors.verticalCenter: parent.verticalCenter
+                checked: tRow.on
+                interactive: tRow.usable
+                onToggled: page.setOption(tRow.modelData.key, !tRow.on)
             }
         }
     }
@@ -673,68 +660,80 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.leftMargin: page.marginLeft; anchors.rightMargin: page.marginRight
-        anchors.topMargin: page.marginTop; anchors.bottomMargin: page.marginBottom
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
-
-            background: Rectangle {
-                color: "transparent"
-                radius: width / 2
-            }
-
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
+            background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                color: "transparent"
-                radius: width / 2
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
             }
         }
 
         Column {
             id: content
-            width: flick.width
-            spacing: 14
+            width: flick.width - 10
+            spacing: 12
 
-            Text {
-                text: "INPUT"; color: Theme.text
-                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeTitle; font.letterSpacing: 3
+            SHeader {
+                title: "INPUT"
+                subtitle: "Mouse sensitivity, acceleration, keyboard layouts, and touchpad gestures"
+
+                Rectangle {
+                    width: 82; height: 28; radius: 8
+                    color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                    border.width: 1
+                    border.color: resetMouse.containsMouse ? Theme.accentSolid : Theme.border
+                    Text {
+                        anchors.centerIn: parent; text: "RESET"; color: resetMouse.containsMouse ? Theme.accentSolid : Theme.textDim
+                        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.6
+                    }
+                    MouseArea {
+                        id: resetMouse
+                        anchors.fill: parent; hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.resetToConfig()
+                    }
+                }
             }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.border }
 
             // ---------------- POINTER ----------------
             Row {
                 spacing: 10
+                topPadding: 2
 
                 Text {
-                    text: "MOUSE"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true; font.letterSpacing: 2
+                    text: "MOUSE"; color: Theme.textFaint
+                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.8
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: page.devicesKnown
                     text: page.pointerNames.length === 0 ? "NO MOUSE DETECTED" : page.pointerNames.length + (page.pointerNames.length === 1 ? " DEVICE" : " DEVICES")
-                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 10
                 }
             }
 
             Rectangle {
                 width: parent.width
-                height: pointerColumn.implicitHeight + 20
-                radius: Theme.radius
-                color: "#00000000"; border.width: 1; border.color: Theme.border
+                height: pointerColumn.implicitHeight + 28
+                radius: 10
+                color: Theme.bgCard; border.width: 1; border.color: Theme.border
 
                 Column {
                     id: pointerColumn
                     anchors.left: parent.left; anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 10
-                    spacing: 6
+                    anchors.margins: 14
+                    spacing: 10
 
                     Repeater {
                         model: [{ key: "sensitivity", label: "SPEED", min: -1, max: 1, suffix: "" }]
@@ -745,10 +744,10 @@ Item {
                         width: parent.width; spacing: 8
 
                         Text {
-                            width: page.labelWidth; height: 28
+                            width: page.labelWidth; height: 30
                             verticalAlignment: Text.AlignVCenter
                             text: "ACCELERATION"; color: Theme.text
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                         }
 
                         Repeater {
@@ -761,16 +760,16 @@ Item {
                                 id: accelButton
                                 required property var modelData
                                 property bool current: (page.settings["accel_profile"] === "flat") === (modelData.value === "flat")
-                                width: 84; height: 28; radius: Theme.radius
-                                color: current ? Theme.alpha(Theme.accent, 0.10) : (accelMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                width: 92; height: 30; radius: 8
+                                color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (accelMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                 border.width: 1
-                                border.color: current || accelMouse.containsMouse ? Theme.accent : Theme.border
+                                border.color: current ? Theme.accentSolid : (accelMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: accelButton.modelData.label
-                                    color: accelButton.current ? Theme.accent : Theme.text
-                                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                    color: accelButton.current ? Theme.accentSolid : Theme.text
+                                    font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                 }
 
                                 MouseArea {
@@ -788,67 +787,56 @@ Item {
                         delegate: sliderRow
                     }
 
-                    Row {
+                    Flow {
                         width: parent.width
-                        spacing: 16
+                        spacing: 10
 
                         Repeater {
                             model: page.pointerToggles
 
-                            delegate: Row {
+                            delegate: Rectangle {
                                 id: toggleItem
                                 required property var modelData
                                 readonly property bool isOn: page.settings[modelData.key] === true
 
-                                height: 28
-                                spacing: 8
+                                width: Math.floor((pointerColumn.width - 10) / 2)
+                                height: 38
+                                radius: 8
+                                color: toggleMouse.containsMouse ? Theme.alpha(Theme.text, 0.06) : Theme.alpha(Theme.text, 0.03)
+                                border.width: 1
+                                border.color: toggleItem.isOn ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.border
 
                                 Text {
-                                    width: toggleItem.modelData.labelWidth
-                                    height: 28
-                                    verticalAlignment: Text.AlignVCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.right: ptSw.left
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
                                     text: toggleItem.modelData.label
-                                    color: Theme.text
+                                    color: toggleItem.isOn ? Theme.text : Theme.textDim
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.textSizeBody
+                                    font.pixelSize: 11
+                                    font.bold: true
                                 }
 
-                                Rectangle {
-                                    width: 64
-                                    height: 28
-                                    radius: Theme.radius
+                                SSwitch {
+                                    id: ptSw
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    checked: toggleItem.isOn
+                                }
 
-                                    color: toggleItem.isOn
-                                        ? Theme.alpha(Theme.accent, 0.10)
-                                        : (toggleMouse.containsMouse
-                                           ? Theme.alpha(Theme.accent, 0.08)
-                                           : "#00000000")
-
-                                    border.width: 1
-                                    border.color: toggleItem.isOn || toggleMouse.containsMouse
-                                        ? Theme.accent
-                                        : Theme.border
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: toggleItem.isOn ? "ON" : "OFF"
-                                        color: toggleItem.isOn ? Theme.accent : Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.textSizeBody
-                                        font.bold: true
-                                        font.letterSpacing: 1
-                                    }
-
-                                    MouseArea {
-                                        id: toggleMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: page.setOption(
-                                            toggleItem.modelData.key,
-                                            !toggleItem.isOn
-                                        )
-                                    }
+                                MouseArea {
+                                    id: toggleMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: page.setOption(
+                                        toggleItem.modelData.key,
+                                        !toggleItem.isOn
+                                    )
                                 }
                             }
                         }
@@ -859,34 +847,35 @@ Item {
             // ---------------- KEYBOARD ----------------
             Row {
                 spacing: 10
+                topPadding: 4
 
                 Text {
-                    text: "KEYBOARD"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true; font.letterSpacing: 2
+                    text: "KEYBOARD"; color: Theme.textFaint
+                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.8
+                    anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "UP TO " + page.maxKbLayouts + " LAYOUTS"
-                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 10
                 }
 
-                // Keybind hint. Clicking it also cycles to the next layout.
                 Rectangle {
                     id: keybindHint
                     anchors.verticalCenter: parent.verticalCenter
                     visible: page.kbLayouts.length > 1
-                    width: hintText.implicitWidth + 16; height: 22; radius: Theme.radius
-                    color: hintMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
+                    width: hintText.implicitWidth + 16; height: 22; radius: 6
+                    color: hintMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
                     border.width: 1
-                    border.color: hintMouse.containsMouse ? Theme.accent : Theme.border
+                    border.color: hintMouse.containsMouse ? Theme.accentSolid : Theme.border
 
                     Text {
                         id: hintText
                         anchors.centerIn: parent
                         text: page.switchKeybind + "  SWITCH LAYOUT"
-                        color: hintMouse.containsMouse ? Theme.accent : Theme.textDim
-                        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                        color: hintMouse.containsMouse ? Theme.accentSolid : Theme.textDim
+                        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                     }
 
                     MouseArea {
@@ -900,29 +889,29 @@ Item {
 
             Rectangle {
                 width: parent.width
-                height: kbColumn.implicitHeight + 20
-                radius: Theme.radius
-                color: "#00000000"; border.width: 1; border.color: Theme.border
+                height: kbColumn.implicitHeight + 28
+                radius: 10
+                color: Theme.bgCard; border.width: 1; border.color: Theme.border
 
                 Column {
                     id: kbColumn
                     anchors.left: parent.left; anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 10
-                    spacing: 6
+                    anchors.margins: 14
+                    spacing: 10
 
                     Row {
-                        width: parent.width; spacing: 8
+                        width: parent.width; spacing: 10
 
                         Text {
-                            width: 36; height: 28
+                            width: 48; height: 30
                             verticalAlignment: Text.AlignVCenter
-                            text: "LAYOUT"; color: Theme.textDim
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                            text: "ACTIVE"; color: Theme.textFaint
+                            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                         }
 
                         Flow {
-                            width: parent.width - 36 - 8; spacing: 6
+                            width: parent.width - 48 - 10; spacing: 6
 
                             Repeater {
                                 model: page.kbLayouts
@@ -932,11 +921,11 @@ Item {
                                     required property var modelData
                                     required property int index
                                     property bool current: index === page.activeLayout
-                                    height: 28; radius: Theme.radius
-                                    width: chipRow.implicitWidth + 16
-                                    color: current ? Theme.alpha(Theme.accent, 0.10) : (chipMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+                                    height: 30; radius: 8
+                                    width: chipRow.implicitWidth + 18
+                                    color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (chipMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                     border.width: 1
-                                    border.color: current || chipMouse.containsMouse ? Theme.accent : Theme.border
+                                    border.color: current ? Theme.accentSolid : (chipMouse.containsMouse ? Theme.borderAccent : Theme.border)
 
                                     MouseArea {
                                         id: chipMouse
@@ -953,16 +942,16 @@ Item {
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: page.kbLabel(kbChip.modelData)
-                                            color: kbChip.current ? Theme.accent : Theme.text
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true
+                                            color: kbChip.current ? Theme.accentSolid : Theme.text
+                                            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
                                         }
 
                                         Text {
                                             visible: page.kbLayouts.length > 1
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: "\u00d7"
-                                            color: removeMouse.containsMouse ? Theme.accent : Theme.textDim
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection
+                                            color: removeMouse.containsMouse ? Theme.danger : Theme.textDim
+                                            font.family: Theme.fontFamily; font.pixelSize: 14
 
                                             MouseArea {
                                                 id: removeMouse
@@ -979,33 +968,30 @@ Item {
                     }
 
                     Row {
-                        width: parent.width; spacing: 8
+                        width: parent.width; spacing: 10
 
                         Text {
-                            width: 36; height: 28
+                            width: 48; height: 32
                             verticalAlignment: Text.AlignVCenter
-                            text: "ADD"; color: Theme.textDim
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                            text: "ADD"; color: Theme.textFaint
+                            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                         }
 
                         Rectangle {
-                            width: parent.width - 36 - 8; height: 28; radius: Theme.radius
-                            color: "#00000000"; border.width: 1
-                            border.color: searchInput.activeFocus ? Theme.accent : Theme.border
+                            width: parent.width - 48 - 10; height: 32; radius: 8
+                            color: Theme.alpha(Theme._bgBase, 0.72); border.width: 1
+                            border.color: searchInput.activeFocus ? Theme.accentSolid : Theme.border
 
                             TextInput {
                                 id: searchInput
-                                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                 verticalAlignment: TextInput.AlignVCenter
                                 clip: true; selectByMouse: true
                                 color: Theme.text
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                selectionColor: Theme.alpha(Theme.accentSolid, 0.35)
+                                font.family: Theme.fontFamily; font.pixelSize: 11
                                 onTextChanged: page.layoutQuery = text
 
-                                // Esc leaves the field, hands focus back to the settings
-                                // window and asks it to close. The key event can't bubble
-                                // up on its own because the page isn't a child of the
-                                // window's key handler, so it is signalled explicitly.
                                 Keys.onEscapePressed: event => {
                                     event.accepted = true
                                     page.releaseSearchFocus()
@@ -1015,27 +1001,27 @@ Item {
 
                             Text {
                                 visible: searchInput.text.length === 0
-                                anchors.left: parent.left; anchors.leftMargin: 8
+                                anchors.left: parent.left; anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "SEARCH LANGUAGE OR LAYOUT"
-                                color: Theme.textDim
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                text: "Search language or layout..."
+                                color: Theme.textFaint
+                                font.family: Theme.fontFamily; font.pixelSize: 11
                             }
                         }
                     }
 
                     Row {
-                        width: parent.width; spacing: 8
+                        width: parent.width; spacing: 10
 
-                        Item { width: 36; height: 1 }
+                        Item { width: 48; height: 1 }
 
                         Rectangle {
-                            width: parent.width - 36 - 8; height: 168; radius: Theme.radius
-                            color: "#00000000"; border.width: 1; border.color: Theme.border
+                            width: parent.width - 48 - 10; height: 156; radius: 8
+                            color: Theme.alpha(Theme._bgBase, 0.55); border.width: 1; border.color: Theme.border
 
                             ListView {
                                 id: layoutList
-                                anchors.fill: parent; anchors.margins: 1
+                                anchors.fill: parent; anchors.margins: 4
                                 clip: true
                                 boundsBehavior: Flickable.StopAtBounds
                                 model: page.filteredLayouts()
@@ -1043,27 +1029,27 @@ Item {
                                 delegate: Rectangle {
                                     id: layoutRow
                                     required property var modelData
-                                    width: layoutList.width; height: 26
-                                    color: layoutMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
+                                    width: layoutList.width; height: 28; radius: 6
+                                    color: layoutMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.14) : "transparent"
 
                                     Text {
                                         anchors.left: parent.left
-                                        anchors.leftMargin: layoutRow.modelData.indent ? 24 : 8
+                                        anchors.leftMargin: layoutRow.modelData.indent ? 24 : 10
                                         anchors.right: codeText.left; anchors.rightMargin: 8
                                         anchors.verticalCenter: parent.verticalCenter
                                         elide: Text.ElideRight
                                         text: layoutRow.modelData.name
                                         color: Theme.text
-                                        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                        font.family: Theme.fontFamily; font.pixelSize: 11
                                     }
 
                                     Text {
                                         id: codeText
-                                        anchors.right: parent.right; anchors.rightMargin: 8
+                                        anchors.right: parent.right; anchors.rightMargin: 10
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: layoutRow.modelData.code
-                                        color: Theme.textDim
-                                        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                                        color: Theme.textFaint
+                                        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
                                     }
 
                                     MouseArea {
@@ -1085,32 +1071,33 @@ Item {
             // ---------------- TOUCHPAD ----------------
             Row {
                 spacing: 10
+                topPadding: 4
 
                 Text {
-                    text: "TOUCHPAD"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true; font.letterSpacing: 2
+                    text: "TOUCHPAD"; color: Theme.textFaint
+                    font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.8
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: page.devicesKnown
                     text: page.touchpadNames.length === 0 ? "NO TOUCHPAD DETECTED" : page.touchpadNames[0]
-                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: 10
                 }
             }
 
             Rectangle {
                 width: parent.width
-                height: touchpadColumn.implicitHeight + 20
-                radius: Theme.radius
-                color: "#00000000"; border.width: 1; border.color: Theme.border
+                height: touchpadColumn.implicitHeight + 28
+                radius: 10
+                color: Theme.bgCard; border.width: 1; border.color: Theme.border
 
                 Column {
                     id: touchpadColumn
                     anchors.left: parent.left; anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 10
-                    spacing: 6
+                    anchors.margins: 14
+                    spacing: 10
 
                     Repeater {
                         model: [{ key: "touchpad.scroll_factor", label: "SCROLL SPEED", min: 0.1, max: 3, suffix: "x", touchpad: true }]
@@ -1121,25 +1108,6 @@ Item {
                         model: page.touchpadToggles
                         delegate: toggleRow
                     }
-                }
-            }
-
-            Rectangle {
-                width: parent.width; height: 34; radius: Theme.radius
-                color: resetMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
-                border.width: 1
-                border.color: resetMouse.containsMouse ? Theme.accent : Theme.border
-
-                Text {
-                    anchors.centerIn: parent; text: "RESET TO CONFIG"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup; font.bold: true; font.letterSpacing: 1
-                }
-
-                MouseArea {
-                    id: resetMouse
-                    anchors.fill: parent; hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: page.resetToConfig()
                 }
             }
         }

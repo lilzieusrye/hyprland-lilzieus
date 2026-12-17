@@ -141,42 +141,48 @@ Item {
     }
 
     // ── Components ────────────────────────────────────────────
-    // Painted only on size / state change, never per frame.
-    component Frame: Canvas {
-        property bool active: true
+    component Frame: Rectangle {
+        property bool active: false
         anchors.fill: parent
-        onPaint: page.drawFrame(getContext("2d"), active)
-        onActiveChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        radius: 10
+        color: active ? Theme.alpha(Theme.accentSolid, 0.08) : Theme.bgCard
+        border.width: 1
+        border.color: active ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.border
     }
 
-    // Small text button: dim by default, accent on hover.
-    component TextButton: Item {
+    component TextButton: Rectangle {
         id: btn
         property string text: ""
         property color baseColor: Theme.textDim
-        property color hoverColor: Theme.accent
+        property color hoverColor: Theme.accentSolid
         property bool clickable: true
         signal clicked()
 
-        implicitWidth: label.implicitWidth
-        implicitHeight: label.implicitHeight
-        opacity: clickable ? 1.0 : 0.5
+        implicitWidth: label.implicitWidth + 20
+        implicitHeight: 28
+        radius: 7
+        opacity: clickable ? 1.0 : 0.45
+        color: area.containsMouse && clickable
+            ? Theme.alpha(btn.hoverColor, 0.22)
+            : Theme.alpha(btn.baseColor, 0.12)
+        border.width: 1
+        border.color: area.containsMouse && clickable ? btn.hoverColor : Theme.alpha(btn.baseColor, 0.35)
+        Behavior on color { ColorAnimation { duration: 110 } }
 
         Text {
             id: label
+            anchors.centerIn: parent
             text: btn.text
             color: area.containsMouse && btn.clickable ? btn.hoverColor : btn.baseColor
-            font.family: page.mono
-            font.pixelSize: Theme.textSizeSmall
-            font.letterSpacing: 2
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+            font.bold: true
+            font.letterSpacing: 0.5
         }
 
         MouseArea {
             id: area
             anchors.fill: parent
-            anchors.margins: -6
             hoverEnabled: true
             enabled: btn.clickable
             cursorShape: Qt.PointingHandCursor
@@ -184,7 +190,6 @@ Item {
         }
     }
 
-    // Header layout:  LABEL (left)  ·  info (next to it)  ·  badges (right)
     component SectionHeader: Item {
         id: head
         property string label: ""
@@ -198,23 +203,23 @@ Item {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: head.label
-            color: Theme.textDim
-            font.family: page.mono
-            font.pixelSize: Theme.textSizeGroup
-            font.letterSpacing: 2
+            color: Theme.textFaint
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+            font.bold: true
+            font.letterSpacing: 0.8
         }
 
         Text {
             anchors.left: labelText.right
-            anchors.leftMargin: 20
+            anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            // never overlap the badges on the right
             width: Math.max(0, Math.min(implicitWidth,
-                head.width - labelText.implicitWidth - badgeRow.implicitWidth - 40))
+                head.width - labelText.implicitWidth - badgeRow.implicitWidth - 28))
             text: head.info
-            color: Theme.text
+            color: Theme.textDim
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeGroup
+            font.pixelSize: 11
             elide: Text.ElideRight
         }
 
@@ -222,15 +227,24 @@ Item {
             id: badgeRow
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 20
+            spacing: 8
 
             Repeater {
                 model: head.badges
-                Text {
-                    text: modelData
-                    color: Theme.text
-                    font.family: page.mono
-                    font.pixelSize: Theme.textSizeGroup
+                Rectangle {
+                    height: 20
+                    width: bTxt.implicitWidth + 12
+                    radius: 6
+                    color: Theme.alpha(Theme.text, 0.06)
+                    Text {
+                        id: bTxt
+                        anchors.centerIn: parent
+                        text: modelData
+                        color: Theme.textDim
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
                 }
             }
         }
@@ -337,124 +351,111 @@ Item {
             id: contentColumn
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.rightMargin: page.rightMargin
-            spacing: 14
+            anchors.rightMargin: 10
+            spacing: 12
 
-            // top bar: title (left) + status (right), scrolls away with the content
-            Item {
-                width: parent.width
-                height: titleText.implicitHeight
+            SHeader {
+                title: "BLUETOOTH"
+                subtitle: page.statusText !== "" ? page.statusText : "Adapter power, nearby device discovery, pairing, and battery info"
 
-                Text {
-                    id: titleText
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "BLUETOOTH"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.textSizeTitle
-                    font.letterSpacing: 3
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.statusText
-                    color: Theme.accent
-                    font.family: page.mono
-                    font.pixelSize: Theme.textSizeSmall
-                    font.letterSpacing: 1
-                    elide: Text.ElideLeft
-                    width: Math.min(implicitWidth, parent.width - titleText.implicitWidth - 20)
-                }
-            }
-
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theme.border
-            }
-
-            // ── Adapter block ────────────────────────────────
-            Column {
-                width: parent.width
-                spacing: 10
-
-                Item {
-                    width: parent.width
-                    height: 60
-
-                    Frame { active: page.powered }
+                Rectangle {
+                    id: rescanBtn
+                    width: 82; height: 28; radius: 8
+                    color: rescanMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                    border.width: 1
+                    border.color: (rescanMouse.containsMouse || rescanTimer.running || page.scanning) ? Theme.accentSolid : Theme.border
+                    opacity: page.powered ? 1.0 : 0.35
 
                     Row {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 12
-
-                        // power toggle
-                        Rectangle {
-                            id: powerBtn
-                            width: parent.width - rescanBtn.width - parent.spacing
-                            height: parent.height
-                            radius: Theme.radius
-                            color: page.powered
-                                ? Theme.alpha(Theme.accent, 0.1)
-                                : Theme.alpha(Theme.textFaint, 0.15)
-                            border.width: 1
-                            border.color: powerMouse.containsMouse
-                                ? Theme.accent
-                                : (page.powered ? Theme.accent : Theme.textFaint)
-                            opacity: page.adapter ? 1.0 : 0.35
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: page.powered ? "BLUETOOTH ON" : "BLUETOOTH OFF"
-                                color: page.powered ? Theme.accent : Theme.textFaint
-                                font.family: page.mono
-                                font.pixelSize: Theme.textSizeSmall
-                                font.bold: true
-                                font.letterSpacing: 2
-                            }
-
-                            MouseArea {
-                                id: powerMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: !!page.adapter
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: page.togglePower()
-                            }
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text {
+                            text: page.icRefresh
+                            color: (rescanTimer.running || page.scanning) ? Theme.accentSolid : Theme.textDim
+                            font.family: Theme.iconFont
+                            font.pixelSize: 11
+                            anchors.verticalCenter: parent.verticalCenter
                         }
-
-                        // rescan
-                        Rectangle {
-                            id: rescanBtn
-                            width: parent.height
-                            height: parent.height
-                            radius: Theme.radius
-                            color: "transparent"
-                            border.width: 1
-                            border.color: rescanMouse.containsMouse ? Theme.accent : Theme.border
-                            opacity: page.powered ? 1.0 : 0.35
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: page.icRefresh
-                                color: (rescanTimer.running || page.scanning) ? Theme.accent : Theme.textDim
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.textSizeGroup
-                            }
-
-                            MouseArea {
-                                id: rescanMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: page.powered
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: page.rescan()
-                            }
+                        Text {
+                            text: "RESCAN"
+                            color: (rescanMouse.containsMouse || page.scanning) ? Theme.accentSolid : Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.bold: true
+                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
+
+                    MouseArea {
+                        id: rescanMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: page.powered
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.rescan()
+                    }
+                }
+            }
+
+            // ── Adapter toggle card ──────────────────────────
+            Rectangle {
+                id: powerBtn
+                width: parent.width
+                height: 58
+                radius: 10
+                color: Theme.bgCard
+                border.width: 1
+                border.color: powerMouse.containsMouse ? Theme.borderAccent : Theme.border
+                opacity: page.adapter ? 1.0 : 0.4
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12
+
+                    Text {
+                        text: page.icBluetooth
+                        color: page.powered ? Theme.accentSolid : Theme.textFaint
+                        font.family: Theme.iconFont
+                        font.pixelSize: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Column {
+                        spacing: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text {
+                            text: "Bluetooth Adapter"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            text: !page.adapter ? "No adapter detected"
+                                : (page.powered ? (page.scanning ? "Powered on · Discovering nearby devices" : "Powered on") : "Powered off")
+                            color: Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+
+                SSwitch {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: page.powered
+                }
+
+                MouseArea {
+                    id: powerMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: !!page.adapter
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.togglePower()
                 }
             }
 

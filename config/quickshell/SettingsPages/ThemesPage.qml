@@ -51,12 +51,12 @@ Item {
     // ── Profiles (saved wallpaper + theme) ────────────────────────────
     // ADJUST: path to the wallpaper picker's commands.sh
     property string wallpaperScript: Quickshell.env("HOME") + "/.config/quickshell/hyprquickpaper/commands.sh"
-    readonly property string profilesDir: Quickshell.env("HOME") + "/.config/lilzieus/profiles"
+    readonly property string profilesDir: Quickshell.env("HOME") + "/.config/43pr/profiles"
     // Shell state folder, and the files in it that every profile snapshots.
     // Add / remove names here to change what a profile stores.
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     // Palette theme.py generated from the wallpaper (copied into a profile saved with color generation on)
-    readonly property string paletteFile: Quickshell.env("HOME") + "/.cache/lilzieus/palette.json"
+    readonly property string paletteFile: Quickshell.env("HOME") + "/.cache/43pr/palette.json"
     // What a profile can save: [key, button label, state files]. All on by default.
     readonly property var profileGroups: [
         ["wallpaper", "WALLPAPER", []],                               // no state file: handled separately
@@ -82,7 +82,7 @@ Item {
                 files = files.concat(page.profileGroups[i][2])
         return files
     }
-    property string currentWallpaper: ""    // read from ~/.cache/lilzieus/last-wallpaper
+    property string currentWallpaper: ""    // read from ~/.cache/43pr/last-wallpaper
     property bool namingProfile: false      // true while the profile name prompt is open
     property string profileMsg: ""          // error / status line under the prompt
 
@@ -134,7 +134,7 @@ Item {
         Quickshell.execDetached([
             "/bin/sh",
             "-c",
-            "python3 \"$HOME/.config/lilzieus/bin/theme.py\" " + themeCommand
+            "python3 \"$HOME/.config/43pr/bin/theme.py\" " + themeCommand
         ])
 
         // Re-read state.json shortly after, so the buttons reflect the new
@@ -151,7 +151,7 @@ Item {
     FileView {
         id: stateView
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state"))
-              + "/lilzieus/state.json"
+              + "/43pr/state.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -174,7 +174,7 @@ Item {
     // Current wallpaper path, written by commands.sh on every wallpaper change
     FileView {
         id: lastWallpaperView
-        path: Quickshell.env("HOME") + "/.cache/lilzieus/last-wallpaper"
+        path: Quickshell.env("HOME") + "/.cache/43pr/last-wallpaper"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -201,7 +201,7 @@ Item {
     }
 
     // ── Theme file editing ────────────────────────────────────────────
-    readonly property string themesDir: Quickshell.env("HOME") + "/.config/lilzieus/themes"
+    readonly property string themesDir: Quickshell.env("HOME") + "/.config/43pr/themes"
 
     function themePath(id) {
         return page.themesDir + "/" + id + ".toml"
@@ -524,7 +524,7 @@ function parseTheme(text) {
             copier.command = [
                 "/bin/sh", "-c",
                 "[ -e \"$2\" ] && exit 2; [ -f \"$3\" ] || exit 3; "
-                + "python3 \"$HOME/.config/lilzieus/bin/theme.py\" new \"$1\" current",
+                + "python3 \"$HOME/.config/43pr/bin/theme.py\" new \"$1\" current",
                 "sh", id, page.themePath(id), page.paletteFile
             ]
         } else {
@@ -604,7 +604,7 @@ function parseTheme(text) {
     ListModel { id: themeModel }        // roles: label, command
     property bool themeDragging: false
     property var themeOrder: []         // saved order (list of commands)
-    readonly property string themeOrderPath: Quickshell.env("HOME") + "/.config/lilzieus/theme-order.json"
+    readonly property string themeOrderPath: Quickshell.env("HOME") + "/.config/43pr/theme-order.json"
     readonly property var builtinThemes: [
         ["MONOCHROME", "default"], ["SLATE", "preset slate"], ["GRAPHITE", "preset graphite"],
         ["NORD", "preset nord"], ["ARCTIC", "preset arctic"], ["METAL", "preset metal"],
@@ -660,7 +660,7 @@ function parseTheme(text) {
     }
 
     // ── Profiles: save / apply / delete (wallpaper + theme) ───────────
-    // Each profile is ~/.config/lilzieus/profiles/<name>.json:
+    // Each profile is ~/.config/43pr/profiles/<name>.json:
     //   { "wallpaper": "/path/to/file", "preset": "<theme id>" }
     // Saved state files of a profile live next to it in <name>.d/
     function profilePath(id) {
@@ -731,22 +731,22 @@ function parseTheme(text) {
         if (profileApplier.running) return
         profileApplier.command = [
             "/bin/sh", "-c",
-            "mkdir -p \"$HOME/.cache/lilzieus\"; log=\"$HOME/.cache/lilzieus/profile-apply.log\"; "
+            "mkdir -p \"$HOME/.cache/43pr\"; log=\"$HOME/.cache/43pr/profile-apply.log\"; "
             + "{ echo \"== apply $(date +%T): $4\"; "
             // 1. state files FIRST (fast, cannot be blocked by the wallpaper/theme steps).
             // atomic replace: copy to a temp name, then mv, so watchers get a clean event
             + "if [ -d \"$4\" ]; then "
             + "for f in \"$4\"/*; do [ -f \"$f\" ] || continue; b=$(basename \"$f\"); "
-            + "cp -- \"$f\" \"$5/.$b.lilzieus-tmp\" && mv -f -- \"$5/.$b.lilzieus-tmp\" \"$5/$b\" && echo \"restored $b\"; done; "
+            + "cp -- \"$f\" \"$5/.$b.43pr-tmp\" && mv -f -- \"$5/.$b.43pr-tmp\" \"$5/$b\" && echo \"restored $b\"; done; "
             + "qs ipc call theme reloadHub 2>&1 || echo 'ipc reloadHub failed (add it to Theme.qml)'; "
             + "[ -f \"$4/look.lua\" ] && hyprctl reload >/dev/null 2>&1; "
             + "else echo \"NO saved state files at $4 (re-save this profile)\"; fi; "
             // 2. wallpaper, 3. colors
             + "[ -n \"$2\" ] && bash \"$1\" \"$2\" outer 1 notheme; "
             + "if [ \"$6\" = 1 ] && [ -f \"$4/theme/palette.json\" ]; then "
-            + "python3 \"$HOME/.config/lilzieus/bin/theme.py\" palette \"$4/theme/palette.json\" --wallpaper \"$2\"; "
-            + "elif [ \"$3\" = default ]; then python3 \"$HOME/.config/lilzieus/bin/theme.py\" default; "
-            + "elif [ -n \"$3\" ]; then python3 \"$HOME/.config/lilzieus/bin/theme.py\" preset \"$3\"; fi; "
+            + "python3 \"$HOME/.config/43pr/bin/theme.py\" palette \"$4/theme/palette.json\" --wallpaper \"$2\"; "
+            + "elif [ \"$3\" = default ]; then python3 \"$HOME/.config/43pr/bin/theme.py\" default; "
+            + "elif [ -n \"$3\" ]; then python3 \"$HOME/.config/43pr/bin/theme.py\" preset \"$3\"; fi; "
             + "} 2>&1 | tee -a \"$log\"; exit 0",
             "sh", page.wallpaperScript, wallpaper, preset,
             page.profileFilesPath(id), page.stateDir, generated ? "1" : "0"
@@ -848,36 +848,49 @@ function parseTheme(text) {
     }
 
     component ToggleButton: Rectangle {
+        id: tbRoot
         required property string label
         required property bool checked
         property string valueText: checked ? "ON" : "OFF"
         signal toggled()
 
         width: parent.width
-        height: page.buttonHeight
-        radius: Theme.radius
-        color: hover.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
+        height: 44
+        radius: 10
+        color: tbRoot.checked ? Theme.alpha(Theme.accentSolid, 0.14)
+             : (hover.containsMouse ? Theme.alpha(Theme.text, 0.07) : Theme.bgCard)
         border.width: 1
-        border.color: (checked || hover.containsMouse) ? Theme.accent : Theme.border
+        border.color: tbRoot.checked ? Theme.accentSolid : (hover.containsMouse ? Theme.borderAccent : Theme.border)
 
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
 
-        Text {
-            anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            text: label + ": " + valueText
-            color: checked ? Theme.accent : Theme.textDim
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody
-            font.bold: true
-            font.letterSpacing: 1
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
+        Column {
+            anchors.centerIn: parent
+            width: parent.width - 14
+            spacing: 2
+
+            Text {
+                width: parent.width
+                text: tbRoot.label
+                color: Theme.textDim
+                font.family: Theme.fontFamily
+                font.pixelSize: 9
+                font.bold: true
+                font.letterSpacing: 0.5
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                text: tbRoot.valueText
+                color: tbRoot.checked ? Theme.accentSolid : Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
         }
 
         MouseArea {
@@ -885,36 +898,37 @@ function parseTheme(text) {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: parent.toggled()
+            onClicked: tbRoot.toggled()
         }
     }
 
     // Plain action button (SAVE, CANCEL, EDIT ...)
     component ActionButton: Rectangle {
+        id: abRoot
         required property string label
         property bool primary: false
         signal clicked()
 
-        height: page.buttonHeight
-        radius: Theme.radius
-        color: primary ? Theme.alpha(Theme.accent, ma.containsMouse ? 0.30 : 0.18)
-                       : (ma.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+        height: 44
+        radius: 10
+        color: primary ? Theme.alpha(Theme.accentSolid, ma.containsMouse ? 0.28 : 0.18)
+                       : (ma.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgCard)
         border.width: 1
-        border.color: (primary || ma.containsMouse) ? Theme.accent : Theme.border
+        border.color: (primary || ma.containsMouse) ? Theme.accentSolid : Theme.border
 
         Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on border.color { ColorAnimation { duration: 120 } }
 
-        // wraps / elides so long labels still fit in a narrow (4-column) button
         Text {
             anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            text: label
-            color: (primary || ma.containsMouse) ? Theme.accent : Theme.textDim
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            text: abRoot.label
+            color: (primary || ma.containsMouse) ? Theme.accentSolid : Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody
+            font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
@@ -927,7 +941,7 @@ function parseTheme(text) {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: parent.clicked()
+            onClicked: abRoot.clicked()
         }
     }
 
@@ -946,51 +960,50 @@ function parseTheme(text) {
         width: parent && parent.columns
         ? (parent.width - (parent.columns - 1) * parent.spacing) / parent.columns
         : 0
-        height: 78
-        radius: Theme.radius
-        color: hovered ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
-        border.width: active ? 2 : 1
-        border.color: (active || hovered) ? Theme.accent : Theme.border
+        height: 84
+        radius: 10
+        color: btn.active ? Theme.alpha(Theme.accentSolid, 0.12)
+             : (btn.hovered ? Theme.alpha(Theme.text, 0.07) : Theme.bgCard)
+        border.width: btn.active ? 1.5 : 1
+        border.color: (btn.active || btn.hovered) ? Theme.accentSolid : Theme.border
 
-        scale: hovered ? 1.02 : 1.0
+        scale: btn.hovered ? 1.015 : 1.0
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
 
         Column {
             anchors.fill: parent
-            anchors.margins: 6
+            anchors.margins: 7
             spacing: 5
 
             // mini window
             Rectangle {
                 width: parent.width
-                height: 34
-                radius: 3
+                height: 36
+                radius: 6
                 color: btn.p.bg
                 border.width: 1
-                border.color: Theme.alpha(btn.p.muted, 0.5)
+                border.color: Theme.alpha(btn.p.muted, 0.45)
 
-                // title bar
                 Rectangle {
                     x: 0; y: 0
                     width: parent.width
-                    height: 8
-                    radius: 3
+                    height: 9
+                    topLeftRadius: 6
+                    topRightRadius: 6
                     color: btn.p.surface
                 }
                 Row {
-                    x: 4; y: 2
-                    spacing: 2
+                    x: 5; y: 2.5
+                    spacing: 2.5
                     Repeater {
                         model: 3
                         Rectangle { width: 4; height: 4; radius: 2; color: index === 0 ? btn.p.accent : btn.p.muted }
                     }
                 }
-                // fake text lines
-                Rectangle { x: 6; y: 13; width: parent.width * 0.55; height: 3; radius: 1; color: btn.p.fg }
-                Rectangle { x: 6; y: 19; width: parent.width * 0.35; height: 3; radius: 1; color: btn.p.muted }
-                // fake accent button
+                Rectangle { x: 6; y: 14; width: parent.width * 0.55; height: 3; radius: 1.5; color: btn.p.fg }
+                Rectangle { x: 6; y: 21; width: parent.width * 0.35; height: 3; radius: 1.5; color: btn.p.muted }
                 Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: 6
@@ -998,7 +1011,7 @@ function parseTheme(text) {
                     anchors.bottomMargin: 5
                     width: parent.width * 0.28
                     height: 8
-                    radius: 2
+                    radius: 3
                     color: btn.p.accent
                 }
                 Rectangle {
@@ -1006,7 +1019,7 @@ function parseTheme(text) {
                     anchors.rightMargin: 6
                     anchors.top: parent.top
                     anchors.topMargin: 13
-                    width: 8; height: 8; radius: 4
+                    width: 7; height: 7; radius: 4
                     color: btn.p.accent2
                 }
             }
@@ -1015,16 +1028,16 @@ function parseTheme(text) {
             Row {
                 width: parent.width
                 height: 6
-                spacing: 2
+                spacing: 3
                 Repeater {
                     model: [btn.p.bg, btn.p.surface, btn.p.muted, btn.p.fg, btn.p.accent2, btn.p.accent]
                     Rectangle {
                         width: (parent.width - 5 * parent.spacing) / 6
                         height: 6
-                        radius: 1
+                        radius: 2
                         color: modelData
                         border.width: 1
-                        border.color: Theme.alpha(Theme.textDim, 0.25)
+                        border.color: Theme.alpha(Theme.textDim, 0.22)
                     }
                 }
             }
@@ -1032,7 +1045,7 @@ function parseTheme(text) {
             // label + active dot
             Item {
                 width: parent.width
-                height: 12
+                height: 14
 
                 Text {
                     anchors.left: parent.left
@@ -1040,11 +1053,11 @@ function parseTheme(text) {
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     text: btn.label
-                    color: (btn.active || btn.hovered) ? Theme.accent : Theme.textDim
+                    color: (btn.active || btn.hovered) ? Theme.text : Theme.textDim
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.textSizeSmall
+                    font.pixelSize: 10
                     font.bold: true
-                    font.letterSpacing: 1
+                    font.letterSpacing: 0.4
                     elide: Text.ElideRight
                 }
                 Rectangle {
@@ -1052,7 +1065,7 @@ function parseTheme(text) {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 6; height: 6; radius: 3
-                    color: Theme.accent
+                    color: Theme.accentSolid
                     visible: btn.active
                 }
             }
@@ -1064,7 +1077,7 @@ function parseTheme(text) {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                page.activeId = btn.pid      // optimistic
+                page.activeId = btn.pid
                 page.runTheme(btn.command)
             }
         }
@@ -1072,52 +1085,36 @@ function parseTheme(text) {
 
     Flickable {
         id: flick
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: page.marginLeft
-        anchors.rightMargin: page.marginRight
-        anchors.topMargin: page.marginTop
-        anchors.bottomMargin: page.marginBottom
+        anchors.fill: parent
         contentWidth: width
-        contentHeight: content.height
+        contentHeight: content.height + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
-
-            background: Rectangle {
-                color: Theme.alpha(Theme.border, 0.3)
-                radius: width / 2
-            }
-
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
+            background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                color: Theme.accent
-                radius: width / 2
+                implicitWidth: 4
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
             }
         }
 
         Column {
             id: content
-            width: flick.width
-            spacing: 14
+            width: flick.width - 10
+            spacing: 12
 
-            Text {
-                text: page.editing
+            SHeader {
+                title: page.editing
                       ? ("EDIT: " + (page.editId === "default" ? "MONOCHROME" : page.editId.toUpperCase()))
                       : "THEMES"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.textSizeTitle
-                font.letterSpacing: 3
-            }
-
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: Theme.border
+                subtitle: page.editing
+                      ? "Customize palette colors and apply live across Hyprland & Quickshell"
+                      : "Color presets, Matugen wallpaper generation, and saved profiles"
             }
 
             // ───────────────────── BROWSE VIEW ─────────────────────
@@ -1187,11 +1184,11 @@ function parseTheme(text) {
 
                         Rectangle {
                             width: nameRow.width - 2 * (topRow.cellW + nameRow.spacing)
-                            height: page.buttonHeight
-                            radius: Theme.radius
-                            color: "#00000000"
+                            height: 44
+                            radius: 9
+                            color: Theme.alpha(Theme._bgBase, 0.72)
                             border.width: 1
-                            border.color: nameInput.activeFocus ? Theme.accent : Theme.border
+                            border.color: nameInput.activeFocus ? Theme.accentSolid : Theme.border
 
                             TextInput {
                                 id: nameInput
@@ -1343,11 +1340,11 @@ function parseTheme(text) {
 
                     Rectangle {
                         width: profNameRow.width - 2 * (topRow.cellW + profNameRow.spacing)
-                        height: page.buttonHeight
-                        radius: Theme.radius
-                        color: "#00000000"
+                        height: 44
+                        radius: 9
+                        color: Theme.alpha(Theme._bgBase, 0.72)
                         border.width: 1
-                        border.color: profileNameInput.activeFocus ? Theme.accent : Theme.border
+                        border.color: profileNameInput.activeFocus ? Theme.accentSolid : Theme.border
 
                         TextInput {
                             id: profileNameInput

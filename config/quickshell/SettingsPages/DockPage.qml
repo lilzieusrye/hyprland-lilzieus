@@ -135,24 +135,8 @@ Item {
                 }
             }
 
-            Rectangle {
-                width: 42
-                height: 22
-                radius: 11
-                color: rowRoot.checked ? Theme.accentSolid : Theme.trackBg
-                border.width: 1
-                border.color: rowRoot.checked ? Theme.accentSolid : Theme.borderAccent
-                Behavior on color { ColorAnimation { duration: 140 } }
-
-                Rectangle {
-                    width: 16
-                    height: 16
-                    radius: 8
-                    y: 2
-                    x: rowRoot.checked ? 22 : 2
-                    color: rowRoot.checked ? Theme._bgBase : Theme.textDim
-                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                }
+            SSwitch {
+                checked: rowRoot.checked
             }
         }
 
@@ -177,21 +161,9 @@ Item {
             width: parent.width - 8
             spacing: 10
 
-            // Header
-            Text {
-                text: "DOCK & AUDIO WAVE"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: 16
-                font.bold: true
-                bottomPadding: 2
-            }
-            Text {
-                text: "Bottom notch dock with concave flares and PipeWire-gated stereo visualizer."
-                color: Theme.textDim
-                font.family: Theme.fontFamily
-                font.pixelSize: 11
-                bottomPadding: 8
+            SHeader {
+                title: "DOCK & AUDIO WAVE"
+                subtitle: "Bottom notch dock with concave flares and PipeWire-gated stereo visualizer"
             }
 
             // ---- Dock controls ----

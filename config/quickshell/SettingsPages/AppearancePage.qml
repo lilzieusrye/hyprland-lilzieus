@@ -475,7 +475,7 @@ Item {
     }
     Process {
         id: rofiSync
-        command: ["python3", Quickshell.env("HOME") + "/.config/lilzieus/bin/theme.py", "apply"]
+        command: ["python3", Quickshell.env("HOME") + "/.config/43pr/bin/theme.py", "apply"]
     }
     function syncRofiBorder(v) {
         rofiSync.environment = ({ BORDER_OPACITY: String(round2(v)) })
@@ -725,31 +725,30 @@ Item {
         readonly property real cellWidth: Math.floor((width - (cols - 1) * columnSpacing) / cols)
         width: parent.width
         columns: cols
-        columnSpacing: 12
-        rowSpacing: 6
+        columnSpacing: 14
+        rowSpacing: 10
     }
 
     component SectionTitle: Text {
-        color: Theme.text
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSection; font.bold: true; font.letterSpacing: 2
+        color: Theme.textFaint
+        font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.8
     }
 
     component GroupLabel: Text {
-        color: Theme.accent2
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeGroup; font.bold: true; font.letterSpacing: 1
+        color: Theme.textFaint
+        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.7
     }
 
     component Note: Text {
         width: parent.width
         wrapMode: Text.WordWrap
         color: Theme.textDim
-        font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeSmall
+        font.family: Theme.fontFamily; font.pixelSize: 11
     }
 
     component Divider: Rectangle {
         width: parent.width; height: 1
         color: Theme.border
-        opacity: 0.5
     }
 
     component Card: Rectangle {
@@ -757,15 +756,15 @@ Item {
         readonly property bool isCard: true
         default property alias contentData: cardColumn.data
         width: parent.width
-        height: cardColumn.implicitHeight + 20
-        radius: Theme.radius
-        color: "#00000000"; border.width: 1; border.color: Theme.border
+        height: cardColumn.implicitHeight + 28
+        radius: 10
+        color: Theme.bgCard; border.width: 1; border.color: Theme.border
 
         Column {
             id: cardColumn
-            x: 10; y: 10
-            width: parent.width - 20
-            spacing: 8
+            x: 14; y: 14
+            width: parent.width - 28
+            spacing: 12
         }
     }
 
@@ -775,20 +774,23 @@ Item {
         property bool current: false
         property bool buttonEnabled: true
         signal clicked()
-        height: 26; radius: Theme.radius
+        height: 30; radius: 8
         opacity: buttonEnabled ? 1.0 : 0.35
-        color: current ? Theme.alpha(Theme.accent, 0.10) : (sbMouse.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000")
+        color: current ? Theme.alpha(Theme.accentSolid, 0.16)
+             : (sbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current || sbMouse.containsMouse ? Theme.accent : Theme.border
+        border.color: current ? Theme.accentSolid : (sbMouse.containsMouse ? Theme.borderAccent : Theme.border)
+        Behavior on color { ColorAnimation { duration: 110 } }
+        Behavior on border.color { ColorAnimation { duration: 110 } }
 
         Text {
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, sb.width - 8)
+            width: Math.min(implicitWidth, sb.width - 10)
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: sb.label
-            color: sb.current ? Theme.accent : Theme.text
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.bold: true; font.letterSpacing: 1
+            color: sb.current ? Theme.accentSolid : Theme.text
+            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -804,36 +806,63 @@ Item {
     component NavChip: SmallButton {
         property Item target: null
         width: Math.ceil(navMetrics.advanceWidth) + 20
-        height: 22
+        height: 24
 
         TextMetrics {
             id: navMetrics
             text: label
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.textSizeBody
+            font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
         }
 
         onClicked: page.jumpTo(target)
     }
 
-    // On/off switch as a single button: filled dot + highlight = on.
-    component ToggleRow: Item {
+    // Crisp card-row toggle with animated pill switch
+    component ToggleRow: Rectangle {
         id: tg
         property string label: ""
         property bool checked: false
         signal toggled(bool v)
 
         width: parent.cellWidth ?? parent.width
-        height: 26
+        height: 38
+        radius: 8
         opacity: enabled ? 1.0 : 0.4
+        color: tgMouse.containsMouse ? Theme.alpha(Theme.text, 0.06) : Theme.alpha(Theme.text, 0.03)
+        border.width: 1
+        border.color: tg.checked ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.border
+        Behavior on color { ColorAnimation { duration: 110 } }
+        Behavior on border.color { ColorAnimation { duration: 110 } }
 
-        SmallButton {
-            width: tg.width; height: tg.height
-            label: (tg.checked ? "● " : "○ ") + tg.label
-            current: tg.checked
-            buttonEnabled: tg.enabled
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: tgSw.left
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: tg.label
+            color: tg.checked ? Theme.text : Theme.textDim
+            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.3
+        }
+
+        SSwitch {
+            id: tgSw
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            checked: tg.checked
+        }
+
+        MouseArea {
+            id: tgMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: tg.enabled
+            cursorShape: Qt.PointingHandCursor
             onClicked: tg.toggled(!tg.checked)
         }
     }
@@ -842,33 +871,33 @@ Item {
         onEscapePressed: page.closeRequested()
     }
 
-    // Label on top, one button per option side by side (wraps after `maxCols`).
+    // Label on top, sleek segmented option pills below
     component BarChoice: Item {
         id: ch
         property string label: ""
         property var options: []
         property string current: ""
         property int maxCols: 4
-        property var labels: ({})          // optional id → display text (default: id in upper case)
-        property var disabledOptions: []   // ids shown dimmed and not clickable
+        property var labels: ({})
+        property var disabledOptions: []
         signal picked(string v)
 
         readonly property int cols: Math.max(1, Math.min(options.length, maxCols))
 
         width: parent.cellWidth ?? parent.width
-        height: lbl.implicitHeight + 3 + flow.implicitHeight
+        height: lbl.implicitHeight + 6 + flow.implicitHeight
         opacity: enabled ? 1.0 : 0.4
 
         Text {
             id: lbl
             text: ch.label
             color: Theme.textDim
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.letterSpacing: 1
+            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
         }
 
         Flow {
             id: flow
-            y: lbl.implicitHeight + 3
+            y: lbl.implicitHeight + 6
             width: parent.width
             spacing: 6
 
@@ -887,7 +916,6 @@ Item {
     }
 
     // Label on top; colour swatch + hex text field below.
-    // Accepts RRGGBB or RRGGBBAA (with or without # / 0x); emits "#rrggbbaa" when valid.
     component HexInput: Item {
         id: hx
         property string label: ""
@@ -895,10 +923,9 @@ Item {
         signal picked(string v)
 
         width: parent.cellWidth ?? parent.width
-        height: hxLabel.implicitHeight + 3 + 26
+        height: hxLabel.implicitHeight + 6 + 30
         opacity: enabled ? 1.0 : 0.4
 
-        // Keep the field in sync when the value changes from elsewhere (reset, variant switch).
         onValueChanged: hexField.text = hx.value
 
         Text {
@@ -907,39 +934,39 @@ Item {
             elide: Text.ElideRight
             text: hx.label
             color: Theme.textDim
-            font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody; font.letterSpacing: 1
+            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
         }
 
         Row {
-            y: hxLabel.implicitHeight + 3
+            y: hxLabel.implicitHeight + 6
             width: parent.width
             spacing: 6
 
             Rectangle {
                 id: swatch
-                width: 26; height: 26; radius: Theme.radius
+                width: 30; height: 30; radius: 8
                 color: page.hexToQt(hx.value)
-                border.width: 1; border.color: Theme.border
+                border.width: 1; border.color: Theme.borderAccent
             }
 
             Rectangle {
                 width: parent.width - swatch.width - parent.spacing
-                height: 26; radius: Theme.radius
-                color: "#00000000"; clip: true
+                height: 30; radius: 8
+                color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                 border.width: 1
-                border.color: hexField.activeFocus ? Theme.accent : Theme.border
+                border.color: hexField.activeFocus ? Theme.accentSolid : Theme.border
 
                 TextInput {
                     id: hexField
-                    anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true; selectByMouse: true
                     maximumLength: 12
                     enabled: hx.enabled
                     text: hx.value
                     color: Theme.text
-                    selectionColor: Theme.accent
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeBody
+                    selectionColor: Theme.alpha(Theme.accentSolid, 0.35)
+                    font.family: Theme.fontFamily; font.pixelSize: 11
                     onEditingFinished: {
                         const n = page.normalizeHex(text)
                         if (n !== "") {
@@ -953,8 +980,8 @@ Item {
             }
         }
     }
-    // Header row of a section: title and fold chevron on top row.
-    // The action button (e.g. RESET) sits right below the title and is only shown while the section is open.
+
+    // Compact single-row section header with fold chevron & right-aligned action pill
     component SectionHeader: Item {
         id: sh
         property string title: ""
@@ -964,7 +991,7 @@ Item {
         readonly property bool showAction: actionLabel !== "" && !folded
         signal action()
         width: parent.width
-        height: 24 + (showAction ? 28 : 0)
+        height: 28
 
         function apply() {
             for (const c of parent.children)
@@ -974,82 +1001,72 @@ Item {
         Component.onCompleted: apply()
 
         SectionTitle {
-            x: 0
-            y: (24 - height) / 2
+            x: 2
+            anchors.verticalCenter: parent.verticalCenter
             text: sh.title
         }
-        // covers only the top row, so it never sits under the action button
         MouseArea {
             id: hdrMouse
-            x: 0; y: 0
-            width: parent.width; height: 24
+            anchors.left: parent.left
+            anchors.right: sh.showAction ? actBtn.left : parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: page.toggleSection(sh.key)
         }
+        SmallButton {
+            id: actBtn
+            visible: sh.showAction
+            anchors.right: chev.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 68; height: 22
+            label: sh.actionLabel
+            onClicked: sh.action()
+        }
         Text {
             id: chev
             anchors.right: parent.right
-            anchors.rightMargin: 20
-            y: (24 - implicitHeight) / 2
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
             text: "\uf077"
             font.family: Theme.iconFont
-            font.pixelSize: Theme.textSizeBody
-            color: hdrMouse.containsMouse ? Theme.accent : Theme.textDim
+            font.pixelSize: 11
+            color: hdrMouse.containsMouse ? Theme.accentSolid : Theme.textFaint
             rotation: sh.folded ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-        }
-        SmallButton {
-            visible: sh.showAction
-            x: 0; y: 28
-            width: 80; height: 22
-            label: sh.actionLabel
-            onClicked: sh.action()
         }
     }
     // UI
     Flickable {
         id: flick
-        anchors.fill: parent 
-        anchors.leftMargin: page.marginLeft
-        anchors.rightMargin: 0    
-        anchors.topMargin: page.marginTop
-        anchors.bottomMargin: page.marginBottom
+        anchors.fill: parent
         contentWidth: width
-        contentHeight: content.implicitHeight
+        contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        
+
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
-            implicitWidth: 8
-            leftPadding: 4
-            rightPadding: 0
-            topPadding: 35
-            bottomPadding: 8
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 6
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
                 implicitWidth: 4
-                radius: width / 2
-                color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3)
+                radius: 2
+                color: Theme.alpha(Theme.accentSolid, 0.35)
             }
         }
         Column {
             id: content
-            width: flick.width - page.marginRight
-            spacing: 8
+            width: flick.width - 10
+            spacing: 12
 
-            // ---------------- TITLE + QUICK JUMP ----------------
-            Item {
-                width: parent.width; height: 26
-                Text {
-                    anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
-                    text: "APPEARANCE"; color: Theme.text
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.textSizeTitle; font.letterSpacing: 3
-                }
+            SHeader {
+                title: "APPEARANCE"
+                subtitle: "Performance, window geometry, animations, font, and blur effects"
             }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.border }
 
             // ---------------- PERFORMANCE ----------------
             Column {
@@ -1257,7 +1274,7 @@ Item {
                 topPadding: 2
 
                 SectionHeader {
-                    title: "HUB"; key: "hub"
+                    title: "SHELL & FONT"; key: "hub"
                     actionLabel: "RESET"
                     onAction: Theme.resetHub()
                 }
@@ -1279,21 +1296,6 @@ Item {
                             onMoved: v => Theme.radius = Math.round(v)
                             onCommitted: v => Theme.setHub("radius", Math.round(v))
                         }
-                        BarSlider {
-                            label: "TILT STRENGTH"
-                            from: page.tiltMin; to: page.tiltMax; step: 0.1; decimals: 1
-                            value: Theme.tiltStrength
-                            onMoved: v => Theme.tiltStrength = v
-                            onCommitted: v => Theme.setHub("tiltStrength", page.round2(v))
-                        }
-                        BarSlider {
-                            label: "WINDOW SCALE"
-                            from: page.scaleMin; to: page.scaleMax; step: 0.05
-                            unit: "%"; displayScale: 100
-                            value: Theme.settingsScale
-                            onMoved: v => Theme.settingsScale = page.round2(v)
-                            onCommitted: v => Theme.setHub("settingsScale", page.round2(v))
-                        }
                     }
 
                     BarChoice {
@@ -1305,15 +1307,9 @@ Item {
                         onPicked: v => Theme.setHub("fontFamily", v)
                     }
 
-                    Cols {
-                        ToggleRow {
-                            label: "SYNC OPACITY"; checked: page.qsOpacityFollow
-                            onToggled: v => page.setQsOpacityFollow(v)
-                        }
-                        ToggleRow {
-                            label: "WINDOW BORDER"; checked: Theme.settingsBorder
-                            onToggled: v => Theme.setHub("settingsBorder", v)
-                        }
+                    ToggleRow {
+                        label: "SYNC OPACITY ACROSS SHELL"; checked: page.qsOpacityFollow
+                        onToggled: v => page.setQsOpacityFollow(v)
                     }
                 }
             }
@@ -1346,10 +1342,10 @@ Item {
 
                         Rectangle {
                             width: parent.width - parent.spacing * 2 - useBtn.width - browseBtn.width
-                            height: 26; radius: Theme.radius
-                            color: "#00000000"; clip: true
+                            height: 30; radius: 8
+                            color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                             border.width: 1
-                            border.color: pathInput.activeFocus ? Theme.accent : Theme.border
+                            border.color: pathInput.activeFocus ? Theme.accentSolid : Theme.border
 
                             TextInput {
                                 id: pathInput
