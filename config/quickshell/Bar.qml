@@ -16,6 +16,17 @@ import "sounds"
 Scope {
     id: root
     property var sidePanel: null
+    property var connPopup: null
+    function openConnHover(which, item) {
+        if (root.gameMode || !root.connPopup || !item) return;
+        const win = item.QsWindow ? item.QsWindow.window : null;
+        if (!win || !win.screen) return;
+        if (root.sidePanel && root.sidePanel.panelOpen) root.sidePanel.closePanel();
+        const c = item.mapToItem(win.contentItem, item.width / 2, item.height / 2);
+        const along = Math.round(root.vertical ? c.y : c.x);
+        const edge = root.panelThick + root.effEdge;
+        root.connPopup.hoverEnter(which, win.screen.name, cfg.position, along, edge);
+    }
     readonly property var defaults: ({
         position: "top", style: "floating", thickness: 25, margin: 4, insetH: 20, insetV: 8,
         reserveSpace: true, allScreens: true, dragModules: false, autoFit: true,
@@ -226,9 +237,17 @@ Scope {
     property var frameSpans: ({})
     property int spanTick: 0
     property var lastSpans: []
+    readonly property bool topBarActive: barVisible && barLive && cfg.position === "top"
+    readonly property int topBarFadePx: topBarActive ? (panelThick + effEdge + 5) : 0
+    readonly property bool topBarFullWidth: topBarActive && joined && !stripSplit
     function setSpans(name, v) {
-        if (JSON.stringify(v) === JSON.stringify(lastSpans)) return;
+        const cur = frameSpans[name];
+        const jv = JSON.stringify(v);
+        if (cur && JSON.stringify(cur) === jv && jv === JSON.stringify(lastSpans)) return;
         lastSpans = v;
+        const next = Object.assign({}, frameSpans);
+        next[name] = v;
+        frameSpans = next;
     }
     function bumpSpans() { spanTick++; }
     function arcTo(rad, sweep, x, y) {
@@ -1629,10 +1648,27 @@ Scope {
     Component {
         id: netC
         Mod {
+            id: netMod
             glyphSize: Math.round(root.sz.icon * 0.94); sym: root.netSym; tone: root.netOff ? "off" : "ok"
-            warning: root.netState === "disconnected" && root.wifiOn; tip: root.netTip
+            warning: root.netState === "disconnected" && root.wifiOn
+            tip: (root.connPopup && root.connPopup.panelOpen && root.connPopup.mode === "wifi") ? "" : root.netTip
             primaryHint: "Open network settings"; secondaryHint: root.wifiOn ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
             onPrimary: root.run("qs ipc call settings network"); onSecondary: root.toggleWifi()
+            Timer {
+                id: netPopTimer; interval: 90
+                onTriggered: if (netPopHover.hovered) root.openConnHover("wifi", netMod)
+            }
+            HoverHandler {
+                id: netPopHover
+                onHoveredChanged: {
+                    if (hovered) {
+                        if (!root.gameMode) netPopTimer.restart();
+                    } else {
+                        netPopTimer.stop();
+                        if (root.connPopup) root.connPopup.hoverLeave();
+                    }
+                }
+            }
         }
     }
     Component {
@@ -1658,11 +1694,29 @@ Scope {
     Component {
         id: btC
         Mod {
+            id: btMod
             glyphSize: Math.round(root.sz.icon * 0.94); sym: root.btSym
             tone: !root.btOn ? "off" : root.btConnectedNames.length > 0 ? "connected" : "idle"; disabled: !root.hasBt
-            disabledReason: "No Bluetooth adapter"; tip: root.btTip; primaryHint: "Open Bluetooth settings"
+            disabledReason: "No Bluetooth adapter"
+            tip: (root.connPopup && root.connPopup.panelOpen && root.connPopup.mode === "bt") ? "" : root.btTip
+            primaryHint: "Open Bluetooth settings"
             secondaryHint: root.btOn ? "Turn Bluetooth off" : "Turn Bluetooth on"
             onPrimary: root.run("qs ipc call settings bluetooth"); onSecondary: BluetoothState.togglePower()
+            Timer {
+                id: btPopTimer; interval: 90
+                onTriggered: if (btPopHover.hovered && root.hasBt) root.openConnHover("bt", btMod)
+            }
+            HoverHandler {
+                id: btPopHover
+                onHoveredChanged: {
+                    if (hovered) {
+                        if (!root.gameMode && root.hasBt) btPopTimer.restart();
+                    } else {
+                        btPopTimer.stop();
+                        if (root.connPopup) root.connPopup.hoverLeave();
+                    }
+                }
+            }
         }
     }
     Component {
@@ -2263,10 +2317,12 @@ Component {
                 readonly property var flipSpans: {
                     root.spanTick;   // re-evaluate whenever any panel moves/resizes
                     const flip = cfg.position === "left" || cfg.position === "bottom";
+                    const off = root.vertical ? 0 : root.edgeMargin("left");
                     const out = [];
-                    for (const p of [startPanel, midLeftPanel, clockPanel, midRightPanel, endPanel]) {
+                    for (const p of [startPanel, midLeftPanel, clockPanel, gameBadge, midRightPanel, endPanel]) {
                         if (!p.visible) continue;
-                        const a = Math.round(root.vertical ? p.y : p.x), b = Math.round(a + (root.vertical ? p.height : p.width));
+                        const a = Math.round((root.vertical ? p.y : p.x) + off);
+                        const b = Math.round(a + (root.vertical ? p.height : p.width));
                         out.push(flip ? { a: axisLen - b, b: axisLen - a } : { a: a, b: b });
                     }
                     out.sort((u, v) => u.a - v.a);
@@ -2316,6 +2372,7 @@ Component {
                         interval: 80
                         onTriggered: {
                             if (root.gameMode || !clockIslandHover.hovered || !root.sidePanel) return;
+                            if (root.connPopup && root.connPopup.panelOpen) root.connPopup.closePanel();
                             const c = clockPanel.mapToItem(bar.contentItem, clockPanel.width / 2, clockPanel.height / 2);
                             const along = Math.round(root.vertical ? c.y : c.x);
                             const edge = root.panelThick + root.effEdge;

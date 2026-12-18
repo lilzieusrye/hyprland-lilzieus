@@ -20,6 +20,7 @@ PanelWindow {
     property bool autoHide: true
     property bool waveEnabled: true
     property bool waveOnTop: false
+    property string wavePosition: "bottom"
     property var pinnedItems: []      // [{ id, name, icon, entry, windows, focused }]
     property var runningItems: []     // unpinned running [{ id, appClass, name, icon, entry, windows, focused }]
 
@@ -32,6 +33,7 @@ PanelWindow {
     signal toggleAutoHideRequested()
     signal toggleWaveRequested()
     signal toggleWaveLayerRequested()
+    signal toggleWavePositionRequested()
 
     // Exposed geometry for AudioWave notch coordination (in screen-local coords)
     readonly property real dockBarHeight: 56
@@ -982,6 +984,45 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             dockWin.toggleWaveLayerRequested();
+                            dockWin.closeContextMenu();
+                        }
+                    }
+                }
+
+                // Toggle Wave Position (Bottom vs Top edge)
+                Rectangle {
+                    visible: dockWin.waveEnabled
+                    width: menuCol.width
+                    height: 28
+                    radius: 6
+                    color: wavePosMouse.containsMouse ? Theme.alpha(Theme.text, 0.10) : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        Text {
+                            Layout.fillWidth: true
+                            text: "WAVE POSITION"
+                            color: Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                        }
+                        Text {
+                            text: dockWin.wavePosition === "top" ? "TOP" : "BOTTOM"
+                            color: Theme.accentSolid
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+                    MouseArea {
+                        id: wavePosMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            dockWin.toggleWavePositionRequested();
                             dockWin.closeContextMenu();
                         }
                     }

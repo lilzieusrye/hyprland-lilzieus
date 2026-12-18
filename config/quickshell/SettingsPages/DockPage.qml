@@ -18,6 +18,7 @@ Item {
     property bool autoHide: true
     property bool waveEnabled: true
     property bool waveOnTop: false
+    property string wavePosition: "bottom"
     property var pinnedIds: []
 
     function saveConfig() {
@@ -25,7 +26,8 @@ Item {
             dockEnabled: page.dockEnabled,
             autoHide: page.autoHide,
             waveEnabled: page.waveEnabled,
-            waveOnTop: page.waveOnTop
+            waveOnTop: page.waveOnTop,
+            wavePosition: page.wavePosition
         }, null, 2) + "\n")
     }
 
@@ -78,6 +80,7 @@ Item {
                 if (typeof s.autoHide === "boolean") page.autoHide = s.autoHide
                 if (typeof s.waveEnabled === "boolean") page.waveEnabled = s.waveEnabled
                 if (typeof s.waveOnTop === "boolean") page.waveOnTop = s.waveOnTop
+                if (s.wavePosition === "top" || s.wavePosition === "bottom") page.wavePosition = s.wavePosition
             } catch (e) {}
         }
     }
@@ -206,6 +209,86 @@ Item {
                 desc: "Edge-to-edge stereo cava spectrum bars synced to theme accent (0% idle CPU)"
                 checked: page.waveEnabled
                 onToggled: v => { page.waveEnabled = v; page.saveConfig() }
+            }
+
+            // Wave screen edge selector (Bottom / Top)
+            Rectangle {
+                width: contentCol.width
+                height: 58
+                radius: 10
+                color: Theme.bgCard
+                border.width: 1
+                border.color: Theme.border
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
+                    spacing: 14
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+                        Text {
+                            text: "Wave Position"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            text: "Anchor the audio spectrum to the bottom edge or hang it from the top edge"
+                            color: Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            model: [
+                                { id: "bottom", label: "BOTTOM" },
+                                { id: "top",    label: "TOP" }
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool active: page.wavePosition === modelData.id
+                                width: 74
+                                height: 30
+                                radius: 8
+                                color: active
+                                    ? Theme.alpha(Theme.accentSolid, 0.24)
+                                    : (posBtnMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgInset)
+                                border.width: 1
+                                border.color: active ? Theme.accentSolid : Theme.border
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    color: active ? Theme.accentSolid : Theme.textDim
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    font.bold: active
+                                }
+                                MouseArea {
+                                    id: posBtnMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (page.wavePosition !== modelData.id) {
+                                            page.wavePosition = modelData.id
+                                            page.saveConfig()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             ToggleRow {

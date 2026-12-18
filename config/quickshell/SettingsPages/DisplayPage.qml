@@ -245,7 +245,7 @@ Item {
             cmds.push("hyprctl eval '" + monitorLua(m, { mode: mode, position: pos, scale: fixedScale(m) }) + "'")
             x += logicalWidth(m)
         }
-        if (ordered.length > 0) cmds.push("hyprctl dispatch focusmonitor '" + ordered[0].name + "'")
+        if (ordered.length > 0) cmds.push("hyprctl eval 'hl.dispatch(hl.dsp.focus({ monitor = \"" + ordered[0].name + "\" }))'")
         return cmds
     }
 
@@ -257,7 +257,7 @@ Item {
         if (!main || !main.name || main.disabled) return
         mainName = main.name
         stateSaveTimer.restart()
-        runShell(["hyprctl dispatch focusmonitor '" + main.name + "'"])
+        runShell(["hyprctl eval 'hl.dispatch(hl.dsp.focus({ monitor = \"" + main.name + "\" }))'"])
     }
 
     // Which side of `ref` the monitor `mon` currently touches ("" when none).
@@ -413,7 +413,7 @@ Item {
             if (atOrigin) {
                 cmds = cmds.concat(layoutCommands(rest))
             } else if (wasMain && rest.length > 0) {
-                cmds.push("hyprctl dispatch focusmonitor '" + rest[0].name + "'")
+                cmds.push("hyprctl eval 'hl.dispatch(hl.dsp.focus({ monitor = \"" + rest[0].name + "\" }))'")
             }
         }
         runShell(cmds)

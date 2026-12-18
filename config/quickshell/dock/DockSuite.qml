@@ -11,11 +11,13 @@ import ".."
 
 Scope {
     id: suite
+    property var bar: null
 
     property bool dockEnabled: true
     property bool autoHide: true
     property bool waveEnabled: true
     property bool waveOnTop: false
+    property string wavePosition: "bottom"
     property var pinnedIds: []
     property bool pinsLoaded: false
 
@@ -96,7 +98,8 @@ Scope {
             dockEnabled: suite.dockEnabled,
             autoHide: suite.autoHide,
             waveEnabled: suite.waveEnabled,
-            waveOnTop: suite.waveOnTop
+            waveOnTop: suite.waveOnTop,
+            wavePosition: suite.wavePosition
         }, null, 2) + "\n");
     }
 
@@ -159,7 +162,7 @@ Scope {
         }
         const cmd = String(item.appClass || item.id || "").trim();
         if (cmd !== "")
-            Quickshell.execDetached(["sh", "-c", "hyprctl dispatch exec -- \"$1\"", "sh", cmd]);
+            Quickshell.execDetached(["sh", "-c", "hyprctl eval \"$1\"", "sh", "hl.exec_cmd(" + luaStr(cmd) + ")"]);
     }
 
     // Match an open Hyprland client to a pinned app id or canonical desktop id
@@ -281,6 +284,7 @@ Scope {
                 if (typeof s.autoHide === "boolean") suite.autoHide = s.autoHide;
                 if (typeof s.waveEnabled === "boolean") suite.waveEnabled = s.waveEnabled;
                 if (typeof s.waveOnTop === "boolean") suite.waveOnTop = s.waveOnTop;
+                if (s.wavePosition === "top" || s.wavePosition === "bottom") suite.wavePosition = s.wavePosition;
             } catch (e) {}
         }
         onLoadFailed: suite.saveConfig()
@@ -426,6 +430,12 @@ Scope {
                 waveActive: cava.active
                 waveEnabled: suite.waveEnabled && !suite.gameMode && !Boolean(suite.fullscreenMonitors[screenPair.modelData.name])
                 onTop: suite.waveOnTop
+                position: suite.wavePosition
+                topBarFadePx: suite.bar ? suite.bar.topBarFadePx : 0
+                topBarFullWidth: suite.bar ? suite.bar.topBarFullWidth : false
+                topBarSpans: (suite.bar && suite.bar.frameSpans && suite.bar.frameSpans[screenPair.modelData.name])
+                    ? suite.bar.frameSpans[screenPair.modelData.name]
+                    : []
                 dockLeft: dock.shellLeft
                 dockRight: dock.shellRight
                 dockReveal: dock.revealProgress
@@ -438,6 +448,7 @@ Scope {
                 autoHide: suite.autoHide
                 waveEnabled: suite.waveEnabled
                 waveOnTop: suite.waveOnTop
+                wavePosition: suite.wavePosition
                 pinnedItems: suite.dockModels.pinned
                 runningItems: suite.dockModels.running
 
@@ -457,6 +468,10 @@ Scope {
                 }
                 onToggleWaveLayerRequested: {
                     suite.waveOnTop = !suite.waveOnTop;
+                    suite.saveConfig();
+                }
+                onToggleWavePositionRequested: {
+                    suite.wavePosition = (suite.wavePosition === "top") ? "bottom" : "top";
                     suite.saveConfig();
                 }
             }
@@ -501,6 +516,16 @@ Scope {
         function layer(): void {
             suite.waveOnTop = !suite.waveOnTop;
             suite.saveConfig();
+        }
+        function position(): void {
+            suite.wavePosition = (suite.wavePosition === "top") ? "bottom" : "top";
+            suite.saveConfig();
+        }
+        function setPosition(pos: string): void {
+            if (pos === "top" || pos === "bottom") {
+                suite.wavePosition = pos;
+                suite.saveConfig();
+            }
         }
         function demo(): void {
             cava.demoMode = !cava.demoMode;

@@ -213,6 +213,12 @@ fi
 chmod +x "$HOME/.config/hypr/scripts/"* 2>/dev/null || true
 chmod +x "$HOME/.config/lilzieus/bin/"* 2>/dev/null || true
 chmod +x "$HOME/.config/quickshell/hyprquickpaper/"*.sh 2>/dev/null || true
+chmod +x "$HOME/.config/quickshell/scripts/"* 2>/dev/null || true
+
+if [[ -f "$SCRIPT_DIR/config/fcitx5/config" ]]; then
+    mkdir -p "$HOME/.config/fcitx5"
+    cp -a "$SCRIPT_DIR/config/fcitx5/config" "$HOME/.config/fcitx5/config"
+fi
 
 mkdir -p "$HOME/.config/xdg-desktop-portal"
 cp -a "$SCRIPT_DIR/config/xdg-desktop-portal/hyprland-portals.conf" "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf"

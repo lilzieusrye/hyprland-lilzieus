@@ -20,7 +20,7 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "^sidepanel$" },
+    match = { namespace = "^(sidepanel|conn-popup)$" },
     blur = true,
     ignore_alpha = 0.1,
 })

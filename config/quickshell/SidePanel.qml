@@ -1196,12 +1196,12 @@ Scope {
             // Feed the window's readiness into the lifecycle (restored when the window is destroyed)
             Binding { target: life; property: "sized"; value: win.width > 0 && win.height > 0 }
             // contentReady only becomes true once the layout has stopped changing for 180 ms
-            readonly property string layoutSig: mainCol.height + "|" + calBox.height + "|" + notifsCol.height
+            readonly property string layoutSig: islandCol.height + "|" + mainCol.height + "|" + calBox.height + "|" + notifsCol.height + "|" + lyricsBar.height
                                                 + "|" + panelClip.width + "|" + panelClip.height
             property bool layoutStable: false
             onLayoutSigChanged: { layoutStable = false; stableTimer.restart() }
             Timer { id: stableTimer; interval: 180; running: true; onTriggered: win.layoutStable = true }
-            Binding { target: life; property: "contentReady"; value: win.layoutStable && mainCol.height > 0 }
+            Binding { target: life; property: "contentReady"; value: win.layoutStable && islandCol.height > 0 }
             Binding { target: life; property: "frameWindow"; value: panelClip.Window.window }
 
             anchors { top: true; bottom: true; left: true; right: true }
@@ -1504,7 +1504,7 @@ Scope {
                     id: panelClip
                     tiltStrength: root.tiltStrength
                     readonly property real along: root.anchorAlong >= 0 ? root.anchorAlong : win.width / 2
-                    readonly property real maxH: Math.max(root.px(260), Math.round(((win.height > 0 ? win.height : 1080) - root.edgePx - 16) * 0.52))
+                    readonly property real maxH: Math.max(root.px(260), Math.round(((win.height > 0 ? win.height : 1080) - root.edgePx - 16) * 0.62))
                     readonly property int fullW: Math.max(root.px(460), Math.min((win.width > 0 ? win.width - 32 : 1920), Math.round(860 * root.ui)))
                     readonly property int fullH: Math.max(root.px(200), Math.min(panel.implicitHeight, maxH))
 
@@ -1533,7 +1533,7 @@ Scope {
                         id: panel
 
                         readonly property int pad: root.px(14)
-                        implicitHeight: mainCol.height + 2 * pad
+                        implicitHeight: islandCol.height + 2 * pad
                         anchors.fill: parent
                         radius: root.cornerRadius
                         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, Math.max(root.bgFrac, 0.84))
@@ -1553,12 +1553,17 @@ Scope {
                             border.color: Theme.alpha(root.cAccent, root.borderOpacity / 100)
                         }
 
-                        // ═════════ Horizontal 2-column Dynamic Island body ═════════
-                        Row {
-                            id: mainCol
+                        // ═════════ Horizontal 2-column Dynamic Island body + Live Lyrics bar ═════════
+                        Column {
+                            id: islandCol
                             x: panel.pad
                             y: panel.pad
                             width: panel.width - 2 * panel.pad
+                            spacing: root.px(10)
+
+                        Row {
+                            id: mainCol
+                            width: parent.width
                             spacing: root.px(14)
 
                             readonly property bool hasLeft: root.showCalendar
@@ -2065,6 +2070,19 @@ Scope {
                                     }
                                 }
                             }
+                        }
+
+                        // ---- Live Now Playing + Synced Lyrics strip (auto-hides when no media) ----
+                        IslandLyrics {
+                            id: lyricsBar
+                            visible: hasMedia
+                            width: parent.width
+                            ui: root.ui
+                            tx: root.tx
+                            accent: root.cAccent
+                            active: root.panelOpen
+                            onActiveChanged: if (!active) expanded = false
+                        }
                         }
                     }
                 }

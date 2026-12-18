@@ -13,8 +13,9 @@ ShellRoot {
     ScreenshotOsd {}
     SettingsWindow {}
     PowerMenu {}
-    Bar { sidePanel: sidePanel }
+    Bar { id: topBar; sidePanel: sidePanel; connPopup: connPopup }
     SidePanel { id: sidePanel }
+    QuickConnPopup { id: connPopup }
     Todo {}
     ColorPicker {}
     DisplayGuard {}
@@ -22,7 +23,7 @@ ShellRoot {
     WorkspaceOverview {}
     Launcher {}
     LucidShot {}
-    DockSuite {}
+    DockSuite { bar: topBar }
     DisplaySwitcher {}
     OpacitySwitcher {}
     SoundEvents {}

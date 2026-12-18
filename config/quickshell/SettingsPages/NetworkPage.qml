@@ -19,7 +19,7 @@ Item {
     readonly property bool connecting: pConnect.running
 
     // ── Debug (output: run `qs` in a terminal, or `qs log`) ────
-    readonly property bool debug: true
+    readonly property bool debug: false
     function dbg(msg) { if (debug) console.log("[net] " + msg) }
 
     // Ethernet status (device, connection state, active connection name)

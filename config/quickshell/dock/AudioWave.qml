@@ -16,6 +16,24 @@ PanelWindow {
     property bool waveActive: false
     property bool waveEnabled: true
     property bool onTop: false
+    property string position: "bottom"
+    readonly property bool isTop: position === "top"
+
+    // Live top-bar visibility & island X-spans from Bar.qml (0 / [] when bar is hidden)
+    property int topBarFadePx: 0
+    property bool topBarFullWidth: false
+    property var topBarSpans: []
+
+    function isUnderTopBar(cx) {
+        if (!waveWin.isTop || waveWin.topBarFadePx <= 0) return false;
+        if (waveWin.topBarFullWidth) return true;
+        const sp = waveWin.topBarSpans;
+        if (!sp || sp.length === 0) return false;
+        for (let i = 0; i < sp.length; i++) {
+            if (cx >= (sp[i].a - 4) && cx <= (sp[i].b + 4)) return true;
+        }
+        return false;
+    }
 
     // Dock geometry in screen-local X coordinates so bars never poke above the notch dock
     property real dockLeft: 0
@@ -35,10 +53,11 @@ PanelWindow {
     anchors {
         left: true
         right: true
-        bottom: true
+        top: waveWin.isTop
+        bottom: !waveWin.isTop
     }
 
-    implicitHeight: 112
+    implicitHeight: waveWin.isTop ? 128 : 112
     visible: waveWin.waveEnabled && (waveWin.waveActive || waveContainer.opacity > 0.01)
 
     // 100% click-through at all times
@@ -80,10 +99,10 @@ PanelWindow {
         const maxBarH = h - 6;
         const minBarH = 2;
 
-        const dRev = Math.max(0, Math.min(1, waveWin.dockReveal));
+        const dRev = waveWin.isTop ? 0 : Math.max(0, Math.min(1, waveWin.dockReveal));
         const dL = waveWin.dockLeft - 2;
         const dR = waveWin.dockRight + 2;
-        const hasDockMask = dRev > 0.01 && (dR > dL) && dL > 20 && (w - dR) > 20;
+        const hasDockMask = !waveWin.isTop && dRev > 0.01 && (dR > dL) && dL > 20 && (w - dR) > 20;
         const midX = w * 0.5;
         const splitL = midX + (dL - midX) * dRev;
         const splitR = midX + (dR - midX) * dRev;
@@ -126,6 +145,7 @@ PanelWindow {
 
     onVisibleChanged: if (visible) updateBars()
     onFrameTickChanged: updateBars()
+    onPositionChanged: if (visible) updateBars()
     onDockLeftChanged: if (visible) updateBars()
     onDockRightChanged: if (visible) updateBars()
     onDockRevealChanged: if (visible) updateBars()
@@ -139,6 +159,10 @@ PanelWindow {
         readonly property color cTip: Qt.lighter(Theme.accentSolid, 1.18)
         readonly property color cMid: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.96)
         readonly property color cBase: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.82)
+        // Strongly dimmed (~85-95% faded) where the wave sits behind top bar islands
+        readonly property color cBarTop: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.03)
+        readonly property color cBarEdge: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.06)
+        readonly property color cBarEnd: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.09)
 
         opacity: (waveWin.waveEnabled && waveWin.waveActive) ? 1.0 : 0.0
         Behavior on opacity {
@@ -153,22 +177,49 @@ PanelWindow {
             model: waveWin.visualBars
 
             delegate: Rectangle {
+                id: barRect
                 required property int index
                 property real barH: 0
 
+                readonly property real barCx: x + width * 0.5
+                readonly property bool fadeBar: waveWin.isUnderTopBar(barCx)
+                readonly property real hSafe: Math.max(1, height)
+                readonly property bool clearsBar: height > (waveWin.topBarFadePx + 6)
+                readonly property real pCut: clearsBar ? Math.min(0.84, (waveWin.topBarFadePx + 2) / hSafe) : 0.65
+                readonly property real pBloom: clearsBar ? Math.min(0.95, (waveWin.topBarFadePx + 18) / hSafe) : 0.98
+
                 x: Math.round(index * waveWin.slotW + (waveWin.slotW - waveWin.barW) * 0.5)
-                y: waveContainer.height - barH
+                y: waveWin.isTop ? -2 : (waveContainer.height - barH)
                 width: waveWin.barW
-                // Extend slightly below bottom edge so only top cap appears rounded (flush bottom)
+                // Extend slightly past anchored edge so only the free tip appears rounded
                 height: barH > 0 ? (barH + 2) : 0
                 visible: barH > 0
                 radius: width * 0.5
                 antialiasing: false
 
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: waveContainer.cTip }
-                    GradientStop { position: 0.35; color: waveContainer.cMid }
-                    GradientStop { position: 1.0; color: waveContainer.cBase }
+                    GradientStop {
+                        position: 0.0
+                        color: barRect.fadeBar
+                            ? waveContainer.cBarTop
+                            : (waveWin.isTop ? waveContainer.cBase : waveContainer.cTip)
+                    }
+                    GradientStop {
+                        position: barRect.fadeBar ? barRect.pCut : (waveWin.isTop ? 0.65 : 0.35)
+                        color: barRect.fadeBar ? waveContainer.cBarEdge : waveContainer.cMid
+                    }
+                    GradientStop {
+                        position: barRect.fadeBar ? barRect.pBloom : (waveWin.isTop ? 0.85 : 0.70)
+                        color: barRect.fadeBar
+                            ? (barRect.clearsBar ? waveContainer.cMid : waveContainer.cBarEnd)
+                            : (waveWin.isTop ? waveContainer.cMid : waveContainer.cBase)
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: barRect.fadeBar
+                            ? (barRect.clearsBar ? waveContainer.cTip : waveContainer.cBarEnd)
+                            : (waveWin.isTop ? waveContainer.cTip : waveContainer.cBase)
+                    }
                 }
             }
         }

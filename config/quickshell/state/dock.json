@@ -2,5 +2,6 @@
   "dockEnabled": true,
   "autoHide": true,
   "waveEnabled": true,
-  "waveOnTop": false
+  "waveOnTop": true,
+  "wavePosition": "top"
 }
