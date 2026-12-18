@@ -47,18 +47,41 @@ Rectangle {
     property var lines: []
     property string fetchedKey: ""
     property real posSec: 0
+    property real anchorPos: 0
+    property double anchorMs: 0
+    property real lyricOffset: 0
+    property var offsetCache: ({})
     property int syncTick: 0
     property bool userScrolling: false
 
     readonly property int currentIdx: {
         if (!synced || !lines || lines.length === 0) return -1
-        const t = posSec + 0.18
+        const t = posSec + lyricOffset + 0.12
         let idx = -1
         for (let i = 0; i < lines.length; i++) {
             if (lines[i].t <= t) idx = i
             else break
         }
         return idx
+    }
+
+    function nudgeOffset(delta) {
+        const next = Math.round((lyricOffset + delta) * 10) / 10
+        lyricOffset = Math.max(-60, Math.min(60, next))
+        if (trackKey !== "") {
+            const m = Object.assign({}, offsetCache)
+            m[trackKey] = lyricOffset
+            offsetCache = m
+        }
+    }
+
+    function resetOffset() {
+        lyricOffset = 0
+        if (trackKey !== "") {
+            const m = Object.assign({}, offsetCache)
+            delete m[trackKey]
+            offsetCache = m
+        }
     }
 
     function fmtTime(sec) {
@@ -68,11 +91,31 @@ Rectangle {
         return m + ":" + (r < 10 ? "0" + r : String(r))
     }
 
+    function fmtOffset(sec) {
+        if (Math.abs(sec) < 0.05) return "0s"
+        return (sec > 0 ? "+" : "") + sec.toFixed(1) + "s"
+    }
+
     function refreshPosition() {
-        if (!player || !player.positionSupported) return
-        try { player.positionChanged() } catch (e) {}
-        const p = Number(player.position)
-        if (!isNaN(p) && p >= 0) posSec = p
+        if (!hasMedia) return
+        if (!pPos.running) {
+            const dbus = player && player.dbusName ? String(player.dbusName).replace(/^org\.mpris\.MediaPlayer2\./, "") : ""
+            pPos.command = dbus !== "" ? ["playerctl", "-p", dbus, "position"] : ["playerctl", "position"]
+            pPos.running = true
+        }
+    }
+
+    function seekTo(sec) {
+        if (!hasMedia) return
+        const target = Math.max(0, trackLen > 0 ? Math.min(trackLen, sec) : sec)
+        anchorPos = target
+        anchorMs = Date.now()
+        posSec = target
+        const dbus = player && player.dbusName ? String(player.dbusName).replace(/^org\.mpris\.MediaPlayer2\./, "") : ""
+        const cmd = dbus !== ""
+            ? ["playerctl", "-p", dbus, "position", target.toFixed(2)]
+            : ["playerctl", "position", target.toFixed(2)]
+        Quickshell.execDetached(cmd)
     }
 
     function requestLyrics(force) {
@@ -105,8 +148,16 @@ Rectangle {
 
     onTrackKeyChanged: {
         posSec = 0
+        anchorPos = 0
+        anchorMs = Date.now()
+        lyricOffset = (trackKey !== "" && offsetCache[trackKey] !== undefined) ? offsetCache[trackKey] : 0
         userScrolling = false
         fetchDebounce.restart()
+        if (active && hasMedia) refreshPosition()
+    }
+
+    onIsPlayingChanged: {
+        if (active && hasMedia) refreshPosition()
     }
 
     onActiveChanged: {
@@ -167,17 +218,33 @@ Rectangle {
 
     Timer {
         id: posTimer
-        interval: 250
+        interval: 125
         repeat: true
         running: box.active && box.hasMedia && box.isPlaying
         onTriggered: {
-            box.syncTick = (box.syncTick + 1) % 4
-            if (box.syncTick === 0) {
+            box.syncTick = (box.syncTick + 1) % 16
+            if (box.syncTick === 0 || box.anchorMs <= 0) {
                 box.refreshPosition()
-            } else {
-                box.posSec = box.trackLen > 0
-                    ? Math.min(box.trackLen, box.posSec + 0.25)
-                    : (box.posSec + 0.25)
+            }
+            if (box.anchorMs > 0) {
+                const elapsed = Math.max(0, (Date.now() - box.anchorMs) / 1000.0)
+                const next = box.anchorPos + elapsed
+                box.posSec = box.trackLen > 0 ? Math.min(box.trackLen, next) : next
+            }
+        }
+    }
+
+    Process {
+        id: pPos
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = parseFloat(text.trim())
+                if (!isNaN(v) && v >= 0) {
+                    box.anchorPos = v
+                    box.anchorMs = Date.now()
+                    box.posSec = v
+                }
             }
         }
     }
@@ -186,15 +253,6 @@ Rectangle {
         id: scrollResumeTimer
         interval: 4000
         onTriggered: box.userScrolling = false
-    }
-
-    Connections {
-        target: box.player
-        function onPositionChanged() {
-            if (!box.active || !box.player) return
-            const p = Number(box.player.position)
-            if (!isNaN(p) && p >= 0) box.posSec = p
-        }
     }
 
     Process {
@@ -385,17 +443,16 @@ Rectangle {
                             height: parent.height
                             radius: parent.radius
                             color: box.accent
-                            Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.Linear } }
+                            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.Linear } }
                         }
                     }
                     MouseArea {
                         anchors.fill: parent
-                        cursorShape: (box.player && box.player.canSeek) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            if (!box.player || !box.player.canSeek || box.trackLen <= 0) return
+                            if (!box.hasMedia || box.trackLen <= 0) return
                             const target = Math.max(0, Math.min(box.trackLen, (mouse.x / width) * box.trackLen))
-                            box.player.position = target
-                            box.posSec = target
+                            box.seekTo(target)
                         }
                     }
                 }
@@ -434,6 +491,68 @@ Rectangle {
                     MouseArea {
                         id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: box.requestLyrics(true)
+                    }
+                }
+
+                // Compact sync offset nudge pill (scroll wheel or +/- for YouTube MVs with intros)
+                Rectangle {
+                    visible: box.found && box.synced && box.lines.length > 0
+                    height: box.px(22)
+                    width: syncRow.implicitWidth + box.px(8)
+                    radius: box.px(6)
+                    color: Math.abs(box.lyricOffset) >= 0.05
+                        ? Theme.alpha(box.accent, 0.16)
+                        : Theme.alpha(Theme.text, 0.06)
+                    border.width: Math.abs(box.lyricOffset) >= 0.05 ? 1 : 0
+                    border.color: Theme.alpha(box.accent, 0.45)
+
+                    Row {
+                        id: syncRow
+                        anchors.centerIn: parent
+                        spacing: box.px(3)
+
+                        Text {
+                            text: "−"
+                            color: minusMa.containsMouse ? box.accent : Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: box.fs(11)
+                            font.bold: true
+                            leftPadding: box.px(2); rightPadding: box.px(2)
+                            MouseArea {
+                                id: minusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: box.nudgeOffset(-0.5)
+                            }
+                        }
+                        Text {
+                            text: box.fmtOffset(box.lyricOffset)
+                            color: Math.abs(box.lyricOffset) >= 0.05 ? box.accent : Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: box.fs(9)
+                            font.bold: Math.abs(box.lyricOffset) >= 0.05
+                            MouseArea {
+                                anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: box.resetOffset()
+                            }
+                        }
+                        Text {
+                            text: "+"
+                            color: plusMa.containsMouse ? box.accent : Theme.textDim
+                            font.family: Theme.fontFamily
+                            font.pixelSize: box.fs(11)
+                            font.bold: true
+                            leftPadding: box.px(2); rightPadding: box.px(2)
+                            MouseArea {
+                                id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: box.nudgeOffset(0.5)
+                            }
+                        }
+                    }
+                    WheelHandler {
+                        onWheel: ev => {
+                            box.nudgeOffset(ev.angleDelta.y > 0 ? 0.5 : -0.5)
+                            ev.accepted = true
+                        }
                     }
                 }
 
@@ -559,9 +678,8 @@ Rectangle {
                                 box.userScrolling = false
                                 return
                             }
-                            if (!box.synced || !box.player || !box.player.canSeek || modelData.t < 0) return
-                            box.player.position = modelData.t
-                            box.posSec = modelData.t
+                            if (!box.synced || modelData.t < 0) return
+                            box.seekTo(Math.max(0, modelData.t - box.lyricOffset))
                             box.userScrolling = false
                             box.scrollToLine(index, true)
                         }
