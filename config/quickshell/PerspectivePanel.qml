@@ -17,6 +17,17 @@ Item {
     property int popEasing: Easing.OutBack
     property real closedScale: 0.88
 
+    // ---- "dynamic island" mode: grows out of a point on one edge ------------
+    // islandMode      : no 3D flip when opening/closing
+    // originYRatio    : where the scale pivots (0 = top edge, 1 = bottom edge)
+    // closedScaleX/Y  : size of the collapsed pill relative to the open panel
+    // closedOffsetY   : extra slide while collapsed
+    property bool islandMode: false
+    property real originYRatio: 0.5
+    property real closedScaleX: closedScale
+    property real closedScaleY: closedScale
+    property real closedOffsetY: 0
+
     // ---- close timings: faster than opening --------------------------------
     // closeSpeed 1.0 = same as open, 2.0 = twice as fast
     property real closeSpeed: 2.2
@@ -36,7 +47,7 @@ Item {
     readonly property bool needsLayer: cacheContent && visible && (
         prewarm || opacity < 0.999
         || Math.abs(rotX.angle) > 0.05 || Math.abs(rotY.angle) > 0.05
-        || scaleT.xScale < 0.999)
+        || scaleT.xScale < 0.999 || scaleT.yScale < 0.999 || Math.abs(transT.y) > 0.5)
 
     layer.enabled: needsLayer
     layer.smooth: true
@@ -52,7 +63,7 @@ Item {
             origin.y: root.height / 2
             axis { x: 1; y: 0; z: 0 }
             // open: follow hover parallax | closing: flat | hidden: entry pose for next open
-            angle: root.open ? root.parallaxX : (root.visible ? 0 : 20)
+            angle: root.open ? root.parallaxX : (root.visible || root.islandMode ? 0 : 20)
 
             Behavior on angle {
                 enabled: root.open || root.visible   // hidden reset snaps, no animation
@@ -64,7 +75,7 @@ Item {
             origin.x: root.width / 2
             origin.y: root.height / 2
             axis { x: 0; y: 1; z: 0 }
-            angle: root.open ? root.parallaxY : (root.visible ? 0 : -16)
+            angle: root.open ? root.parallaxY : (root.visible || root.islandMode ? 0 : -16)
 
             Behavior on angle {
                 enabled: root.open || root.visible
@@ -74,12 +85,18 @@ Item {
         Scale {
             id: scaleT
             origin.x: root.width / 2
-            origin.y: root.height / 2
-            xScale: root.open ? 1 : root.closedScale
-            yScale: root.open ? 1 : root.closedScale
+            origin.y: root.height * root.originYRatio
+            xScale: root.open ? 1 : root.closedScaleX
+            yScale: root.open ? 1 : root.closedScaleY
 
             Behavior on xScale { NumberAnimation { duration: root._pop; easing.type: root._popEase } }
             Behavior on yScale { NumberAnimation { duration: root._pop; easing.type: root._popEase } }
+        },
+        Translate {
+            id: transT
+            y: root.open ? 0 : root.closedOffsetY
+
+            Behavior on y { NumberAnimation { duration: root._pop; easing.type: root._popEase } }
         }
     ]
 

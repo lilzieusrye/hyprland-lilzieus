@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -18,24 +17,15 @@ Scope {
     readonly property var numSpec: ({
         uiScale:        { min: 70,   max: 160,  def: 100,  step: 5,   unit: "%" },
         textSize:       { min: 70,   max: 160,  def: 135,  step: 5,   unit: "%" },
-        panelWidth:     { min: 280,  max: 520,  def: 450,  step: 5,   unit: "px" },
-        panelHeight:    { min: 30,   max: 100,  def: 100,  step: 5,   unit: "%" },
-        notifsHeight:   { min: 0,    max: 800,  def: 300,  step: 5,   unit: "px" },
-        cornerRadius:   { min: 0,    max: 40,   def: 16,   step: 2,   unit: "px" },
-        bgOpacity:      { min: 0,    max: 100,  def: 70,   step: 5,   unit: "%" },
+        cornerRadius:   { min: 0,    max: 40,   def: 18,   step: 2,   unit: "px" },
+        bgOpacity:      { min: 0,    max: 100,  def: 75,   step: 5,   unit: "%" },
         borderOpacity:  { min: 0,    max: 100,  def: 70,   step: 5,   unit: "%" },
         animMs:         { min: 0,    max: 500,  def: 100,  step: 20,  unit: " ms" },
         groupLimit:     { min: 2,    max: 8,    def: 3,    step: 1,   unit: "" },
-        notifBgOpacity: { min: 0,    max: 100,  def: 30,   step: 5,   unit: "%" },
-        notifBgFadeTop:    { min: 0, max: 100,  def: 100,  step: 5,   unit: "%" },
-        notifBgFadeBottom: { min: 0, max: 100,  def: 100,  step: 5,   unit: "%" },
-        notifBgZoom:       { min: 30, max: 300, def: 100,  step: 2,   unit: "%" },
-        notifBgPosX:       { min: -100, max: 100, def: 0,  step: 1,   unit: "%" },
-        notifBgPosY:       { min: -100, max: 100, def: 0,  step: 1,   unit: "%" },
         brightnessStep: { min: 1,    max: 20,   def: 5,    step: 1,   unit: "%" },
         nightTemp:      { min: 2500, max: 6500, def: 4000, step: 100, unit: " K" },
         nightStep:      { min: 50,   max: 500,  def: 100,  step: 50,  unit: " K" },
-        tiltStrength:   { min: 0,    max: 15,   def: 4,    step: 1,   unit: "" },
+        tiltStrength:   { min: 0,    max: 15,   def: 3,    step: 1,   unit: "" },
         notifTextSize:  { min: 70,   max: 200,  def: 100,  step: 5,   unit: "%" },
         quickColumns:   { min: 2,    max: 8,    def: 6,    step: 1,   unit: "" }
     })
@@ -51,7 +41,6 @@ Scope {
         clockSeconds: true,
         toasts: true,
         soundEnabled: true,
-        notifBgEnabled: false,
         syncOpacity: false,
         scrollSwitch: true,
         showCity: true,
@@ -61,20 +50,11 @@ Scope {
 
     property int uiScale: numSpec.uiScale.def
     property int textSize: numSpec.textSize.def
-    property int panelWidth: numSpec.panelWidth.def
-    property int panelHeight: numSpec.panelHeight.def
-    property int notifsHeight: numSpec.notifsHeight.def
     property int cornerRadius: numSpec.cornerRadius.def
     property int bgOpacity: numSpec.bgOpacity.def
     property int borderOpacity: numSpec.borderOpacity.def
     property int animMs: numSpec.animMs.def
     property int groupLimit: numSpec.groupLimit.def
-    property int notifBgOpacity: numSpec.notifBgOpacity.def
-    property int notifBgFadeTop: numSpec.notifBgFadeTop.def
-    property int notifBgFadeBottom: numSpec.notifBgFadeBottom.def
-    property int notifBgZoom: numSpec.notifBgZoom.def
-    property int notifBgPosX: numSpec.notifBgPosX.def
-    property int notifBgPosY: numSpec.notifBgPosY.def
     property int brightnessStep: numSpec.brightnessStep.def
     property int nightTemp: numSpec.nightTemp.def
     property int nightStep: numSpec.nightStep.def
@@ -92,20 +72,15 @@ Scope {
     property bool clockSeconds: boolDefaults.clockSeconds
     property bool toasts: boolDefaults.toasts
     property bool soundEnabled: boolDefaults.soundEnabled
-    property bool notifBgEnabled: boolDefaults.notifBgEnabled
     property bool syncOpacity: boolDefaults.syncOpacity
     property bool scrollSwitch: boolDefaults.scrollSwitch
     property bool showCity: boolDefaults.showCity
     property bool notifTitleUpper: boolDefaults.notifTitleUpper
-    // background picture shown centered behind the notification list
-    readonly property string defaultNotifBg: ""
-    property string notifBgPath: defaultNotifBg
     property bool toastSet: false
     property real toastFx: 0.5
     property real toastY: 0
     // highlight colour: accent | accent2 | text
     property string accentSource: "accent"
-    property string panelSide: "auto"
     property string defaultView: "last"       // last | calendar | weather
     readonly property var accentChoices: [
         { id: "accent",  label: "Accent" },
@@ -138,21 +113,13 @@ Scope {
     readonly property var visibleTiles: allActions.filter(a => hiddenNames.indexOf(a.name) < 0)
     readonly property bool brightVisible: hiddenNames.indexOf("bright") < 0
     readonly property bool nightVisible: hiddenNames.indexOf("night") < 0
-    // order of the three body sections
-    readonly property var sectionIds: ["calendar", "quick", "notifs"]
-    readonly property var defaultSectionOrder: ["notifs", "quick", "calendar"]
-    property var sectionOrder: defaultSectionOrder.slice()
-
     readonly property bool modified:
         numKeys.some(k => root[k] !== numSpec[k].def)
         || boolKeys.some(k => root[k] !== boolDefaults[k])
         || accentSource !== "accent"
         || defaultView !== "last"
-        || panelSide !== "auto"
-        || notifBgPath !== defaultNotifBg
         || toastSet
         || hiddenNames.length > 0
-        || sectionOrder.join(",") !== defaultSectionOrder.join(",")
     // ───────────────────────── Scale helpers ─────────────────────────
     readonly property real ui: uiScale / 100
     readonly property real tx: textSize / 100
@@ -270,6 +237,9 @@ Scope {
     }
     // ───────────────────────── Lifecycle ─────────────────────────
     property bool panelOpen: false
+    property bool hoverMode: false
+    property bool triggerHovered: false
+    property bool panelHovered: false
     property int calMonthOffset: 0
     property string calMode: "calendar"   // "calendar" | "weather"
     property bool viewPinned: false       // set when the bar asks for a specific view
@@ -283,7 +253,7 @@ Scope {
     PopupLifecycle {
         id: life
         showing: root.wanted
-        keepAliveMs: 20000
+        keepAliveMs: 60000
     }
     readonly property bool mounted: life.mounted
 
@@ -298,6 +268,35 @@ Scope {
     }
     function closePanel() { panelOpen = false }
     function togglePanel() { panelOpen ? closePanel() : openPanel() }
+    function hoverEnter(screenName, pos, along, edge) {
+        triggerHovered = true
+        hoverCloseTimer.stop()
+        setAnchor(screenName, pos, along, edge)
+        if (!panelOpen) {
+            hoverMode = true
+            openPanel()
+        }
+    }
+    function hoverLeave() {
+        triggerHovered = false
+        scheduleHoverClose()
+    }
+    function scheduleHoverClose() {
+        if (panelOpen && hoverMode && !triggerHovered && !panelHovered)
+            hoverCloseTimer.restart()
+        else
+            hoverCloseTimer.stop()
+    }
+    onPanelHoveredChanged: scheduleHoverClose()
+    onPanelOpenChanged: if (!panelOpen) { hoverMode = false; hoverCloseTimer.stop() }
+    Timer {
+        id: hoverCloseTimer
+        interval: 260
+        onTriggered: {
+            if (root.panelOpen && root.hoverMode && !root.triggerHovered && !root.panelHovered)
+                root.closePanel()
+        }
+    }
     // Settings live on the SidePanel page of the settings app.
     function openSettings() { Quickshell.execDetached(["qs", "ipc", "call", "settings", "sidepanel"]) }
 
@@ -355,10 +354,7 @@ Scope {
                 dnd: root.dnd,
                 night: root.nightOn,
                 accentSource: root.accentSource,
-                panelSide: root.panelSide,
                 defaultView: root.defaultView,
-                notifBgPath: root.notifBgPath,
-                sectionOrder: root.sectionOrder,
                 toastSet: root.toastSet,
                 toastFx: root.toastFx,
                 toastY: root.toastY
@@ -392,22 +388,11 @@ Scope {
                 root.boolKeys.forEach(k => { if (typeof s[k] === "boolean") root[k] = s[k] })
                 if (typeof s.accentSource === "string" && root.accentChoices.some(c => c.id === s.accentSource))
                     root.accentSource = s.accentSource
-                if (s.panelSide === "auto" || s.panelSide === "left" || s.panelSide === "right")
-                    root.panelSide = s.panelSide
                 if (s.defaultView === "last" || s.defaultView === "calendar" || s.defaultView === "weather")
                     root.defaultView = s.defaultView
-                if (typeof s.notifBgPath === "string") root.notifBgPath = s.notifBgPath
                 if (typeof s.toastSet === "boolean") root.toastSet = s.toastSet
                 if (typeof s.toastFx === "number") root.toastFx = Math.max(0, Math.min(1, s.toastFx))
                 if (typeof s.toastY === "number") root.toastY = s.toastY
-                if (Array.isArray(s.sectionOrder)) {
-                    const allowed = root.sectionIds
-                    const next = s.sectionOrder.filter(id => allowed.indexOf(id) >= 0)
-                    // append any missing ids so older state files stay valid
-                    for (let i = 0; i < allowed.length; i++)
-                        if (next.indexOf(allowed[i]) < 0) next.push(allowed[i])
-                    root.sectionOrder = next
-                }
                 if (typeof s.dnd === "boolean") root.dnd = s.dnd
                 if (Array.isArray(s.collapsed)) {
                     const c = {}
@@ -456,10 +441,7 @@ Scope {
         numKeys.forEach(k => root[k] = numSpec[k].def)
         boolKeys.forEach(k => root[k] = boolDefaults[k])
         accentSource = "accent"
-        panelSide = "auto"
         defaultView = "last"
-        notifBgPath = defaultNotifBg
-        sectionOrder = defaultSectionOrder.slice()
         toastSet = false
         hiddenNames = []
         saveState()
@@ -1141,20 +1123,37 @@ Scope {
         function settings(): void { root.openSettings() }
         // screen name · bar position (top|right|bottom|left) · px along the bar · px from screen edge to bar inner edge
         function toggleAt(screen: string, position: string, along: int, edge: int): void {
-            if (root.panelOpen) { root.closePanel(); return }
+            if (root.panelOpen) {
+                if (root.hoverMode) { root.hoverMode = false; return }
+                root.closePanel(); return
+            }
+            root.hoverMode = false
             root.setAnchor(screen, position, along, edge)
             root.openPanel()
         }
         function openAt(screen: string, position: string, along: int, edge: int): void {
+            root.hoverMode = false
             root.setAnchor(screen, position, along, edge)
             root.openPanel()
         }
         function toggleAtView(screen: string, position: string, along: int, edge: int, view: string): void {
-            if (root.panelOpen) { root.closePanel(); return }
+            if (root.panelOpen) {
+                if (root.hoverMode) {
+                    if (view === "calendar" || view === "weather") root.calMode = view
+                    root.hoverMode = false
+                    return
+                }
+                root.closePanel(); return
+            }
+            root.hoverMode = false
             if (view === "calendar" || view === "weather") { root.calMode = view; root.viewPinned = true }
             root.setAnchor(screen, position, along, edge)
             root.openPanel()
         }
+        function hoverEnter(screen: string, position: string, along: int, edge: int): void {
+            root.hoverEnter(screen, position, along, edge)
+        }
+        function hoverLeave(): void { root.hoverLeave() }
         // keybind: qs ipc call sidepanel view weather
         function view(name: string): void {
             if (name === "calendar" || name === "weather") {
@@ -1237,6 +1236,8 @@ Scope {
             Timer { running: root.panelOpen; interval: 1500; onTriggered: win.refreshMask() }
 
             Component.onCompleted: keys.forceActiveFocus()
+            Component.onDestruction: root.panelHovered = false
+            Binding { target: root; property: "panelHovered"; value: panelClip.hovered || bridgeHover.hovered }
 
             FocusScope {
                 id: keys
@@ -1477,38 +1478,35 @@ Scope {
                     }
                 }
 
-                // Plain Item tracking the panel's target geometry (see `mask` above)
+                // Plain Item tracking the Dynamic Island's target geometry (see `mask` above)
+                // Extends 12px toward the bar so moving cursor down from the center pill never crosses a dead gap.
                 Item {
                     id: inputRect
+                    readonly property int bridgeTop: root.sidePos === "bottom" ? 0 : 12
+                    readonly property int bridgeBot: root.sidePos === "bottom" ? 12 : 0
                     x: Math.round(panelClip.x)
-                    y: Math.round(panelClip.y)
+                    y: Math.max(0, Math.round(panelClip.y) - bridgeTop)
                     width: Math.round(panelClip.width)
-                    height: Math.round(panelClip.height)
+                    height: Math.round(panelClip.height) + bridgeTop + bridgeBot
                     onXChanged: win.refreshMask()
                     onYChanged: win.refreshMask()
                     onWidthChanged: win.refreshMask()
                     onHeightChanged: win.refreshMask()
+
+                    HoverHandler {
+                        id: bridgeHover
+                        enabled: root.panelOpen
+                    }
                 }
 
-                // ───────────── the panel ─────────────
-                // Same open/close animation as the settings window (fade + pop + tilt)
+                // ───────────── Horizontal Dynamic Island ─────────────
                 PerspectivePanel {
                     id: panelClip
                     tiltStrength: root.tiltStrength
-                    readonly property real along: root.anchorAlong >= 0 ? root.anchorAlong
-                                                : (root.vert ? win.height / 2 : win.width / 2)
-                    // which screen edge the panel hugs
-                    readonly property bool leftSide: root.panelSide === "auto"
-                                                     ? (root.vert ? root.sidePos === "left" : true)
-                                                     : root.panelSide === "left"
-                    // full gap only when the panel is on the same side as a vertical bar
-                    readonly property real sideGap: (root.vert && leftSide === (root.sidePos === "left"))
-                                                    ? root.edgePx + 6 : 8
-                    readonly property real maxH: (win.height - (root.vert ? 0 : root.edgePx + 4)) * root.panelHeight / 100
-                    readonly property int fullW: Math.round(root.panelWidth * root.ui)
-                    readonly property int fullH: root.notifsHeight > 0
-                    ? Math.min(panel.implicitHeight, maxH)
-                    : maxH
+                    readonly property real along: root.anchorAlong >= 0 ? root.anchorAlong : win.width / 2
+                    readonly property real maxH: Math.max(root.px(260), Math.round(((win.height > 0 ? win.height : 1080) - root.edgePx - 16) * 0.52))
+                    readonly property int fullW: Math.max(root.px(460), Math.min((win.width > 0 ? win.width - 32 : 1920), Math.round(860 * root.ui)))
+                    readonly property int fullH: Math.max(root.px(200), Math.min(panel.implicitHeight, maxH))
 
                     width: fullW
                     height: Math.round(fullH)
@@ -1516,18 +1514,20 @@ Scope {
                     open: life.opened && root.panelOpen
                     cacheContent: false
                     prewarm: win.width > 0 && win.height > 0 && !life.opened
-                    fadeDuration: 260
-                    popDuration: 340
-                    tiltDuration: 380
+                    islandMode: true
+                    originYRatio: root.sidePos === "bottom" ? 1.0 : 0.0
+                    closedScaleX: 0.34
+                    closedScaleY: 0.12
+                    closedOffsetY: root.sidePos === "bottom" ? 14 : -14
+                    fadeDuration: 180
+                    popDuration: 280
+                    tiltDuration: 340
                     popEasing: Easing.OutCubic
-                    closedScale: 0.7
 
-                    // hugs the left or right screen edge; vertical bars keep their own side
-                    x: Math.round(leftSide ? sideGap : win.width - fullW - sideGap)
-                    y: Math.round(root.vert
-                        ? Math.max(0, Math.min(win.height - fullH, along - fullH / 2))
-                        : (root.sidePos === "top" ? root.edgePx + 4
-                                                  : win.height - root.edgePx - 4 - fullH))
+                    x: Math.round(Math.max(12, Math.min(win.width - fullW - 12, along - fullW / 2)))
+                    y: Math.round(root.sidePos === "bottom"
+                        ? win.height - root.edgePx - 4 - fullH
+                        : root.edgePx + 4)
 
                     Rectangle {
                         id: panel
@@ -1536,14 +1536,13 @@ Scope {
                         implicitHeight: mainCol.height + 2 * pad
                         anchors.fill: parent
                         radius: root.cornerRadius
-                        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, root.bgFrac)
+                        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, Math.max(root.bgFrac, 0.84))
                         antialiasing: true
                         clip: true
                         // swallow clicks on the panel background
                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
 
-                        // border drawn above everything (picture, content), antialiased so it
-                        // survives the tilt / scale transform
+                        // crisp border drawn above content
                         Rectangle {
                             anchors.fill: parent
                             z: 50
@@ -1553,127 +1552,75 @@ Scope {
                             border.width: root.border ? 1 : 0
                             border.color: Theme.alpha(root.cAccent, root.borderOpacity / 100)
                         }
-                        // background picture: fills the whole panel, edge to edge
-                        Item {
-                            id: notifBgSrc
-                            anchors.fill: parent
-                            anchors.margins: panel.border.width
-                            visible: false
-                            clip: true
-                            Image {
-                                id: notifBgImg
-                                readonly property bool active: root.notifBgEnabled && root.notifBgPath !== ""
-                                // picture's own aspect ratio (1 while still loading)
-                                readonly property real aspect: implicitHeight > 0 ? implicitWidth / implicitHeight : 1
-                                // smallest size that fully covers the panel, then scaled by ZOOM
-                                readonly property real coverW: Math.max(parent.width, parent.height * aspect)
-                                width: coverW * root.notifBgZoom / 100
-                                height: width / aspect
-                                // centred, then shifted by POSITION X / Y (% of the panel)
-                                x: (parent.width - width) / 2 + parent.width * root.notifBgPosX / 100
-                                y: (parent.height - height) / 2 + parent.height * root.notifBgPosY / 100
-                                source: active ? root.imgSrc(root.notifBgPath) : ""
-                                fillMode: Image.Stretch
-                                asynchronous: true
-                                cache: true
-                                mipmap: false
-                                sourceSize.width: 1024
-                            }
-                        }
-                        Rectangle {
-                            id: notifFadeMask
-                            anchors.fill: parent
-                            anchors.margins: panel.border.width
-                            visible: false
-                            radius: Math.max(0, root.cornerRadius - panel.border.width)
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, root.notifBgFadeTop / 100) }
-                                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, root.notifBgFadeBottom / 100) }
-                            }
-                        }
-                        OpacityMask {
-                            id: notifBg
-                            anchors.fill: parent
-                            anchors.margins: panel.border.width
-                            source: notifBgSrc
-                            maskSource: notifFadeMask
-                            visible: notifBgImg.active && notifBgImg.status === Image.Ready
-                            opacity: (root.notifBgOpacity / 100) * root.bgFrac
-                        }
-                        // ═════════ main view ═════════
-                        Column {
+
+                        // ═════════ Horizontal 2-column Dynamic Island body ═════════
+                        Row {
                             id: mainCol
                             x: panel.pad
                             y: panel.pad
                             width: panel.width - 2 * panel.pad
-                            spacing: root.px(12)
+                            spacing: root.px(14)
 
-                            // Body sections — order controlled by root.sectionOrder
-                            Item {
-                                id: sectionsCol
-                                width: parent.width
-                                readonly property real spacing: root.px(12)
+                            readonly property bool hasLeft: root.showCalendar
+                            readonly property bool hasRight: (root.showQuick && root.visibleTiles.length > 0) || root.showNotifs
+                            readonly property int divGap: (hasLeft && hasRight) ? (1 + 2 * spacing) : 0
+                            readonly property int leftW: hasLeft
+                                ? (hasRight ? Math.round((width - divGap) * 0.52) : width) : 0
+                            readonly property int rightW: hasRight
+                                ? (hasLeft ? (width - leftW - divGap) : width) : 0
+                            readonly property int bodyH: Math.max(
+                                hasLeft ? calBox.height : 0,
+                                root.px(250)
+                            )
 
-                                function itemOf(id) {
-                                    return id === "calendar" ? calBox : (id === "quick" ? qaBox : notifsCol)
-                                }
-                                // y offset of a section = heights of the visible sections above it
-                                function slotY(id) {
-                                    let y = 0
-                                    const ord = root.sectionOrder
-                                    for (let i = 0; i < ord.length; i++) {
-                                        if (ord[i] === id) return y
-                                        const it = itemOf(ord[i])
-                                        if (it.visible) y += it.height + spacing
-                                    }
-                                    return y
-                                }
-                                function totalH() {
-                                    let h = 0, n = 0
-                                    const ord = root.sectionOrder
-                                    for (let i = 0; i < ord.length; i++) {
-                                        const it = itemOf(ord[i])
-                                        if (it.visible) { h += it.height; n++ }
-                                    }
-                                    return h + Math.max(0, n - 1) * spacing
-                                }
-                                height: totalH()
-                                // ---- calendar + weather (CalendarWeather.qml) ----
-                                CalendarWeather {
-                                    id: calBox
-                                    y: sectionsCol.slotY("calendar")
-                                    visible: root.showCalendar
-                                    width: parent.width
-                                    ui: root.ui
-                                    tx: root.tx
-                                    accent: root.cAccent
-                                    animMs: root.animMs
-                                    active: root.panelOpen
-                                    mode: root.calMode
-                                    scrollSwitch: root.scrollSwitch
-                                    showCity: root.showCity
-                                    now: clk.date
-                                    weekMonday: root.weekMonday
-                                    clock24: root.clock24
-                                    clockSeconds: root.clockSeconds
-                                    reminders: root.reminders
-                                    monthOffset: root.calMonthOffset
-                                    selTs: root.selTs
-                                    showDivider: root.sectionOrder[0] !== "calendar"
-                                    tryAddReminder: root.addReminder
-                                    onModeRequested: m => root.calMode = m
-                                    onMonthOffsetRequested: v => root.calMonthOffset = v
-                                    onSelTsRequested: v => root.selTs = v
-                                }
+                            // ---- Left column: Calendar / Weather ----
+                            CalendarWeather {
+                                id: calBox
+                                visible: mainCol.hasLeft
+                                width: mainCol.leftW
+                                ui: root.ui
+                                tx: root.tx
+                                accent: root.cAccent
+                                animMs: root.animMs
+                                active: root.panelOpen
+                                mode: root.calMode
+                                scrollSwitch: root.scrollSwitch
+                                showCity: root.showCity
+                                now: clk.date
+                                weekMonday: root.weekMonday
+                                clock24: root.clock24
+                                clockSeconds: root.clockSeconds
+                                reminders: root.reminders
+                                monthOffset: root.calMonthOffset
+                                selTs: root.selTs
+                                showDivider: false
+                                tryAddReminder: root.addReminder
+                                onModeRequested: m => root.calMode = m
+                                onMonthOffsetRequested: v => root.calMonthOffset = v
+                                onSelTsRequested: v => root.selTs = v
+                            }
+
+                            // ---- Subtle vertical divider ----
+                            Rectangle {
+                                visible: mainCol.hasLeft && mainCol.hasRight
+                                width: 1
+                                height: mainCol.bodyH
+                                color: Theme.alpha(Theme.text, 0.12)
+                            }
+
+                            // ---- Right column: Quick Actions + Notifications ----
+                            Column {
+                                id: rightCol
+                                visible: mainCol.hasRight
+                                width: mainCol.rightW
+                                spacing: root.px(10)
+
                                 // ---- quick actions ----
                                 Column {
                                     id: qaBox
-                                    y: sectionsCol.slotY("quick")
                                     visible: root.showQuick && root.visibleTiles.length > 0
                                     width: parent.width
                                     spacing: root.px(8)
-
-                                    Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.12) }
 
                                     Grid {
                                         id: tileGrid
@@ -1699,27 +1646,29 @@ Scope {
                                             }
                                         }
                                     }
+
+                                    Rectangle {
+                                        visible: root.showNotifs
+                                        width: parent.width
+                                        height: 1
+                                        color: Theme.alpha(Theme.text, 0.12)
+                                    }
                                 }
 
                                 // ---- notifications ----
                                 Column {
                                     id: notifsCol
-                                    y: sectionsCol.slotY("notifs")
                                     width: parent.width
                                     spacing: root.px(6)
                                     visible: root.showNotifs
 
-                                    // fixed list area, independent of how many notifications exist
-                                    readonly property real listH: {
-                                        const gaps = (calBox.visible ? 1 : 0) + (qaBox.visible ? 1 : 0)
-                                        const others = 2 * panel.pad
-                                            + (calBox.visible ? calBox.height : 0)
-                                            + (qaBox.visible ? qaBox.height : 0)
-                                            + gaps * sectionsCol.spacing
-                                            + nHdr.height + spacing
-                                        const avail = Math.max(root.px(90), panelClip.maxH - others)
-                                        return root.notifsHeight > 0 ? Math.min(root.px(root.notifsHeight), avail) : avail
-                                    }
+                                    // fill the remaining height of the right column flush with calBox
+                                    readonly property real listH: Math.max(
+                                        root.px(110),
+                                        mainCol.bodyH
+                                            - (qaBox.visible ? qaBox.height + rightCol.spacing : 0)
+                                            - nHdr.height - spacing
+                                    )
 
                                     // header
                                     Item {

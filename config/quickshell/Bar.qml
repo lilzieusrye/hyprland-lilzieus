@@ -15,6 +15,7 @@ import "icons"
 import "sounds"
 Scope {
     id: root
+    property var sidePanel: null
     readonly property var defaults: ({
         position: "top", style: "floating", thickness: 25, margin: 4, insetH: 20, insetV: 8,
         reserveSpace: true, allScreens: true, dragModules: false, autoFit: true,
@@ -874,7 +875,7 @@ Scope {
         }
     }
     Timer {
-        interval: 10000; running: root.barVisible; repeat: true; triggeredOnStart: true
+        interval: 30000; running: root.barVisible; repeat: true; triggeredOnStart: true
         onTriggered: root.refreshNet()
     }
     property int notifCount: 0; property bool notifDnd: false
@@ -1577,11 +1578,12 @@ Scope {
             id: clockMod
             padX: root.joined ? 0 : Math.round((root.vertical ? 28 : 16) * root.bs)
             function act(a) {
-                if (a === "calendar") root.openSidepanelAt(null);
+                if (a === "calendar") root.openSidepanelAt(clockMod, "calendar");
                 else root.doAction(a);
             }
             bold: true; baseSize: root.sz.clock; text: root.clockBarText(clk.date)
-            vtext: root.clockBarVText(clk.date); tip: Qt.formatDate(clk.date, "dddd, d MMMM yyyy")
+            vtext: root.clockBarVText(clk.date)
+            tip: (root.sidePanel && root.sidePanel.panelOpen) ? "" : Qt.formatDate(clk.date, "dddd, d MMMM yyyy")
             primaryHint: root.actionHint(cfg.clockPrimary); secondaryHint: root.actionHint(cfg.clockSecondary)
             tertiaryHint: root.actionHint(cfg.clockTertiary); noSecondary: secondaryHint === ""
             onPrimary: act(cfg.clockPrimary); onSecondary: act(cfg.clockSecondary); onTertiary: act(cfg.clockTertiary)
@@ -1601,8 +1603,9 @@ Scope {
             vtext: root.wxTemp
             glyphSize: Math.round(root.sz.icon * 0.96); baseSize: root.sz.clock; bold: true
             spacing: Math.round(5 * root.bs)
-            tip: root.wxTip; primaryHint: "Weather panel"; secondaryHint: "Bar settings"; tertiaryHint: "Refresh"
-            onPrimary: root.openSidepanelAt(null, "weather"); onSecondary: root.openSettings()
+            tip: (root.sidePanel && root.sidePanel.panelOpen) ? "" : root.wxTip
+            primaryHint: "Weather panel"; secondaryHint: "Bar settings"; tertiaryHint: "Refresh"
+            onPrimary: root.openSidepanelAt(wxMod, "weather"); onSecondary: root.openSettings()
             onTertiary: root.refreshWeather()
         }
     }
@@ -2290,6 +2293,29 @@ Component {
                     anchors.top: root.vertical ? undefined : frame.top
                     anchors.left: root.vertical ? frame.left : undefined
                     onDropped: (modId, sx, sy) => bar.dropModule(modId, sx, sy)
+
+                    Timer {
+                        id: islandHoverTimer
+                        interval: 80
+                        onTriggered: {
+                            if (!clockIslandHover.hovered || !root.sidePanel) return;
+                            const c = clockPanel.mapToItem(bar.contentItem, clockPanel.width / 2, clockPanel.height / 2);
+                            const along = Math.round(root.vertical ? c.y : c.x);
+                            const edge = root.panelThick + root.effEdge;
+                            root.sidePanel.hoverEnter(bar.modelData.name, cfg.position, along, edge);
+                        }
+                    }
+                    HoverHandler {
+                        id: clockIslandHover
+                        onHoveredChanged: {
+                            if (hovered) {
+                                islandHoverTimer.restart();
+                            } else {
+                                islandHoverTimer.stop();
+                                if (root.sidePanel) root.sidePanel.hoverLeave();
+                            }
+                        }
+                    }
                 }
                 Panel {
                     id: midRightPanel; model: root.midRightList

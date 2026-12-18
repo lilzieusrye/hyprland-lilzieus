@@ -12,10 +12,9 @@ ShellRoot {
     VolumeOsd {}
     ScreenshotOsd {}
     SettingsWindow {}
-    RecorderOSD {}
     PowerMenu {}
-    Bar {}
-    SidePanel {}
+    Bar { sidePanel: sidePanel }
+    SidePanel { id: sidePanel }
     Todo {}
     ColorPicker {}
     DisplayGuard {}

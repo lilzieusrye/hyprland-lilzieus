@@ -5,7 +5,6 @@
 
 mainMod    = "SUPER"
 terminal   = "kitty -1"
-menu       = "rofi -show drun"
 fileManager = "nautilus --new-window"
 browser    = "brave-browser-stable"
 

@@ -1,6 +1,6 @@
 {
   "animations": "auto",
-  "effects": "moderate",
+  "effects": "off",
   "qsOpacityFollow": true,
   "look": {
     "expandUndersized": false,

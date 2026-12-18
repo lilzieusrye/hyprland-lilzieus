@@ -43,11 +43,13 @@ Sau khi cài xong:
 | `SUPER + F` | Toàn màn hình |
 | `SUPER + Space` | Bật/tắt floating |
 | `SUPER + S` | Mở cài đặt giao diện Quickshell |
-| `SUPER + N` | Mở Side Panel & Thông báo |
+| `SUPER + N` / Rê chuột cụm đồng hồ | Mở Dynamic Island ngang (Lịch / Thời tiết / Quick Actions / Thông báo) |
+| `SUPER + O` | Mở Opacity Switcher (chỉnh độ trong suốt cửa sổ trực quan) |
 | `SUPER + P` | Chuyển chế độ màn hình (laptop / màn rời / cả hai) |
 | `SUPER + L` | Khóa màn hình |
-| `SUPER + SHIFT + X` | Chuyển bộ gõ (`fcitx5` / XKB layout) |
-| `SUPER + ALT + W` | Đổi hình nền ngẫu nhiên |
+| `CTRL + Space` / `SUPER + SHIFT + X` | Chuyển gõ tiếng Việt / tiếng Anh (`fcitx5`, tự nhả phím khi vào game) |
+| `SUPER + F12` | Bật/tắt Game Passthrough thủ công (tự bật sẵn khi vào game Steam / GeForce NOW) |
+| `SUPER + ALT + W` | Đổi hình nền ngẫu nhiên + tự đồng bộ màu theme |
 
 ## Gõ tiếng Việt (Fcitx5 + Unikey)
 

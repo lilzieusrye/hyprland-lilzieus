@@ -23,11 +23,16 @@ local bar_key           = "SHIFT + W"
 local clipboard_key     = "V"
 local layout_key        = "X"
 local float_key         = "Space"
-local record_key        = "R"
 local shot_key          = "Delete"
 local shot_area_key     = "SHIFT + Delete"
 local mic_key           = "M"
 local overview_key      = "G"
+local scratch_kitty_key = "Z"
+local scratch_editor_key = "E"
+local display_key       = "P"
+local wallpaper_random_key = "ALT + W"
+local im_toggle_key     = "CTRL + Space"
+local game_passthrough_key = "F12"
 
 do
     local f = os.getenv("HOME") .. "/.config/quickshell/state/binds.lua"
@@ -57,11 +62,16 @@ do
             if kb_clipboard     then clipboard_key     = kb_clipboard end
             if kb_layout        then layout_key        = kb_layout end
             if kb_float         then float_key         = kb_float end
-            if kb_record        then record_key        = kb_record end
             if kb_shot          then shot_key          = kb_shot end
             if kb_shot_area     then shot_area_key     = kb_shot_area end
             if kb_mic           then mic_key           = kb_mic end
             if kb_overview      then overview_key      = kb_overview end
+            if kb_scratch_kitty then scratch_kitty_key = kb_scratch_kitty end
+            if kb_scratch_editor then scratch_editor_key = kb_scratch_editor end
+            if kb_display       then display_key       = kb_display end
+            if kb_wallpaper_random then wallpaper_random_key = kb_wallpaper_random end
+            if kb_im_toggle     then im_toggle_key     = kb_im_toggle end
+            if kb_game_passthrough then game_passthrough_key = kb_game_passthrough end
         end
     end
 end
@@ -122,11 +132,16 @@ bar_key           = normalize_key(bar_key)
 clipboard_key     = normalize_key(clipboard_key)
 layout_key        = normalize_key(layout_key)
 float_key         = normalize_key(float_key)
-record_key        = normalize_key(record_key)
 shot_key          = normalize_key(shot_key)
 shot_area_key     = normalize_key(shot_area_key)
 mic_key           = normalize_key(mic_key)
 overview_key      = normalize_key(overview_key)
+scratch_kitty_key = normalize_key(scratch_kitty_key)
+scratch_editor_key = normalize_key(scratch_editor_key)
+display_key       = normalize_key(display_key)
+wallpaper_random_key = normalize_key(wallpaper_random_key)
+im_toggle_key     = normalize_key(im_toggle_key)
+game_passthrough_key = normalize_key(game_passthrough_key)
 
 -- A single bad key string must not take the rest of the config down with it.
 local function bind(keys, ...)
@@ -137,7 +152,6 @@ local function bind(keys, ...)
 end
 
 local home = os.getenv("HOME")
-local menu = "rofi -show drun"
 
 -- Reusable floating scratchpad drawer toggle (slides down from top on show, up into top on hide)
 local scratch_pending = {}
@@ -266,7 +280,10 @@ local toggle_scratch_editor = make_scratchpad_toggle(
 )
 
 bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
-bind(mainMod .. " + Z",                     toggle_scratch_kitty)
+bind(mainMod .. " + " .. scratch_kitty_key, toggle_scratch_kitty)
+bind(mainMod .. " + " .. scratch_editor_key, toggle_scratch_editor)
+bind(mainMod .. " + " .. display_key,       hl.dsp.exec_cmd("qs ipc call display toggle"))
+bind(mainMod .. " + " .. wallpaper_random_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-random.sh"))
 bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 bind(mainMod .. " + " .. overview_key,      hl.dsp.exec_cmd("qs ipc call overview toggle"))
 bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
@@ -309,7 +326,6 @@ bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
 
 -- Custom binds created in Settings > Keybinds (state/custom_binds.lua).
 -- Keys are stored as full chords (SUPER only if it was held), so mainMod is not prepended.
-local editor_bound = false
 do
     local f = home .. "/.config/quickshell/state/custom_binds.lua"
     local fh = io.open(f, "r")
@@ -323,7 +339,6 @@ do
                 if b.key and b.cmd then
                     if tostring(b.cmd):match("^%s*gnome%-text%-editor%s*$") then
                         bind(normalize_key(b.key), toggle_scratch_editor)
-                        editor_bound = true
                     else
                         bind(normalize_key(b.key), hl.dsp.exec_cmd(b.cmd))
                     end
@@ -332,9 +347,8 @@ do
         end
     end
 end
-if not editor_bound then
-    bind(mainMod .. " + E", toggle_scratch_editor)
-end
+
+bind(im_toggle_key, hl.dsp.exec_cmd("fcitx5-remote -t"))
 
 bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd([==[sh -c '
 layouts="$(hyprctl getoption input:kb_layout -j 2>/dev/null | jq -r .str 2>/dev/null)"
@@ -362,20 +376,6 @@ bind(mainMod .. " + " .. float_key, function()
         end
     end
 end)
-
-bind(mainMod .. " + " .. record_key, hl.dsp.exec_cmd([==[bash -c '
-PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/gsr.pid"
-if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-    kill -INT "$(cat "$PIDFILE")"
-    rm -f "$PIDFILE"
-else
-    DIR="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings"
-    mkdir -p "$DIR"
-    MON="$(hyprctl monitors | awk "/^Monitor/{n=\$2} /focused: yes/{print n}")"
-    gpu-screen-recorder -w "${MON:-screen}" -f 60 -a default_output -o "$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4" &
-    echo $! > "$PIDFILE"
-fi
-']==]))
 
 local function zoomfunction(value)
     local zoomvalue = hl.get_config("cursor:zoom_factor")
@@ -410,10 +410,18 @@ bind("ALT + S", hl.dsp.focus({ direction = "down" }))
 bind("ALT + W", hl.dsp.focus({ direction = "up" }))
 bind("ALT + D", hl.dsp.focus({ direction = "right" }))
 
-bind("ALT + SHIFT + A", hl.dsp.window.move({ direction = "left" }))
-bind("ALT + SHIFT + S", hl.dsp.window.move({ direction = "down" }))
-bind("ALT + SHIFT + W", hl.dsp.window.move({ direction = "up" }))
-bind("ALT + SHIFT + D", hl.dsp.window.move({ direction = "right" }))
+local function move_tiled(dir)
+    return function()
+        local w = hl.get_active_window()
+        if w == nil or w.floating then return end
+        hl.dispatch(hl.dsp.window.move({ direction = dir }))
+    end
+end
+
+bind("ALT + SHIFT + A", move_tiled("left"))
+bind("ALT + SHIFT + S", move_tiled("down"))
+bind("ALT + SHIFT + W", move_tiled("up"))
+bind("ALT + SHIFT + D", move_tiled("right"))
 
 bind(mainMod .. " + CTRL + H", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
 bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
@@ -434,3 +442,71 @@ qs ipc call mic state "$m"
 ']==]
 bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
 bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
+
+-- ── Game Passthrough submap ──────────────────────────────────────────────────
+-- Inside "game", ALT+WASD / ALT+SHIFT+WASD / ALT+Tab / ALT+` are NOT bound so
+-- games receive 100% of multi-key combos (WASD + Shift + Alt + Ctrl + Space).
+-- Auto-enabled when focusing a game window; also toggleable manually via SUPER+F12.
+local game_manual_lock = false
+
+local function is_game_window(w)
+    if w == nil then return false end
+    local ct = tostring(w.content_type or ""):lower()
+    if ct == "game" then return true end
+    local cls = tostring(w.class or "")
+    if cls:match("^steam_app_") then return true end
+    if cls == "GeForceNOW" or cls == "gamescope" then return true end
+    if cls:lower():match("%.exe$") then return true end
+    return false
+end
+
+local function toggle_game_passthrough()
+    if hl.get_current_submap() == "game" then
+        game_manual_lock = false
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'OFF — phím tắt desktop hoạt động lại'")
+    else
+        game_manual_lock = true
+        hl.dispatch(hl.dsp.submap("game"))
+        hl.exec_cmd("fcitx5-remote -c")
+        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'ON — nhả toàn bộ Alt/Ctrl/Shift cho game (SUPER+F12 để tắt)'")
+    end
+end
+
+bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
+
+hl.define_submap("game", function()
+    bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
+    for i = 1, 10 do
+        local key = i % 10
+        bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    end
+    bind(mainMod .. " + " .. fullscreen_key, hl.dsp.window.fullscreen({ mode = 0 }))
+    bind(mainMod .. " + " .. close_key, hl.dsp.window.close())
+    bind(mainMod .. " + " .. lock_key, hl.dsp.exec_cmd("qs ipc call lock lock"))
+    bind(mainMod .. " + " .. launcher_key, hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+    bind(mainMod .. " + " .. settings_key, hl.dsp.exec_cmd("qs ipc call settings toggle"))
+    bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd("fcitx5-remote -t"))
+    bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
+    bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
+    bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+    bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+    bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+    bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+    bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+    bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+    bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
+    bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%+ && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
+    bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%- && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
+end)
+
+hl.on("window.active", function(w)
+    if is_game_window(w) then
+        if hl.get_current_submap() ~= "game" then
+            hl.dispatch(hl.dsp.submap("game"))
+        end
+        hl.exec_cmd("fcitx5-remote -c")
+    elseif not game_manual_lock and hl.get_current_submap() == "game" then
+        hl.dispatch(hl.dsp.submap("reset"))
+    end
+end)

@@ -23,7 +23,7 @@ Item {
     // ------------------------------------------------------------------
 
     readonly property var browsers: [
-        { bin: "brave",                label: "BRAVE",     desktop: "brave-browser.desktop" },
+        { bin: "brave-browser-stable", label: "BRAVE",     desktop: "brave-browser.desktop" },
         { bin: "firefox",              label: "FIREFOX",   desktop: "firefox.desktop" },
         { bin: "chromium",             label: "CHROMIUM",  desktop: "chromium.desktop" },
         { bin: "google-chrome-stable", label: "CHROME",    desktop: "google-chrome.desktop" },
@@ -50,44 +50,53 @@ Item {
 
     // Editable binds (saved to state/binds.lua as kb_<id>)
     readonly property var bindDefs: [
-        { id: "terminal",      label: "TERMINAL",                    def: "T" },
-        { id: "launcher",      label: "LAUNCHER",                    def: "D" },
-        { id: "files",         label: "FILE MANAGER",                def: "E" },
-        { id: "close",         label: "CLOSE ACTIVE WINDOW",         def: "Q" },
-        { id: "settings",      label: "SETTINGS",                    def: "I" },
-        { id: "browser",       label: "BROWSER",                     def: "B" },
-        { id: "sidepanel",     label: "SIDE PANEL",                  def: "S" },
-        { id: "fullscreen",    label: "FULLSCREEN",                  def: "F" },
-        { id: "float",         label: "FLOATING WINDOW",             def: "Space" },
-        { id: "lock",          label: "LOCK SCREEN",                 def: "Tab" },
-        { id: "power",         label: "POWER MENU",                  def: "GRAVE" },
-        { id: "opacity",       label: "OPACITY",                     def: "O" },
-        { id: "clipboard",     label: "CLIPBOARD",                   def: "V" },
-        { id: "todo",          label: "NOTES & REMINDERS",           def: "C" },
-        { id: "colorpicker",   label: "COLOR PICKER",                def: "SHIFT + C" },
-        { id: "wallpapers",    label: "WALLPAPERS PICKER",           def: "W" },
-        { id: "record",        label: "TOGGLE SCREEN RECORDING",     def: "R" },
-        { id: "theme",         label: "TOGGLE DARK/LIGHT MODE",      def: "period" },
-        { id: "bar",           label: "TOGGLE BAR",                  def: "SHIFT + W" },
-        { id: "overview",      label: "WORKSPACE OVERVIEW",          def: "G" },
-        { id: "layout",        label: "KB LAYOUT",                   def: "X" },
-        { id: "mic",           label: "TOGGLE MIC MUTE",             def: "M" },
+        { id: "terminal",         label: "TERMINAL",                    def: "T" },
+        { id: "scratch_kitty",    label: "SCRATCHPAD TERMINAL",         def: "Z" },
+        { id: "scratch_editor",   label: "SCRATCHPAD TEXT EDITOR",      def: "E" },
+        { id: "launcher",         label: "LAUNCHER",                    def: "A" },
+        { id: "files",            label: "FILE MANAGER",                def: "D" },
+        { id: "close",            label: "CLOSE ACTIVE WINDOW",         def: "Q" },
+        { id: "settings",         label: "SETTINGS",                    def: "S" },
+        { id: "browser",          label: "BROWSER",                     def: "B" },
+        { id: "sidepanel",        label: "DYNAMIC ISLAND",              def: "N" },
+        { id: "display",          label: "DISPLAY SWITCHER",            def: "P" },
+        { id: "fullscreen",       label: "FULLSCREEN",                  def: "F" },
+        { id: "float",            label: "FLOATING WINDOW",             def: "Space" },
+        { id: "lock",             label: "LOCK SCREEN",                 def: "L" },
+        { id: "power",            label: "POWER MENU",                  def: "GRAVE" },
+        { id: "opacity",          label: "OPACITY SWITCHER",            def: "O" },
+        { id: "clipboard",        label: "CLIPBOARD",                   def: "V" },
+        { id: "todo",             label: "NOTES & REMINDERS",           def: "C" },
+        { id: "colorpicker",      label: "COLOR PICKER",                def: "SHIFT + C" },
+        { id: "wallpapers",       label: "WALLPAPERS PICKER",           def: "W" },
+        { id: "wallpaper_random", label: "RANDOM WALLPAPER",            def: "ALT + W" },
+        { id: "theme",            label: "TOGGLE DARK/LIGHT MODE",      def: "period" },
+        { id: "bar",              label: "TOGGLE BAR",                  def: "SHIFT + W" },
+        { id: "overview",         label: "WORKSPACE OVERVIEW",          def: "G" },
+        { id: "layout",           label: "KB LAYOUT / IM BACKUP",       def: "SHIFT + X" },
+        { id: "mic",              label: "TOGGLE MIC MUTE",             def: "M" },
+        { id: "game_passthrough", label: "GAME PASSTHROUGH",            def: "F12" },
         // noSuper: bound as-is in keybinds.lua, SUPER is not prepended
-        { id: "shot",          label: "SCREENSHOT (FULL)",           def: "Delete",         noSuper: true },
-        { id: "shot_area",     label: "LUCIDSHOT (SHOT / RECORD)",   def: "SHIFT + Delete", noSuper: true }
+        { id: "im_toggle",        label: "SWITCH VIETNAMESE / ENGLISH", def: "CTRL + Space",      noSuper: true },
+        { id: "shot",             label: "SCREENSHOT (FULL)",           def: "ALT + GRAVE",       noSuper: true },
+        { id: "shot_area",        label: "LUCIDSHOT (SHOT / RECORD)",   def: "SUPER + SHIFT + S", noSuper: true }
     ]
 
-    // Fixed binds hardcoded in keybinds.lua (display only, not editable)
+    // Fixed binds hardcoded in keybinds.lua & hyprland.lua (display only, not editable)
     readonly property var fixedBinds: [
-        { id: "fx_focus",     label: "FOCUS WINDOW",              chord: "ALT + A / S / W / D" },
-        { id: "fx_move",      label: "MOVE WINDOW",               chord: "ALT + SHIFT + A / S / W / D" },
-        { id: "fx_resize",    label: "RESIZE WINDOW",             chord: "SUPER + CTRL + H / J / K / L" },
-        { id: "fx_ws",        label: "SWITCH WORKSPACE",          chord: "SUPER + 1 - 0" },
-        { id: "fx_ws_move",   label: "MOVE WINDOW TO WORKSPACE",  chord: "SUPER + SHIFT + 1 - 0" },
-        { id: "fx_ws_prev",   label: "PREVIOUS WORKSPACE",        chord: "ALT + Tab" },
-        { id: "fx_mouse",     label: "DRAG / RESIZE (MOUSE)",     chord: "SUPER + LMB / RMB" },
-        { id: "fx_zoom",      label: "ZOOM IN / OUT",             chord: "SUPER + SCROLL" },
-        { id: "fx_exit",      label: "EXIT HYPRLAND",             chord: "SUPER + SHIFT + E" }
+        { id: "fx_focus",     label: "FOCUS WINDOW",               chord: "ALT + A / S / W / D" },
+        { id: "fx_move",      label: "MOVE TILED WINDOW",          chord: "ALT + SHIFT + A / S / W / D" },
+        { id: "fx_resize",    label: "RESIZE WINDOW",              chord: "SUPER + CTRL + H / J / K / L" },
+        { id: "fx_ws",        label: "SWITCH WORKSPACE",           chord: "SUPER + 1 - 0" },
+        { id: "fx_ws_move",   label: "MOVE WINDOW TO WORKSPACE",   chord: "SUPER + SHIFT + 1 - 0" },
+        { id: "fx_ws_prev",   label: "PREVIOUS WORKSPACE",         chord: "ALT + Tab" },
+        { id: "fx_mouse",     label: "DRAG / RESIZE (MOUSE)",      chord: "SUPER + LMB / RMB" },
+        { id: "fx_zoom",      label: "ZOOM IN / OUT",              chord: "SUPER + SCROLL / NUM +/-" },
+        { id: "fx_print",     label: "LUCIDSHOT (PRINT KEY)",      chord: "Print" },
+        { id: "fx_gest_ws",   label: "TOUCHPAD: WORKSPACE",        chord: "3-FINGER LEFT / RIGHT" },
+        { id: "fx_gest_ov",   label: "TOUCHPAD: OVERVIEW",         chord: "3-FINGER UP / DOWN" },
+        { id: "fx_media",     label: "VOLUME / MEDIA / BRIGHTNESS",chord: "XF86 KEYS" },
+        { id: "fx_exit",      label: "EXIT HYPRLAND",              chord: "SUPER + SHIFT + E" }
     ]
 
     property var bindKeys: ({})
