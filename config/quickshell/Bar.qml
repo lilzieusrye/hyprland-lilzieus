@@ -636,6 +636,23 @@ Scope {
         return null;
     }
     property bool barVisible: true; property bool barLive: true
+    property bool gameMode: false
+    Process {
+        id: submapInit
+        command: ["hyprctl", "submap"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: root.gameMode = (text.trim() === "game")
+        }
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(ev) {
+            if (ev.name === "submap") {
+                root.gameMode = (String(ev.data || "").trim() === "game");
+            }
+        }
+    }
     function rebuildBar() { barLive = false; rebuildTimer.restart(); }
     Timer { id: rebuildTimer; interval: 80; onTriggered: root.barLive = true }
     Connections {
@@ -2298,7 +2315,7 @@ Component {
                         id: islandHoverTimer
                         interval: 80
                         onTriggered: {
-                            if (!clockIslandHover.hovered || !root.sidePanel) return;
+                            if (root.gameMode || !clockIslandHover.hovered || !root.sidePanel) return;
                             const c = clockPanel.mapToItem(bar.contentItem, clockPanel.width / 2, clockPanel.height / 2);
                             const along = Math.round(root.vertical ? c.y : c.x);
                             const edge = root.panelThick + root.effEdge;
@@ -2309,11 +2326,43 @@ Component {
                         id: clockIslandHover
                         onHoveredChanged: {
                             if (hovered) {
-                                islandHoverTimer.restart();
+                                if (!root.gameMode) islandHoverTimer.restart();
                             } else {
                                 islandHoverTimer.stop();
                                 if (root.sidePanel) root.sidePanel.hoverLeave();
                             }
+                        }
+                    }
+                }
+                Rectangle {
+                    id: gameBadge
+                    visible: root.gameMode && !root.vertical
+                    anchors.left: clockPanel.right
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: clockPanel.verticalCenter
+                    height: Math.max(18, root.panelThick - 6)
+                    width: gameBadgeRow.implicitWidth + 14
+                    radius: height / 2
+                    color: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.24)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.78)
+                    Row {
+                        id: gameBadgeRow
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Rectangle {
+                            width: 6; height: 6; radius: 3
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.accentSolid
+                        }
+                        Text {
+                            text: "GAME"
+                            color: Theme.accentSolid
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.bold: true
+                            font.letterSpacing: 0.8
+                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }

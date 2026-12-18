@@ -23,7 +23,7 @@ end
 ---- AUTOSTART ----
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd PATH WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_IM_MODULE QT_IM_MODULES XMODIFIERS XCURSOR_SIZE HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER")
+    hl.exec_cmd("dbus-update-activation-environment --systemd PATH WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_IM_MODULE QT_IM_MODULES XCURSOR_SIZE HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER")
     hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
     hl.exec_cmd("env -u LD_LIBRARY_PATH ~/.local/bin/hypridle")
     hl.exec_cmd("fcitx5 -d --replace")
@@ -40,8 +40,8 @@ end)
 ---- ENVIRONMENT VARIABLES ----
 
 -- Fcitx5 on Wayland: GTK3/4 & Chromium/Brave use native text-input-v3 (do NOT set GTK_IM_MODULE).
--- Leave SDL_IM_MODULE unset so games don't get movement keys intercepted.
-hl.env("XMODIFIERS", "@im=fcitx")
+-- Keep XMODIFIERS & SDL_IM_MODULE empty so XWayland/Wine/Proton games never get hooked by fcitx5 XIM.
+hl.env("XMODIFIERS", "")
 hl.env("QT_IM_MODULE", "fcitx")
 hl.env("QT_IM_MODULES", "wayland;fcitx")
 hl.env("XCURSOR_SIZE", "14")

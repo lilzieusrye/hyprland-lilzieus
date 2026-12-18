@@ -23,6 +23,7 @@ Scope {
     property string activeAddr: ""
     property var fullscreenMonitors: ({})
     property bool allMonitorsFullscreen: false
+    property bool gameMode: false
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     readonly property string cfgPath: stateDir + "/dock.json"
@@ -312,17 +313,23 @@ Scope {
     // ---- Reactive Hyprland client + active window + fullscreen tracking ----
     Process {
         id: clientPoller
-        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n---MONS---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\" \"$(hyprctl monitors -j)\""]
+        command: ["sh", "-c", "printf '%s\\n---ACTIVE---\\n%s\\n---MONS---\\n%s\\n---SUBMAP---\\n%s\\n' \"$(hyprctl clients -j)\" \"$(hyprctl activewindow -j)\" \"$(hyprctl monitors -j)\" \"$(hyprctl submap)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const raw = text;
                 const sepA = "\n---ACTIVE---\n";
                 const sepM = "\n---MONS---\n";
+                const sepS = "\n---SUBMAP---\n";
                 const idxA = raw.indexOf(sepA);
                 const idxM = raw.indexOf(sepM);
+                const idxS = raw.indexOf(sepS);
                 const clientsJson = idxA >= 0 ? raw.slice(0, idxA) : raw;
                 const activeJson = idxA >= 0 ? raw.slice(idxA + sepA.length, idxM >= 0 ? idxM : raw.length) : "";
-                const monsJson = idxM >= 0 ? raw.slice(idxM + sepM.length) : "";
+                const monsJson = idxM >= 0 ? raw.slice(idxM + sepM.length, idxS >= 0 ? idxS : raw.length) : "";
+                if (idxS >= 0) {
+                    const sm = raw.slice(idxS + sepS.length).trim();
+                    suite.gameMode = (sm === "game");
+                }
                 let parsedClients = [];
                 try {
                     const parsed = JSON.parse(clientsJson);
@@ -382,6 +389,10 @@ Scope {
         target: Hyprland
         function onRawEvent(ev) {
             const n = ev.name;
+            if (n === "submap") {
+                suite.gameMode = (String(ev.data || "").trim() === "game");
+                return;
+            }
             if (n === "openwindow" || n === "closewindow" || n === "activewindow"
                 || n === "activewindowv2" || n === "movewindow" || n === "movewindowv2"
                 || n === "workspace" || n === "workspacev2" || n === "focusedmon"
@@ -395,7 +406,7 @@ Scope {
     CavaEngine {
         id: cava
         enabled: suite.waveEnabled
-        paused: suite.allMonitorsFullscreen
+        paused: suite.allMonitorsFullscreen || suite.gameMode
         bands: suite.desiredBands
     }
 
@@ -413,7 +424,7 @@ Scope {
                 levels: cava.levels
                 frameTick: cava.frameTick
                 waveActive: cava.active
-                waveEnabled: suite.waveEnabled && !Boolean(suite.fullscreenMonitors[screenPair.modelData.name])
+                waveEnabled: suite.waveEnabled && !suite.gameMode && !Boolean(suite.fullscreenMonitors[screenPair.modelData.name])
                 onTop: suite.waveOnTop
                 dockLeft: dock.shellLeft
                 dockRight: dock.shellRight

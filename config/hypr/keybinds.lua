@@ -443,33 +443,21 @@ qs ipc call mic state "$m"
 bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
 bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
 
--- ── Game Passthrough submap ──────────────────────────────────────────────────
--- Inside "game", ALT+WASD / ALT+SHIFT+WASD / ALT+Tab / ALT+` are NOT bound so
--- games receive 100% of multi-key combos (WASD + Shift + Alt + Ctrl + Space).
--- Auto-enabled when focusing a game window; also toggleable manually via SUPER+F12.
-local game_manual_lock = false
-
-local function is_game_window(w)
-    if w == nil then return false end
-    local ct = tostring(w.content_type or ""):lower()
-    if ct == "game" then return true end
-    local cls = tostring(w.class or "")
-    if cls:match("^steam_app_") then return true end
-    if cls == "GeForceNOW" or cls == "gamescope" then return true end
-    if cls:lower():match("%.exe$") then return true end
-    return false
-end
+-- ── Game Passthrough submap (simple manual toggle) ───────────────────────────
+-- Press SUPER+F1 (or your bound key): disables ALL other Hyprland keybinds
+-- and exits fcitx5 so 100% of keyboard/mouse input goes straight to the game.
+-- Press again to restore desktop keybinds and restart fcitx5.
+local game_key_label = mainMod .. "+" .. game_passthrough_key
 
 local function toggle_game_passthrough()
     if hl.get_current_submap() == "game" then
-        game_manual_lock = false
         hl.dispatch(hl.dsp.submap("reset"))
-        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'OFF — phím tắt desktop hoạt động lại'")
+        hl.exec_cmd("setsid -f fcitx5 -d --replace >/dev/null 2>&1")
+        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'OFF'")
     else
-        game_manual_lock = true
         hl.dispatch(hl.dsp.submap("game"))
-        hl.exec_cmd("fcitx5-remote -c")
-        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'ON — nhả toàn bộ Alt/Ctrl/Shift cho game (SUPER+F12 để tắt)'")
+        hl.exec_cmd("fcitx5-remote -e")
+        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'ON — bấm " .. game_key_label .. " để tắt'")
     end
 end
 
@@ -477,36 +465,4 @@ bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
 
 hl.define_submap("game", function()
     bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
-    for i = 1, 10 do
-        local key = i % 10
-        bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    end
-    bind(mainMod .. " + " .. fullscreen_key, hl.dsp.window.fullscreen({ mode = 0 }))
-    bind(mainMod .. " + " .. close_key, hl.dsp.window.close())
-    bind(mainMod .. " + " .. lock_key, hl.dsp.exec_cmd("qs ipc call lock lock"))
-    bind(mainMod .. " + " .. launcher_key, hl.dsp.exec_cmd("qs ipc call launcher toggle"))
-    bind(mainMod .. " + " .. settings_key, hl.dsp.exec_cmd("qs ipc call settings toggle"))
-    bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd("fcitx5-remote -t"))
-    bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
-    bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
-    bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-    bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-    bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-    bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-    bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-    bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-    bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
-    bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%+ && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
-    bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%- && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
-end)
-
-hl.on("window.active", function(w)
-    if is_game_window(w) then
-        if hl.get_current_submap() ~= "game" then
-            hl.dispatch(hl.dsp.submap("game"))
-        end
-        hl.exec_cmd("fcitx5-remote -c")
-    elseif not game_manual_lock and hl.get_current_submap() == "game" then
-        hl.dispatch(hl.dsp.submap("reset"))
-    end
 end)
