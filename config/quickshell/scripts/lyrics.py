@@ -129,6 +129,7 @@ def score_candidate(item: dict, want_artist: str, want_title: str, dur: float) -
 def format_result(item: dict):
     synced = (item.get("syncedLyrics") or "").strip()
     plain = (item.get("plainLyrics") or "").strip()
+    lrc_dur = float(item.get("duration") or 0.0)
     if synced:
         lines = parse_lrc(synced)
         if lines:
@@ -138,6 +139,8 @@ def format_result(item: dict):
                 "instrumental": False,
                 "artist": item.get("artistName") or "",
                 "title": item.get("trackName") or "",
+                "duration": lrc_dur,
+                "autoOffset": 0.0,
                 "lines": lines,
             }
     if item.get("instrumental"):
@@ -147,6 +150,8 @@ def format_result(item: dict):
             "instrumental": True,
             "artist": item.get("artistName") or "",
             "title": item.get("trackName") or "",
+            "duration": lrc_dur,
+            "autoOffset": 0.0,
             "lines": [],
         }
     if plain:
@@ -158,9 +163,100 @@ def format_result(item: dict):
                 "instrumental": False,
                 "artist": item.get("artistName") or "",
                 "title": item.get("trackName") or "",
+                "duration": lrc_dur,
+                "autoOffset": 0.0,
                 "lines": lines,
             }
     return None
+
+
+def find_youtube_video_id(raw_artist: str, raw_title: str, dur: float):
+    """Find the matching YouTube videoId by title/artist and duration (±4s)."""
+    q = f"{raw_title} {raw_artist}".strip()
+    if not q:
+        return None
+    try:
+        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote(q)
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+        )
+        html = urllib.request.urlopen(req, timeout=6).read().decode("utf-8", errors="replace")
+        m = re.search(r"var ytInitialData\s*=\s*(\{.*?\});</script>", html)
+        if not m:
+            return None
+        data = json.loads(m.group(1))
+        cands = []
+
+        def walk(obj):
+            if isinstance(obj, dict):
+                if "videoRenderer" in obj:
+                    vr = obj["videoRenderer"]
+                    vid = vr.get("videoId")
+                    lt = (vr.get("lengthText") or {}).get("simpleText", "")
+                    if vid and lt and re.match(r"^\d+:\d+(:\d+)?$", lt):
+                        parts = [int(x) for x in lt.split(":")]
+                        sec = parts[0] * 60 + parts[1] if len(parts) == 2 else parts[0] * 3600 + parts[1] * 60 + parts[2]
+                        cands.append((vid, sec))
+                for v in obj.values():
+                    walk(v)
+            elif isinstance(obj, list):
+                for v in obj:
+                    walk(v)
+
+        walk(data)
+        if not cands:
+            return None
+        best_vid, best_sec = min(cands[:10], key=lambda x: abs(x[1] - dur))
+        if abs(best_sec - dur) <= 4.5:
+            return best_vid
+    except Exception:
+        return None
+    return None
+
+
+def detect_mv_intro_offset(raw_artist: str, raw_title: str, dur: float, lrc_dur: float) -> float:
+    """When YouTube MV is longer than the audio track, query SponsorBlock music_offtopic intro."""
+    if dur <= 20 or lrc_dur <= 20 or (dur - lrc_dur) < 3.5:
+        return 0.0
+    vid = find_youtube_video_id(raw_artist, raw_title, dur)
+    if not vid:
+        return 0.0
+    try:
+        cats = urllib.parse.quote(json.dumps(["music_offtopic", "intro"]))
+        sb_url = f"https://sponsor.ajay.app/api/skipSegments?videoID={vid}&categories={cats}"
+        segs = http_json(sb_url)
+        if not isinstance(segs, list):
+            return 0.0
+        # Prefer leading music_offtopic starting near 0s; fallback to leading intro
+        offtopic_ends = [
+            float(s["segment"][1])
+            for s in segs
+            if s.get("category") == "music_offtopic"
+            and isinstance(s.get("segment"), list)
+            and len(s["segment"]) == 2
+            and float(s["segment"][0]) <= 2.5
+            and 1.0 <= float(s["segment"][1]) <= dur * 0.45
+        ]
+        if offtopic_ends:
+            return round(max(offtopic_ends), 3)
+        intro_ends = [
+            float(s["segment"][1])
+            for s in segs
+            if s.get("category") == "intro"
+            and isinstance(s.get("segment"), list)
+            and len(s["segment"]) == 2
+            and float(s["segment"][0]) <= 2.5
+            and 1.0 <= float(s["segment"][1]) <= dur * 0.45
+        ]
+        if intro_ends:
+            return round(max(intro_ends), 3)
+    except Exception:
+        return 0.0
+    return 0.0
 
 
 def fetch_lyrics(raw_artist: str, raw_title: str, dur: float):
@@ -212,9 +308,16 @@ def fetch_lyrics(raw_artist: str, raw_title: str, dur: float):
     if best_item and best_score >= 25.0:
         res = format_result(best_item)
         if res:
+            if res.get("synced") and res.get("lines"):
+                shift = detect_mv_intro_offset(raw_artist, raw_title, dur, float(res.get("duration") or 0.0))
+                if shift > 0.0:
+                    for ln in res["lines"]:
+                        if ln.get("t", -1) >= 0:
+                            ln["t"] = round(ln["t"] + shift, 3)
+                    res["autoOffset"] = round(shift, 2)
             return res
 
-    return {"found": False, "synced": False, "instrumental": False, "artist": c_artist, "title": c_title, "lines": []}
+    return {"found": False, "synced": False, "instrumental": False, "artist": c_artist, "title": c_title, "autoOffset": 0.0, "lines": []}
 
 
 def main():
@@ -230,7 +333,7 @@ def main():
         return
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_key = hashlib.sha1(f"v2|{raw_artist.strip().lower()}|{raw_title.strip().lower()}|{int(round(dur / 5.0))}".encode("utf-8")).hexdigest()
+    cache_key = hashlib.sha1(f"v3|{raw_artist.strip().lower()}|{raw_title.strip().lower()}|{int(round(dur / 5.0))}".encode("utf-8")).hexdigest()
     cache_file = CACHE_DIR / f"{cache_key}.json"
 
     if cache_file.exists():
