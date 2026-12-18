@@ -1,6 +1,6 @@
 # Hyprland lilzieus (0.57.2 + Quickshell) — Ubuntu 26.04
 
-Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary đã build cho **Ubuntu 26.04 x86_64**), hỗ trợ máy **Intel và AMD**, tách riêng hoàn toàn khỏi GNOME mặc định của Ubuntu.
+Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary đã build cho **Ubuntu 26.04 x86_64**), tách riêng hoàn toàn khỏi GNOME mặc định của Ubuntu.
 
 ## Ảnh chụp hệ thống
 
@@ -10,16 +10,13 @@ Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary
 | --- | --- | --- |
 | ![Launcher](assets/screenshots/launcher.png) | ![Settings](assets/screenshots/settings.png) | ![Side Panel](assets/screenshots/sidepanel.png) |
 
-## Cách cài đặt
-
-### Clone trực tiếp từ GitHub
+## Cài đặt
 
 ```bash
 git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git
 cd hyprland-lilzieus
 ./install.sh
 ```
-
 
 Sau khi cài xong:
 1. **Log out** khỏi phiên Ubuntu hiện tại.
@@ -30,20 +27,13 @@ Sau khi cài xong:
 | Phím tắt | Chức năng |
 | --- | --- |
 | `SUPER + T` | Mở terminal (`kitty`) |
-| `SUPER + Z` | Bật/ẩn ngăn kéo Scratchpad `kitty` floating góc phải (`553×711`) |
-| `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) |
-| `SUPER + V` | Mở Clipboard History (`cliphist` + ảnh preview) |
-| `SUPER + G` / Vuốt 3 ngón lên | Mở Workspace Overview toàn màn hình (vuốt 3 ngón xuống để đóng) |
-| Vuốt 3 ngón trái / phải | Chuyển workspace kế tiếp / trước đó (1 workspace mỗi lần vuốt) |
-| `SUPER + SHIFT + S` / `Print` | Mở LucidShot (Chụp / Vẽ / Ghim nổi / Quay màn hình + GIF) |
+| `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) 
 | `SUPER + B` | Mở trình duyệt |
 | `SUPER + D` | Mở quản lý file (`nautilus`) |
-| `SUPER + E` | Bật/ẩn ngăn kéo Scratchpad Text Editor floating góc trái (đối xứng `kitty`, mở song song được) |
 | `SUPER + Q` | Đóng cửa sổ |
 | `SUPER + F` | Toàn màn hình |
 | `SUPER + Space` | Bật/tắt floating |
 | `SUPER + S` | Mở cài đặt giao diện Quickshell |
-| `SUPER + N` / Rê chuột cụm đồng hồ | Mở Dynamic Island ngang (Lịch / Thời tiết / Quick Actions / Thông báo) |
 | `SUPER + O` | Mở Opacity Switcher (chỉnh độ trong suốt cửa sổ trực quan) |
 | `SUPER + P` | Chuyển chế độ màn hình (laptop / màn rời / cả hai) |
 | `SUPER + L` | Khóa màn hình |
