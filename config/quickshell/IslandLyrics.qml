@@ -49,15 +49,13 @@ Rectangle {
     property real posSec: 0
     property real anchorPos: 0
     property double anchorMs: 0
-    property real lyricOffset: 0
-    property real autoOffset: 0
-    property var offsetCache: ({})
     property int syncTick: 0
     property bool userScrolling: false
 
     readonly property int currentIdx: {
         if (!synced || !lines || lines.length === 0) return -1
-        const t = posSec + lyricOffset + 0.12
+        // 220ms look-ahead so the line glides into center right as the vocal hits
+        const t = posSec + 0.22
         let idx = -1
         for (let i = 0; i < lines.length; i++) {
             if (lines[i].t <= t) idx = i
@@ -66,35 +64,11 @@ Rectangle {
         return idx
     }
 
-    function nudgeOffset(delta) {
-        const next = Math.round((lyricOffset + delta) * 10) / 10
-        lyricOffset = Math.max(-60, Math.min(60, next))
-        if (trackKey !== "") {
-            const m = Object.assign({}, offsetCache)
-            m[trackKey] = lyricOffset
-            offsetCache = m
-        }
-    }
-
-    function resetOffset() {
-        lyricOffset = 0
-        if (trackKey !== "") {
-            const m = Object.assign({}, offsetCache)
-            delete m[trackKey]
-            offsetCache = m
-        }
-    }
-
     function fmtTime(sec) {
         const s = Math.max(0, Math.floor(sec || 0))
         const m = Math.floor(s / 60)
         const r = s % 60
         return m + ":" + (r < 10 ? "0" + r : String(r))
-    }
-
-    function fmtOffset(sec) {
-        if (Math.abs(sec) < 0.05) return autoOffset > 0 ? "AUTO" : "0s"
-        return (sec > 0 ? "+" : "") + sec.toFixed(1) + "s"
     }
 
     function refreshPosition() {
@@ -151,7 +125,6 @@ Rectangle {
         posSec = 0
         anchorPos = 0
         anchorMs = Date.now()
-        lyricOffset = (trackKey !== "" && offsetCache[trackKey] !== undefined) ? offsetCache[trackKey] : 0
         userScrolling = false
         fetchDebounce.restart()
         if (active && hasMedia) refreshPosition()
@@ -219,11 +192,11 @@ Rectangle {
 
     Timer {
         id: posTimer
-        interval: 125
+        interval: 80
         repeat: true
         running: box.active && box.hasMedia && box.isPlaying
         onTriggered: {
-            box.syncTick = (box.syncTick + 1) % 16
+            box.syncTick = (box.syncTick + 1) % 25
             if (box.syncTick === 0 || box.anchorMs <= 0) {
                 box.refreshPosition()
             }
@@ -242,9 +215,10 @@ Rectangle {
             onStreamFinished: {
                 const v = parseFloat(text.trim())
                 if (!isNaN(v) && v >= 0) {
+                    const drift = Math.abs(v - box.posSec)
                     box.anchorPos = v
                     box.anchorMs = Date.now()
-                    box.posSec = v
+                    if (drift >= 0.35 || !box.isPlaying) box.posSec = v
                 }
             }
         }
@@ -267,7 +241,6 @@ Rectangle {
                     box.found = d.found === true
                     box.synced = d.synced === true
                     box.instrumental = d.instrumental === true
-                    box.autoOffset = Number(d.autoOffset || 0)
                     box.lines = Array.isArray(d.lines) ? d.lines : []
                 } catch (e) {
                     box.found = false
@@ -445,7 +418,7 @@ Rectangle {
                             height: parent.height
                             radius: parent.radius
                             color: box.accent
-                            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.Linear } }
+                            Behavior on width { NumberAnimation { duration: 85; easing.type: Easing.Linear } }
                         }
                     }
                     MouseArea {
@@ -496,68 +469,6 @@ Rectangle {
                     }
                 }
 
-                // Compact sync offset nudge pill (scroll wheel or +/- for YouTube MVs with intros)
-                Rectangle {
-                    visible: box.found && box.synced && box.lines.length > 0
-                    height: box.px(22)
-                    width: syncRow.implicitWidth + box.px(8)
-                    radius: box.px(6)
-                    color: Math.abs(box.lyricOffset) >= 0.05
-                        ? Theme.alpha(box.accent, 0.16)
-                        : Theme.alpha(Theme.text, 0.06)
-                    border.width: Math.abs(box.lyricOffset) >= 0.05 ? 1 : 0
-                    border.color: Theme.alpha(box.accent, 0.45)
-
-                    Row {
-                        id: syncRow
-                        anchors.centerIn: parent
-                        spacing: box.px(3)
-
-                        Text {
-                            text: "−"
-                            color: minusMa.containsMouse ? box.accent : Theme.textDim
-                            font.family: Theme.fontFamily
-                            font.pixelSize: box.fs(11)
-                            font.bold: true
-                            leftPadding: box.px(2); rightPadding: box.px(2)
-                            MouseArea {
-                                id: minusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: box.nudgeOffset(-0.5)
-                            }
-                        }
-                        Text {
-                            text: box.fmtOffset(box.lyricOffset)
-                            color: Math.abs(box.lyricOffset) >= 0.05 ? box.accent : Theme.textDim
-                            font.family: Theme.fontFamily
-                            font.pixelSize: box.fs(9)
-                            font.bold: Math.abs(box.lyricOffset) >= 0.05
-                            MouseArea {
-                                anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: box.resetOffset()
-                            }
-                        }
-                        Text {
-                            text: "+"
-                            color: plusMa.containsMouse ? box.accent : Theme.textDim
-                            font.family: Theme.fontFamily
-                            font.pixelSize: box.fs(11)
-                            font.bold: true
-                            leftPadding: box.px(2); rightPadding: box.px(2)
-                            MouseArea {
-                                id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: box.nudgeOffset(0.5)
-                            }
-                        }
-                    }
-                    WheelHandler {
-                        onWheel: ev => {
-                            box.nudgeOffset(ev.angleDelta.y > 0 ? 0.5 : -0.5)
-                            ev.accepted = true
-                        }
-                    }
-                }
-
                 Rectangle {
                     visible: box.found && box.lines.length > 0
                     width: box.px(22); height: box.px(22); radius: box.px(6)
@@ -596,8 +507,8 @@ Rectangle {
                 id: scrollAnim
                 target: fullList
                 property: "contentY"
-                duration: 420
-                easing.type: Easing.OutCubic
+                duration: 480
+                easing.type: Easing.OutQuart
             }
 
             ListView {
@@ -665,9 +576,9 @@ Rectangle {
                             ? 0.90
                             : (isCurrent ? 1.0 : (dist === 1 ? 0.88 : 0.84))
 
-                        Behavior on opacity { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
-                        Behavior on scale { NumberAnimation { duration: 360; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { NumberAnimation { duration: 380; easing.type: Easing.OutQuart } }
+                        Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutQuart } }
+                        Behavior on color { ColorAnimation { duration: 320; easing.type: Easing.OutQuart } }
                     }
                     MouseArea {
                         id: lineMa
@@ -681,7 +592,7 @@ Rectangle {
                                 return
                             }
                             if (!box.synced || modelData.t < 0) return
-                            box.seekTo(Math.max(0, modelData.t - box.lyricOffset))
+                            box.seekTo(modelData.t)
                             box.userScrolling = false
                             box.scrollToLine(index, true)
                         }
