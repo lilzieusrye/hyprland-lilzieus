@@ -50,6 +50,7 @@ Rectangle {
     property real anchorPos: 0
     property double anchorMs: 0
     property real lyricOffset: 0
+    property real autoOffset: 0
     property var offsetCache: ({})
     property int syncTick: 0
     property bool userScrolling: false
@@ -92,7 +93,7 @@ Rectangle {
     }
 
     function fmtOffset(sec) {
-        if (Math.abs(sec) < 0.05) return "0s"
+        if (Math.abs(sec) < 0.05) return autoOffset > 0 ? "AUTO" : "0s"
         return (sec > 0 ? "+" : "") + sec.toFixed(1) + "s"
     }
 
@@ -266,6 +267,7 @@ Rectangle {
                     box.found = d.found === true
                     box.synced = d.synced === true
                     box.instrumental = d.instrumental === true
+                    box.autoOffset = Number(d.autoOffset || 0)
                     box.lines = Array.isArray(d.lines) ? d.lines : []
                 } catch (e) {
                     box.found = false
