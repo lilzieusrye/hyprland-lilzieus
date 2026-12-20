@@ -1,7 +1,7 @@
 // ~/.config/quickshell/OpacitySwitcher.qml
-// Window opacity switcher (SUPER + O): big live percentage, draggable slider,
-// 6 one-key presets. The backdrop is almost clear so you can watch your windows
-// change while you adjust.
+// Minimal floating window opacity pill (SUPER + O): bottom-anchored so it never
+// covers the window you are adjusting. Scroll anywhere, drag the capsule bar,
+// or tap 1–5 / preset pills.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -26,14 +26,11 @@ Scope {
     readonly property int maxPct: 100
     readonly property string scriptPath: Quickshell.env("HOME") + "/.config/hypr/scripts/opacity.sh"
 
-    readonly property var presets: [
-        { pct: 100, key: "1", label: "Đặc" },
-        { pct: 90,  key: "2", label: "Nhẹ" },
-        { pct: 80,  key: "3", label: "Vừa" },
-        { pct: 70,  key: "4", label: "Mờ" },
-        { pct: 55,  key: "5", label: "Kính" },
-        { pct: 35,  key: "6", label: "Trong" }
-    ]
+    readonly property var presets: [100, 90, 80, 65, 40]
+    readonly property color onAccent: (Theme.accentSolid.r * 0.299
+                                      + Theme.accentSolid.g * 0.587
+                                      + Theme.accentSolid.b * 0.114) > 0.55
+                                      ? "#0d1117" : "#ffffff"
 
     function clampPct(v) {
         return Math.max(root.minPct, Math.min(root.maxPct, Math.round(v)))
@@ -69,7 +66,6 @@ Scope {
         else root.openOverlay()
     }
 
-    // value changed by the user: update the UI right away, apply after a short pause
     function setPct(v, immediate) {
         const p = root.clampPct(v)
         root.currentPct = p
@@ -84,17 +80,17 @@ Scope {
 
     function flush() {
         if (root.pendingPct < 0) return
-        if (applyProc.running) return   // onExited will flush the newest value
+        if (applyProc.running) return
         const p = root.pendingPct
         root.pendingPct = -1
         applyProc.command = [root.scriptPath, "set", String(p)]
         applyProc.running = true
     }
 
-    Timer { id: debounce; interval: 140; onTriggered: root.flush() }
+    Timer { id: debounce; interval: 65; onTriggered: root.flush() }
     Timer {
         id: unmountTimer
-        interval: 210
+        interval: 200
         onTriggered: { if (!root.open) root.mounted = false }
     }
 
@@ -142,15 +138,14 @@ Scope {
                 right: true
             }
 
-            // almost clear backdrop: windows behind stay visible while you tweak
-            Rectangle {
+            // Clear backdrop: scroll anywhere to adjust, click anywhere outside to dismiss
+            MouseArea {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, root.open ? 0.08 : 0.0)
-                Behavior on color { ColorAnimation { duration: 160 } }
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: root.closeOverlay()
+                onClicked: root.closeOverlay()
+                onWheel: wheel => {
+                    const step = (wheel.modifiers & Qt.ShiftModifier) ? 1 : 5
+                    root.setPct(root.currentPct + (wheel.angleDelta.y > 0 ? step : -step), false)
+                    wheel.accepted = true
                 }
             }
 
@@ -183,268 +178,195 @@ Scope {
                     } else if (event.key === Qt.Key_0 || event.key === Qt.Key_R) {
                         root.setPct(100, true)
                         event.accepted = true
-                    } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6) {
-                        root.setPct(root.presets[event.key - Qt.Key_1].pct, true)
+                    } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
+                        root.setPct(root.presets[event.key - Qt.Key_1], true)
                         event.accepted = true
                     }
                 }
             }
 
+            // Compact bottom-anchored pill
             Rectangle {
-                id: card
-                width: Math.min(500, parent.width - 48)
-                height: cardCol.implicitHeight + 40
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: root.open ? 0 : 12
-                radius: 16
-                color: Theme.alpha(Theme._bgBase, 0.96)
+                id: pill
+                width: Math.min(360, parent.width - 32)
+                height: pillCol.implicitHeight + 24
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: root.open ? 48 : 30
+                radius: 22
+                color: Theme.alpha(Theme._bgBase, 0.92)
                 border.width: 1
-                border.color: Theme.alpha(Theme.accentSolid, 0.5)
+                border.color: Theme.alpha(Theme.accentSolid, 0.32)
                 opacity: root.open ? 1.0 : 0.0
                 scale: root.open ? 1.0 : 0.94
 
-                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                Behavior on anchors.bottomMargin { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-                // clicks inside the card never reach the backdrop; wheel = +/-5%
+                // Absorb clicks inside the pill; wheel still adjusts smoothly
                 MouseArea {
                     anchors.fill: parent
                     onWheel: wheel => {
-                        root.setPct(root.currentPct + (wheel.angleDelta.y > 0 ? 5 : -5), false)
+                        const step = (wheel.modifiers & Qt.ShiftModifier) ? 1 : 5
+                        root.setPct(root.currentPct + (wheel.angleDelta.y > 0 ? step : -step), false)
                         wheel.accepted = true
                     }
                 }
 
                 ColumnLayout {
-                    id: cardCol
+                    id: pillCol
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 20
-                    spacing: 18
+                    anchors.margins: 12
+                    spacing: 10
 
-                    // ---- header ----
+                    // Row 1: Reset icon + fat capsule scrubber + live %
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 12
+                        spacing: 10
 
+                        // Clickable droplet icon (click = instant 100% reset)
                         Rectangle {
-                            Layout.preferredWidth: 36
-                            Layout.preferredHeight: 36
-                            radius: 10
-                            color: Theme.alpha(Theme.accentSolid, 0.14)
-                            border.width: 1
-                            border.color: Theme.alpha(Theme.accentSolid, 0.35)
+                            id: resetBtn
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 32
+                            radius: 16
+                            color: resetMouse.containsMouse
+                                   ? Theme.alpha(Theme.accentSolid, 0.22)
+                                   : Theme.alpha(Theme.accentSolid, 0.12)
+                            Behavior on color { ColorAnimation { duration: 120 } }
 
                             LucidIcon {
                                 anchors.centerIn: parent
                                 name: "opacity"
                                 fill: 1
-                                size: 19
+                                size: 16
                                 color: Theme.accentSolid
+                            }
+
+                            MouseArea {
+                                id: resetMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.setPct(100, true)
                             }
                         }
 
-                        ColumnLayout {
+                        // Capsule scrubber bar
+                        Item {
+                            id: sliderBox
                             Layout.fillWidth: true
-                            spacing: 2
+                            Layout.preferredHeight: 32
 
-                            Text {
-                                text: "ĐỘ TRONG SUỐT CỬA SỔ"
-                                color: Theme.text
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 14
-                                font.bold: true
-                                font.letterSpacing: 0.4
+                            readonly property real ratio: Math.max(0, Math.min(1,
+                                (root.currentPct - root.minPct) / (root.maxPct - root.minPct)))
+
+                            function xToPct(x) {
+                                return root.minPct + Math.max(0, Math.min(1, x / Math.max(1, width))) * (root.maxPct - root.minPct)
                             }
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: "Kéo thanh trượt, cuộn chuột hoặc bấm 1–6"
-                                color: Theme.textDim
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 78
-                            Layout.preferredHeight: 38
-                            radius: 10
-                            color: Theme.alpha(Theme.accentSolid, 0.16)
-                            border.width: 1
-                            border.color: Theme.alpha(Theme.accentSolid, 0.55)
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.currentPct + "%"
-                                color: Theme.accentSolid
-                                font.family: Theme.monoFont
-                                font.pixelSize: 19
-                                font.bold: true
-                            }
-                        }
-                    }
-
-                    // ---- slider ----
-                    Item {
-                        id: sliderBox
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 46
-
-                        readonly property real trackW: width - 20   // 10px inset so the thumb never clips
-                        function pctToX(p) {
-                            return 10 + (p - root.minPct) / (root.maxPct - root.minPct) * trackW
-                        }
-                        function xToPct(x) {
-                            return root.minPct + Math.max(0, Math.min(1, (x - 10) / trackW)) * (root.maxPct - root.minPct)
-                        }
-
-                        Rectangle {
-                            id: track
-                            x: 10
-                            y: 10
-                            width: sliderBox.trackW
-                            height: 10
-                            radius: 5
-                            color: Theme.trackBg
 
                             Rectangle {
-                                width: sliderBox.pctToX(root.currentPct) - 10
-                                height: parent.height
-                                radius: 5
-                                color: Theme.accentSolid
+                                anchors.fill: parent
+                                radius: 16
+                                color: Theme.alpha(Theme.text, 0.08)
+                                clip: true
+
+                                Rectangle {
+                                    id: fillBar
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    width: Math.max(20, parent.width * sliderBox.ratio)
+                                    radius: 16
+                                    color: Theme.accentSolid
+
+                                    Behavior on width {
+                                        enabled: !scrubMouse.pressed
+                                        NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+                                    }
+
+                                    // Subtle grab indicator pill near right edge of fill
+                                    Rectangle {
+                                        width: 3
+                                        height: 12
+                                        radius: 2
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 7
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: Theme.alpha(root.onAccent, 0.55)
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                id: scrubMouse
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                function apply(mouse) {
+                                    const step = (mouse.modifiers & Qt.ShiftModifier) ? 1 : 5
+                                    const raw = sliderBox.xToPct(mouse.x)
+                                    root.setPct(Math.round(raw / step) * step, false)
+                                }
+                                onPressed: mouse => apply(mouse)
+                                onPositionChanged: mouse => { if (pressed) apply(mouse) }
+                                onReleased: root.setPct(root.currentPct, true)
                             }
                         }
 
-                        Rectangle {
-                            id: thumb
-                            width: 20
-                            height: 20
-                            radius: 10
-                            x: sliderBox.pctToX(root.currentPct) - 10
-                            y: 5
+                        // Live numeric percentage
+                        Text {
+                            Layout.preferredWidth: 46
+                            horizontalAlignment: Text.AlignRight
+                            text: root.currentPct + "%"
                             color: Theme.text
-                            border.width: 3
-                            border.color: Theme.accentSolid
-                        }
-
-                        // tick labels
-                        Repeater {
-                            model: [20, 40, 60, 80, 100]
-                            delegate: Text {
-                                required property int modelData
-                                x: sliderBox.pctToX(modelData) - width / 2
-                                y: 30
-                                text: modelData + "%"
-                                color: Theme.textDim
-                                font.family: Theme.monoFont
-                                font.pixelSize: 10
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.bottomMargin: 14
-                            cursorShape: Qt.PointingHandCursor
-                            function apply(mouse) {
-                                const step = (mouse.modifiers & Qt.ShiftModifier) ? 1 : 5
-                                const raw = sliderBox.xToPct(mouse.x)
-                                root.setPct(Math.round(raw / step) * step, false)
-                            }
-                            onPressed: mouse => apply(mouse)
-                            onPositionChanged: mouse => { if (pressed) apply(mouse) }
-                            onReleased: root.setPct(root.currentPct, true)
+                            font.family: Theme.monoFont
+                            font.pixelSize: 14
+                            font.bold: true
                         }
                     }
 
-                    // ---- presets ----
+                    // Row 2: 5 crisp preset pills
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 6
 
                         Repeater {
                             model: root.presets
                             delegate: Rectangle {
-                                id: pc
-                                required property var modelData
-                                readonly property bool active: root.currentPct === modelData.pct
+                                id: chip
+                                required property int modelData
+                                required property int index
+                                readonly property bool active: root.currentPct === modelData
 
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 78
-                                radius: 12
-                                color: active ? Theme.alpha(Theme.accentSolid, 0.20)
-                                              : (pcMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.09) : Theme.bgCard)
-                                border.width: active ? 2 : 1
-                                border.color: active ? Theme.accentSolid : Theme.alpha(Theme.accentSolid, 0.22)
-                                Behavior on color { ColorAnimation { duration: 110 } }
+                                Layout.preferredHeight: 28
+                                radius: 14
+                                color: active
+                                       ? Theme.accentSolid
+                                       : (chipMouse.containsMouse ? Theme.alpha(Theme.text, 0.12) : Theme.alpha(Theme.text, 0.05))
+                                Behavior on color { ColorAnimation { duration: 120 } }
 
-                                ColumnLayout {
+                                Text {
                                     anchors.centerIn: parent
-                                    spacing: 3
-
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: pc.modelData.key
-                                        color: Theme.textDim
-                                        font.family: Theme.monoFont
-                                        font.pixelSize: 10
-                                    }
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: pc.modelData.pct + "%"
-                                        color: pc.active ? Theme.accentSolid : Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 15
-                                        font.bold: true
-                                    }
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: pc.modelData.label
-                                        color: Theme.textDim
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
-                                }
-
-                                // mini bar showing how solid the preset is
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.margins: 8
-                                    height: 3
-                                    radius: 2
-                                    color: Theme.trackBg
-                                    Rectangle {
-                                        width: parent.width * pc.modelData.pct / 100
-                                        height: parent.height
-                                        radius: 2
-                                        color: pc.active ? Theme.accentSolid : Theme.alpha(Theme.accentSolid, 0.5)
-                                    }
+                                    text: chip.modelData + "%"
+                                    color: chip.active ? root.onAccent : Theme.textDim
+                                    font.family: Theme.monoFont
+                                    font.pixelSize: 12
+                                    font.bold: chip.active
                                 }
 
                                 MouseArea {
-                                    id: pcMouse
+                                    id: chipMouse
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.setPct(pc.modelData.pct, true)
+                                    onClicked: root.setPct(chip.modelData, true)
                                 }
                             }
                         }
-                    }
-
-                    // ---- hint bar ----
-                    Text {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        text: "←/→ hoặc cuộn: ±5%   ·   Shift: ±1%   ·   1–6: chọn nhanh   ·   R: 100%   ·   Esc: đóng"
-                        color: Theme.textDim
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 10
-                        wrapMode: Text.WordWrap
                     }
                 }
             }
