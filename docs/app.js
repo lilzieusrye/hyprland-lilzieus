@@ -188,10 +188,15 @@
     let idx = 0;
     const setWidth = (el) => {
       const w = el.getBoundingClientRect().width;
-      cycleWrap.style.width = `${Math.ceil(w + 40)}px`;
+      const maxW = cycleWrap.parentElement ? cycleWrap.parentElement.getBoundingClientRect().width : window.innerWidth - 32;
+      cycleWrap.style.width = `${Math.min(Math.ceil(w + 32), Math.floor(maxW))}px`;
     };
     const first = cycleWrap.querySelector(".ht-word");
     if (first) requestAnimationFrame(() => setWidth(first));
+    window.addEventListener("resize", () => {
+      const cur = cycleWrap.querySelector(".ht-word.in") || cycleWrap.firstElementChild;
+      if (cur) setWidth(cur);
+    });
 
     setInterval(() => {
       const current = cycleWrap.querySelector(".ht-word.in") || cycleWrap.firstElementChild;
@@ -416,7 +421,7 @@
     .then((data) => {
       if (!data || typeof data.stargazers_count !== "number") return;
       document.querySelectorAll("[data-gh-stars]").forEach((el) => {
-        el.textContent = String(data.stargazers_count);
+        el.textContent = `GitHub · ${data.stargazers_count}`;
       });
     })
     .catch(() => {});

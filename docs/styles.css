@@ -8,13 +8,6 @@
 }
 
 @font-face {
-  font-family: "Lilzieus Poster";
-  src: url("assets/fonts/LucidPoster.ttf") format("truetype");
-  font-weight: 400 900;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Lilzieus Mono";
   src: url("assets/fonts/JetBrainsMono.ttf") format("truetype");
   font-weight: 400 700;
@@ -27,7 +20,6 @@
 
 :root {
   --font: "Lilzieus Sans", system-ui, -apple-system, sans-serif;
-  --poster: "Lilzieus Poster", "Lilzieus Sans", sans-serif;
   --mono: "Lilzieus Mono", ui-monospace, SFMono-Regular, monospace;
 
   --wrap: 1260px;
@@ -575,30 +567,36 @@ code, kbd, pre { font-family: var(--mono); }
 }
 
 .hero {
-  padding-top: clamp(44px, 6vw, 76px);
-  padding-bottom: clamp(48px, 6vw, 76px);
+  padding-top: clamp(32px, 4.5vw, 56px);
+  padding-bottom: clamp(44px, 5.5vw, 72px);
 }
 
 .hero-top {
   display: grid;
-  grid-template-columns: 1.22fr 0.78fr;
-  gap: clamp(24px, 4vw, 52px);
-  align-items: end;
-  margin-bottom: clamp(32px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  margin-bottom: clamp(28px, 3.6vw, 42px);
+}
+
+.hero-lead-col {
+  min-width: 0;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 14px;
+  padding: 6px 14px;
   border-radius: var(--r-pill);
-  background: var(--accent-dim);
-  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--text-2);
   font-size: 0.82rem;
   font-weight: 600;
   font-variation-settings: "ROND" 100;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  max-width: 100%;
 }
 
 .eyebrow::before {
@@ -607,28 +605,30 @@ code, kbd, pre { font-family: var(--mono); }
   height: 7px;
   border-radius: var(--r-pill);
   background: var(--accent);
+  flex-shrink: 0;
 }
 
 h1.hero-title {
   margin: 0;
   font-family: var(--font);
-  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+  font-size: clamp(2.25rem, 5.4vw, 4.6rem);
   font-weight: 700;
   font-variation-settings: "ROND" 0;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
 }
 
-/* Spring-Animated Cycling Accent Pill */
+/* Expressive Spring Cycling Accent Phrase */
 .hero-cycle-wrap {
   display: inline-grid;
   vertical-align: bottom;
   overflow: hidden;
-  padding: 2px 20px 8px;
-  margin-top: 8px;
-  border-radius: var(--r-lg);
-  background: var(--accent);
-  color: var(--on-accent);
+  padding: 2px 16px 6px;
+  margin-top: 6px;
+  max-width: 100%;
+  border-radius: var(--r-md);
+  background: var(--accent-dim);
+  color: var(--accent);
   transition: width 580ms var(--spring), background-color 280ms ease, color 280ms ease;
 }
 
@@ -653,20 +653,18 @@ h1.hero-title {
 }
 
 .hero-aside {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 24px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  border: 1px solid var(--rule);
+  gap: 20px;
 }
 
 .hero-lede {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   color: var(--text-2);
   line-height: 1.65;
+  max-width: 48ch;
 }
 
 .cta-row {
@@ -676,17 +674,18 @@ h1.hero-title {
 }
 
 .btn {
-  height: 46px;
+  height: 44px;
   padding: 0 22px;
   border-radius: var(--r-pill);
   font-family: var(--font);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   font-variation-settings: "ROND" 100;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   border: 1px solid transparent;
+  white-space: nowrap;
   transition: transform 360ms var(--spring-fast), background-color 200ms ease, border-color 200ms ease;
 }
 
@@ -1109,12 +1108,14 @@ h1.hero-title {
 
 .plate-head span {
   font-family: var(--mono);
-  font-size: 0.75rem;
-  padding: 3px 10px;
+  font-size: 0.74rem;
+  padding: 4px 10px;
   border-radius: var(--r-pill);
   background: var(--accent-dim);
   color: var(--accent);
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .plate-img {
@@ -1547,7 +1548,9 @@ dialog.viewer::backdrop { background: rgba(5, 8, 13, 0.86); }
   margin-top: 12px;
   overflow-x: auto;
   padding-bottom: 4px;
+  scrollbar-width: none;
 }
+.viewer-thumbs::-webkit-scrollbar { display: none; }
 
 .viewer-thumb {
   width: 90px;
@@ -1711,6 +1714,10 @@ dialog.viewer::backdrop { background: rgba(5, 8, 13, 0.86); }
   .mobile-menu-btn { display: inline-flex; }
   .plates-grid, .tour-grid, .swatch-grid { grid-template-columns: 1fr; }
   .tour-card.featured { grid-column: span 1; }
+  .chrome-hint { display: none; }
+  .monitor-chrome { height: auto; padding: 10px 14px; }
+  .brand-ver { display: none; }
+  .kb-compact-row { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
