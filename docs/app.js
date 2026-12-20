@@ -209,33 +209,7 @@
     }, 2600);
   }
 
-  /* ── 3. Live Telemetry Strip (Clock, Date, Day Progress) ──────────── */
-  const teleClock = document.getElementById("tele-clock");
-  const teleDate = document.getElementById("tele-date");
-  const telePct = document.getElementById("tele-pct");
-  const teleBar = document.getElementById("tele-bar");
-
-  function tickTelemetry() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    const ss = String(now.getSeconds()).padStart(2, "0");
-    if (teleClock) teleClock.textContent = `${hh}:${mm}:${ss}`;
-    if (teleDate) {
-      teleDate.textContent = now.toLocaleDateString("en-US", {
-        weekday: "short", day: "2-digit", month: "short", year: "numeric"
-      }).toUpperCase();
-    }
-    const pct = Math.round(((now.getHours() * 60 + now.getMinutes()) / 1440) * 100);
-    if (telePct) telePct.textContent = `${pct}%`;
-    if (teleBar) teleBar.style.width = `${pct}%`;
-  }
-  if (teleClock) {
-    tickTelemetry();
-    setInterval(tickTelemetry, 1000);
-  }
-
-  /* ── 4. Interactive Core Modules Showcase Console ─────────────────── */
+  /* ── 3. Interactive Core Modules Showcase Console ─────────────────── */
   const MODULES = [
     {
       label: "01 / DYNAMIC ISLAND & LYRICS",
