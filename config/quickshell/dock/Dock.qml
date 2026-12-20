@@ -61,7 +61,11 @@ PanelWindow {
     property real hoveredCenterX: dockWin.width * 0.5
     property bool tooltipShown: false
 
-    readonly property bool pointerActive: shellHover.hovered || revealMouse.containsMouse || (dockWin.menuOpen && menuHover.hovered)
+    readonly property bool pointerActive: shellHover.hovered
+        || (dockWin.dockRevealed && hitBoxHover.hovered)
+        || revealHover.hovered
+        || revealMouse.containsMouse
+        || (dockWin.menuOpen && menuHover.hovered)
     onPointerActiveChanged: {
         if (dockWin.pointerActive) {
             hoverReleaseTimer.stop();
@@ -163,13 +167,13 @@ PanelWindow {
     implicitHeight: 340
     visible: dockWin.dockEnabled
 
-    // Strict input mask: ONLY the dock shell, flares, active menu, and hidden reveal strip catch pointer events
+    // Strict input mask: ONLY the dock hit box (untransformed target rect), active menu,
+    // and bottom auto-hide reveal strip catch pointer events. Re-emit changed() because
+    // Wayland input regions do not always follow dynamic geometry/visibility bindings.
     mask: Region {
+        id: dockMask
         Region {
-            x: Math.max(0, Math.round(shell.x) - dockWin.flareSize)
-            y: Math.round(shell.y)
-            width: dockWin.dockRevealed ? (Math.round(shell.width) + dockWin.flareSize * 2) : 0
-            height: dockWin.dockRevealed ? Math.round(shell.height) : 0
+            item: dockWin.dockRevealed ? dockHitBox : null
         }
         Region {
             item: revealTrigger.visible ? revealTrigger : null
@@ -179,18 +183,63 @@ PanelWindow {
         }
     }
 
+    function emitMaskChanged() { dockMask.changed(); }
+    function refreshMask() { Qt.callLater(dockWin.emitMaskChanged); }
+
+    onDockEnabledChanged: refreshMask()
+    onAutoHideChanged: refreshMask()
+    onDockRevealedChanged: {
+        refreshMask();
+        maskSettleTimer.restart();
+    }
+    onMenuOpenChanged: {
+        refreshMask();
+        maskSettleTimer.restart();
+    }
+    onWidthChanged: refreshMask()
+    onHeightChanged: refreshMask()
+    Component.onCompleted: refreshMask()
+
+    Timer {
+        id: maskSettleTimer
+        interval: 260
+        onTriggered: dockWin.refreshMask()
+    }
+
     Item {
         id: dockContentRoot
         anchors.fill: parent
 
-        // Thin 7px bottom-center trigger strip whenever auto-hide is enabled (stays active for smooth handoff)
+        // Untransformed hit target matching the revealed dock + concave flares so the Wayland
+        // input mask covers the entire dock immediately on reveal (never lagging behind shell.y).
+        Item {
+            id: dockHitBox
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.round(shell.width) + dockWin.flareSize * 2
+            height: dockWin.dockBarHeight
+            onXChanged: dockWin.refreshMask()
+            onWidthChanged: dockWin.refreshMask()
+
+            HoverHandler {
+                id: hitBoxHover
+            }
+        }
+
+        // Thin 10px bottom-center trigger strip whenever auto-hide is enabled (stays active for smooth handoff)
         Item {
             id: revealTrigger
             visible: dockWin.dockEnabled && dockWin.autoHide
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(420, shell.implicitWidth + dockWin.flareSize * 2)
-            height: 7
+            width: Math.max(480, shell.implicitWidth + dockWin.flareSize * 2)
+            height: 10
+            onXChanged: dockWin.refreshMask()
+            onWidthChanged: dockWin.refreshMask()
+
+            HoverHandler {
+                id: revealHover
+            }
 
             MouseArea {
                 id: revealMouse

@@ -335,7 +335,7 @@ Scope {
                 const monsJson = idxM >= 0 ? raw.slice(idxM + sepM.length, idxS >= 0 ? idxS : raw.length) : "";
                 if (idxS >= 0) {
                     const sm = raw.slice(idxS + sepS.length).trim();
-                    suite.gameMode = (sm === "game");
+                    suite.gameModeSubmap = (sm === "game");
                 }
                 let parsedClients = [];
                 try {
