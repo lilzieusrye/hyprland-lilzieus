@@ -1,14 +1,32 @@
-# Hyprland lilzieus (0.57.2 + Quickshell) — Ubuntu 26.04
+# Hyprland lilzieus
 
-Gói cài đặt giao diện **Hyprland 0.57.2 + Quickshell** (kèm sẵn binary đã build cho **Ubuntu 26.04 x86_64**), tách riêng hoàn toàn khỏi GNOME mặc định của Ubuntu.
+**Hyprland 0.57.2 + Quickshell** prebuilt cho **Ubuntu 26.04 x86_64**, tách riêng hoàn toàn khỏi GNOME.
 
-## Ảnh chụp hệ thống
+🌐 **Showcase & Tour:** https://lilzieusrye.github.io/hyprland-lilzieus/
 
-![Desktop](assets/screenshots/desktop.png)
+## Demo
 
-| Launcher | Settings | Side Panel |
-| --- | --- | --- |
-| ![Launcher](assets/screenshots/launcher.png) | ![Settings](assets/screenshots/settings.png) | ![Side Panel](assets/screenshots/sidepanel.png) |
+![Desktop](assets/screenshots/01-desktop.png)
+
+| Terminal (`btop` · `cmatrix` · `cava` · `fastfetch`) | Dynamic Island & Live Lyrics |
+| --- | --- |
+| ![Terminal](assets/screenshots/02-terminal.png) | ![Dynamic Island](assets/screenshots/05-sidepanel.png) |
+
+| Launcher (`APPS`) | Theme Picker (`27 presets + Matugen`) |
+| --- | --- |
+| ![Launcher](assets/screenshots/03-launcher.png) | ![Theme Picker](assets/screenshots/04-theme-picker.png) |
+
+| Settings (`Appearance`) | Settings (`Keybinds`) |
+| --- | --- |
+| ![Settings](assets/screenshots/06-settings.png) | ![Keybinds](assets/screenshots/07-settings-keybinds.png) |
+
+| Wallpaper & Live MP4 Picker | Opacity Switcher |
+| --- | --- |
+| ![Wallpapers](assets/screenshots/08-wallpapers.png) | ![Opacity](assets/screenshots/09-opacity.png) |
+
+| Workspace Overview | Lock Screen |
+| --- | --- |
+| ![Overview](assets/screenshots/10-overview.png) | ![Lock Screen](assets/screenshots/11-lockscreen.png) |
 
 ## Cài đặt
 
@@ -18,55 +36,37 @@ cd hyprland-lilzieus
 ./install.sh
 ```
 
-Sau khi cài xong:
-1. **Log out** khỏi phiên Ubuntu hiện tại.
-2. Ở màn hình đăng nhập GDM, bấm biểu tượng **bánh răng** góc dưới bên phải → chọn **`Hyprland lilzieus (0.57.2)`** → đăng nhập.
+Log out → ở màn hình đăng nhập GDM bấm bánh răng góc dưới phải → chọn **`Hyprland lilzieus (0.57.2)`**.
 
-## Tính năng nổi bật
-
-- **Dynamic Island ngang:** rê chuột vào cụm đồng hồ trên bar để thả xuống (rời chuột tự thu), gồm Lịch / Thời tiết, Quick Actions, Thông báo và **Live Synced Lyrics** (tự lấy lời từ `lrclib.net` + tự khớp intro MV YouTube qua SponsorBlock).
-- **Dynamic Cursor (`dynamic-cursors.so` + `Lilzieus-Obsidian`):** con trỏ vector tự xoay theo hướng di chuyển, lắc để phóng to, và tự đổi màu crossfade mượt theo bảng màu hình nền (A/B slot không chớp Adwaita).
-- **Night Light bằng `hyprsunset` & Smart Brightness (`ddcutil`):** chỉnh nhiệt độ màu CTM trực tiếp trong Hyprland không giật nháy, cùng điều chỉnh độ sáng thông minh tự phân biệt màn laptop (`brightnessctl`) và màn hình rời (`ddcutil` DDC/CI).
-- **Screenshot Suite (`SUPER + SHIFT + S` / `ALT + \``):** chụp vùng / cửa sổ / màn hình, vẽ chú thích, ghim ảnh nổi (PinBoard), quay màn hình `wf-recorder` và xuất GIF.
-- **Hover Wi-Fi & Bluetooth trên Bar:** rê chuột vào icon Wi-Fi / Bluetooth để xem danh sách mạng & thiết bị, bật/tắt nguồn và kết nối 1 chạm.
-- **Audio Wave (Top / Bottom):** sóng nhạc stereo `cava` (0% CPU khi im lặng), chọn mép trên hoặc mép dưới trong **Settings → Dock & Wave**; ở mép trên tự làm mờ sau lưng các island của bar.
-- **Built-in Scrolling Layout (`SUPER + SHIFT + L`):** chuyển nhanh giữa Dwindle và Scrolling layout kiểu Niri (`SUPER + [` / `]` chỉnh chiều rộng cột), kèm thao tác vuốt 3 ngón touchpad (ngang đổi workspace, lên/xuống mở Workspace Overview).
-- **Game Passthrough (`SUPER + F1`):** công tắc thuần nhả 100% phím tắt desktop + tắt tạm `fcitx5`, `cava`, `mpvpaper` & `dynamic-cursors` để chơi game mượt ko delay.
-- **Live Video Wallpapers + tự đồng bộ theme:** kèm sẵn **55 hình nền tĩnh + 19 live wallpaper `.mp4`** (`mpvpaper` VAAPI), tự tạm dừng khi dùng pin, mở fullscreen hoặc cửa sổ che kín, và tự đổi hình + đồng bộ màu mỗi 5 phút (`wallpaper-random.timer`).
-- **Terminal & Shell đồng bộ:** `kitty` (Neovide cursor trail, powerline tabs), `zsh` + `starship` (Obsidian palette), `eza`, `fastfetch` hiển thị preview hình nền hiện tại, `btop` & `cava` & `cmatrix` pastel.
-
-## Phím tắt chính
-
-| Phím tắt | Chức năng |
-| --- | --- |
-| `SUPER + T` | Mở terminal (`kitty` + `zsh` + `starship`) |
-| `SUPER + A` | Mở Quickshell Launcher (`APPS` / `CLIP` / `THEME`) |
-| `SUPER + V` | Mở Clipboard History (có preview ảnh) |
-| `SUPER + G` | Mở Workspace Overview toàn màn hình (hoặc vuốt 3 ngón lên) |
-| `SUPER + SHIFT + S` / `ALT + \`` | Mở Screenshot Suite (Chụp / Vẽ / Ghim / Quay + GIF) |
-| `SUPER + B` | Mở trình duyệt |
-| `SUPER + D` | Mở quản lý file (`nautilus`) |
-| `SUPER + R` / `SUPER + E` | Bật/ẩn ngăn kéo Scratchpad `kitty` (phải) / Text Editor (trái) |
-| `SUPER + Q` | Đóng cửa sổ |
-| `SUPER + F` | Toàn màn hình |
-| `SUPER + Space` | Bật/tắt floating |
-| `SUPER + SHIFT + L` | Đổi layout `dwindle` ↔ `scrolling` (`SUPER + [` / `]` chỉnh cột) |
-| `SUPER + S` | Mở cài đặt giao diện Quickshell |
-| `SUPER + N` / Rê chuột đồng hồ | Mở Dynamic Island ngang + Live Lyrics |
-| `SUPER + SHIFT + W` | Ẩn / hiện thanh bar trên |
-| `SUPER + O` | Mở Opacity Switcher (chỉnh độ trong suốt cửa sổ trực quan) |
-| `SUPER + P` | Chuyển chế độ màn hình (laptop / màn rời / cả hai) |
-| `SUPER + L` | Khóa màn hình |
-| `ALT + Z` | Chuyển gõ tiếng Việt / tiếng Anh (`fcitx5` + Bamboo) |
-| `SUPER + F1` | Bật/tắt Game Passthrough thuần |
-| `SUPER + ALT + W` | Đổi hình nền ngẫu nhiên + tự đồng bộ màu theme |
-
-## Gõ tiếng Việt (Fcitx5 + Bamboo / Unikey)
-
-`install.sh` cài sẵn `fcitx5` + `fcitx5-bamboo` + `fcitx5-unikey` (đã cấu hình sẵn profile Bamboo, bật `PersistentVirtualKeyboard=True` cho Wayland, tắt XIM để ko gây delay game, và kèm wrapper `brave-browser-stable` đọc `~/.config/brave-flags.conf` với `--enable-wayland-ime`). Nhấn `ALT + Z` để bật/tắt gõ tiếng Việt.
-
-## Gỡ cài đặt
+Gỡ cài đặt:
 
 ```bash
 ./uninstall.sh
 ```
+
+## Keybinds
+
+| Phím tắt | Chức năng |
+| --- | --- |
+| `SUPER + T` | Terminal (`kitty` + `zsh` + `starship`) |
+| `SUPER + R` / `SUPER + E` | Scratchpad `kitty` (phải) / Text Editor (trái) |
+| `SUPER + A` | Launcher (`APPS` / `CLIP` / `THEME`) |
+| `SUPER + V` | Clipboard History (preview ảnh) |
+| `SUPER + B` | Trình duyệt |
+| `SUPER + D` | Quản lý file (`nautilus`) |
+| `SUPER + Q` | Đóng cửa sổ |
+| `SUPER + F` / `SUPER + Space` | Toàn màn hình / Floating |
+| `SUPER + SHIFT + L` | Đổi layout `dwindle` ↔ `scrolling` (`SUPER + [` / `]` chỉnh cột) |
+| `SUPER + G` | Workspace Overview (hoặc vuốt 3 ngón lên) |
+| `SUPER + N` | Dynamic Island (Lịch · Thời tiết · Thông báo · Live Lyrics) |
+| `SUPER + S` | Cài đặt Quickshell |
+| `SUPER + W` / `SUPER + ALT + W` | Mở Wallpaper Picker / Đổi hình nền ngẫu nhiên + đồng bộ màu |
+| `SUPER + .` | Chuyển nhanh Dark / Light mode |
+| `SUPER + O` | Opacity Switcher (chỉnh độ trong suốt cửa sổ) |
+| `SUPER + SHIFT + S` / `ALT + \`` | Screenshot Suite (Chụp · Vẽ · Ghim · Quay + GIF) / Chụp toàn màn |
+| `SUPER + SHIFT + C` / `SUPER + C` | Color Picker / Todo & Nhắc việc |
+| `SUPER + SHIFT + W` | Ẩn / hiện thanh bar trên |
+| `SUPER + P` | Chuyển chế độ màn hình |
+| `SUPER + L` / `SUPER + \`` | Khóa màn hình / Power Menu |
+| `ALT + Z` | Bật / tắt gõ tiếng Việt (`fcitx5-bamboo`) |
+| `SUPER + F1` | Bật / tắt Game Passthrough thuần |
