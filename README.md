@@ -60,17 +60,13 @@ Gỡ cài đặt:
 | `SUPER + D` | Quản lý file (`nautilus`) |
 | `SUPER + Q` | Đóng cửa sổ |
 | `SUPER + F` / `SUPER + Space` | Toàn màn hình / Floating |
-| `SUPER + SHIFT + L` | Đổi layout `dwindle` ↔ `scrolling` (`SUPER + [` / `]` chỉnh cột) |
 | `SUPER + G` | Workspace Overview (hoặc vuốt 3 ngón lên) |
 | `SUPER + N` | Dynamic Island (Lịch · Thời tiết · Thông báo · Live Lyrics) |
 | `SUPER + S` | Cài đặt Quickshell |
-| `SUPER + W` / `SUPER + ALT + W` | Mở Wallpaper Picker / Đổi hình nền ngẫu nhiên + đồng bộ màu |
+| `SUPER + W` / `SUPER + ALT + W` | Mở Wallpaper Picker / Đổi hình nền ngẫu nhiên |
 | `SUPER + .` | Chuyển nhanh Dark / Light mode |
 | `SUPER + O` | Opacity Switcher (chỉnh độ trong suốt cửa sổ) |
-| `SUPER + SHIFT + S` / `ALT + \`` | Screenshot Suite (Chụp · Vẽ · Ghim · Quay + GIF) / Chụp toàn màn |
-| `SUPER + SHIFT + C` / `SUPER + C` | Color Picker / Todo & Nhắc việc |
-| `SUPER + SHIFT + W` | Ẩn / hiện thanh bar trên |
+| `SUPER + SHIFT + S` / `ALT + \`` | Screenshot Suite / Chụp toàn màn |
 | `SUPER + P` | Chuyển chế độ màn hình |
 | `SUPER + L` / `SUPER + \`` | Khóa màn hình / Power Menu |
 | `ALT + Z` | Bật / tắt gõ tiếng Việt (`fcitx5-bamboo`) |
-| `SUPER + F1` | Bật / tắt Game Passthrough thuần |
