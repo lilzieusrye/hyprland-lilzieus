@@ -132,7 +132,7 @@ hl.config({
         key_press_enables_dpms = true,
     },
     render = {
-        direct_scanout = 2,
+        direct_scanout = 1,
         new_render_scheduling = true,
     },
     xwayland = {

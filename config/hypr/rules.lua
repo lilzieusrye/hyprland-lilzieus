@@ -44,11 +44,13 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.1,
 })
---hl.window_rule({
---    name = "brave",
---    match = { class = "^brave-browser$" },
---    opacity = "1.0 override",
---})
+-- Keep browsers lightweight on Intel iGPU (no extra Hyprland blur/shadow passes on 60fps video frames)
+hl.window_rule({
+    name = "brave-perf",
+    match = { class = "^(brave-browser|chromium|google-chrome|firefox)$" },
+    no_blur = true,
+    no_shadow = true,
+})
 
 hl.window_rule({
     match = { class = "kitty" },
