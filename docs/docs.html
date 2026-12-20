@@ -3,54 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Keybinds &amp; Docs — Hyprland lilzieus</title>
+  <title>KEYBINDS &amp; DOCS — HYPRLAND LILZIEUS</title>
   <meta name="description" content="Install guide, full searchable keybinds table, touchpad gestures, and Quickshell IPC reference for Hyprland lilzieus." />
   <link rel="preload" href="assets/fonts/GoogleSansFlex.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="assets/fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand-btn" href="index.html" aria-label="lilzieus home">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 12 4l7 14-7-3.5L5 18Z"/></svg>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 12 4l7 14-7-3.5L5 18Z"/></svg>
+        </span>
+        <span>LILZIEUS</span>
+        <span class="brand-ver">0.57.2</span>
       </a>
 
-      <nav class="nav-pill" aria-label="Pages">
-        <a href="index.html">Home</a>
-        <a href="tour.html">Tour</a>
+      <nav class="main-nav" aria-label="Pages">
+        <a href="index.html">Overview</a>
+        <a href="tour.html">Tour (11)</a>
         <a href="docs.html" aria-current="page">Keybinds &amp; Docs</a>
         <a href="#install">Install</a>
       </nav>
 
-      <div class="util-pill">
-        <a class="util-btn" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-          <span data-gh-stars>GitHub</span>
+      <div class="header-tools">
+        <a class="tool-btn" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <span data-gh-stars>GITHUB</span>
         </a>
-        <button class="util-btn icon-only" id="pal-toggle" type="button" aria-label="Palette switcher" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg>
+        <button class="tool-btn icon-only" id="pal-toggle" type="button" aria-label="Palette switcher" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg>
         </button>
-        <button class="util-btn icon-only" id="mode-toggle" type="button" aria-label="Toggle theme"></button>
-        <a class="ver-pill" href="https://github.com/lilzieusrye/hyprland-lilzieus/commits/main" target="_blank" rel="noopener">0.57.2</a>
-        <button class="util-btn icon-only mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Pages" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <button class="tool-btn icon-only" id="mode-toggle" type="button" aria-label="Toggle theme"></button>
+        <button class="tool-btn icon-only mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Pages" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
 
-        <div class="popover" id="pal-popover" role="dialog" aria-label="Theme and palette">
-          <div class="pop-title">Appearance</div>
-          <div class="seg-toggle">
-            <button type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
+        <div class="popover" id="pal-popover" role="dialog" aria-label="Appearance and palette">
+          <div class="pop-label">Mode</div>
+          <div class="seg-row">
+            <button type="button" data-set-theme="dark" aria-pressed="true">DARK</button>
+            <button type="button" data-set-theme="light" aria-pressed="false">LIGHT</button>
           </div>
-          <div class="pop-title">Palette</div>
+          <div class="pop-label">Palette</div>
           <div class="pop-palettes" id="pop-palettes"></div>
         </div>
 
         <div class="popover mobile-drawer" id="mobile-popover">
-          <a href="index.html">Home</a>
-          <a href="tour.html">Tour (11 Shots)</a>
-          <a href="docs.html" aria-current="page">Keybinds &amp; Docs</a>
-          <a href="#install">Install</a>
+          <a href="index.html">01 / Overview</a>
+          <a href="tour.html">02 / Tour (11 Shots)</a>
+          <a href="docs.html" aria-current="page">03 / Keybinds &amp; Docs</a>
+          <a href="#install">04 / Install</a>
         </div>
       </div>
     </div>
@@ -58,26 +62,25 @@
 
   <main class="wrap docs-layout">
     <aside class="docs-rail">
-      <input class="search-input" id="docs-search" type="search" placeholder="Search keybinds &amp; docs…" aria-label="Search docs and keybinds" />
+      <div class="pop-label">Filter Reference</div>
+      <input class="search-input" id="docs-search" type="search" placeholder="Filter keybinds &amp; docs…" aria-label="Search docs and keybinds" />
       <nav class="rail-links" aria-label="Sections">
-        <a href="#install">Install &amp; Uninstall</a>
-        <a href="#keybinds">Keybinds Reference</a>
-        <a href="#gestures">Touchpad Gestures</a>
-        <a href="#ipc">Theme &amp; IPC Commands</a>
+        <a href="#install">01 / Install &amp; Uninstall</a>
+        <a href="#keybinds">02 / Keybinds (33)</a>
+        <a href="#gestures">03 / Touchpad Gestures</a>
+        <a href="#ipc">04 / Theme &amp; IPC CLI</a>
       </nav>
     </aside>
 
     <div class="docs-main">
-      <!-- Install -->
       <section class="doc-section" id="install">
-        <div class="kicker">Setup</div>
+        <div class="sec-index" style="padding:0;margin-bottom:10px">01 <span>// SETUP</span></div>
         <h2>Install on Ubuntu 26.04 x86_64</h2>
-        <p>Ships prebuilt Hyprland 0.57.2, <code>dynamic-cursors.so</code>, Quickshell, <code>hyprsunset</code>, <code>awww</code>, <code>matugen</code>, <code>mpvpaper</code>, custom fonts, cursor theme, and 74 wallpapers. Existing configs are automatically backed up to <code>~/.config-backup-lilzieus-*</code>.</p>
-        <div class="term-card">
-          <div class="term-bar">
-            <span class="term-dots"><i></i><i></i><i></i></span>
+        <p>Ships prebuilt Hyprland 0.57.2, <code>dynamic-cursors.so</code>, Quickshell, <code>hyprsunset</code>, <code>awww</code>, <code>matugen</code>, <code>mpvpaper</code>, custom fonts, cursor theme, and 74 wallpapers. Existing configs are backed up to <code>~/.config-backup-lilzieus-*</code>.</p>
+        <div class="term-box">
+          <div class="term-head">
             <span>install</span>
-            <button class="copy-btn" type="button" data-copy="git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git&#10;cd hyprland-lilzieus&#10;./install.sh">Copy</button>
+            <button class="copy-btn" type="button" data-copy="git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git&#10;cd hyprland-lilzieus&#10;./install.sh">COPY</button>
           </div>
           <div class="term-body">
             <div class="term-line"><span class="term-prompt">$</span>git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git</div>
@@ -85,12 +88,11 @@
             <div class="term-line"><span class="term-prompt">$</span>./install.sh</div>
           </div>
         </div>
-        <p style="margin:0 0 14px">After installing: <strong>Log out</strong> → click the gear icon at the bottom-right of GDM → pick <strong>Hyprland lilzieus (0.57.2)</strong>.</p>
-        <div class="term-card" style="margin-bottom:0">
-          <div class="term-bar">
-            <span class="term-dots"><i></i><i></i><i></i></span>
+        <p style="margin:0 0 14px">After installing: <strong>Log out</strong> → click the bottom-right gear icon on GDM → choose <strong>Hyprland lilzieus (0.57.2)</strong>.</p>
+        <div class="term-box" style="margin-bottom:0">
+          <div class="term-head">
             <span>uninstall</span>
-            <button class="copy-btn" type="button" data-copy="./uninstall.sh">Copy</button>
+            <button class="copy-btn" type="button" data-copy="./uninstall.sh">COPY</button>
           </div>
           <div class="term-body">
             <div class="term-line"><span class="term-prompt">$</span>./uninstall.sh</div>
@@ -98,58 +100,56 @@
         </div>
       </section>
 
-      <!-- Full Keybinds Table -->
       <section class="doc-section" id="keybinds">
-        <div class="kicker">Shortcuts</div>
+        <div class="sec-index" style="padding:0;margin-bottom:10px">02 <span>// SHORTCUTS</span></div>
         <h2>Keybinds Reference</h2>
-        <p>Every default binding from <code>config/hypr/keybinds.lua</code> and <code>state/binds.lua</code>. You can rebind any key visually inside <strong>Settings → Keybinds</strong> (<kbd>SUPER + S</kbd>).</p>
+        <p>Every default binding from <code>config/hypr/keybinds.lua</code> and <code>state/binds.lua</code>. Rebind any key visually inside <strong>Settings → Keybinds</strong> (<kbd>SUPER + S</kbd>).</p>
         <div style="overflow-x:auto">
           <table class="kb-table">
             <thead>
               <tr><th>Shortcut</th><th>Action</th><th>Group</th></tr>
             </thead>
             <tbody>
-              <tr><td><kbd>SUPER + T</kbd></td><td>Open terminal (<code>kitty</code> + <code>zsh</code> + <code>starship</code>)</td><td><span class="kb-cat">Apps</span></td></tr>
-              <tr><td><kbd>SUPER + R</kbd></td><td>Toggle right slide-down scratchpad <code>kitty</code></td><td><span class="kb-cat">Apps</span></td></tr>
-              <tr><td><kbd>SUPER + E</kbd></td><td>Toggle left slide-down scratchpad Text Editor</td><td><span class="kb-cat">Apps</span></td></tr>
-              <tr><td><kbd>SUPER + B</kbd></td><td>Open default browser (auto-detected)</td><td><span class="kb-cat">Apps</span></td></tr>
-              <tr><td><kbd>SUPER + D</kbd></td><td>Open file manager (<code>nautilus</code>)</td><td><span class="kb-cat">Apps</span></td></tr>
-              <tr><td><kbd>SUPER + A</kbd></td><td>Open Quickshell Launcher (Apps / Clipboard / Themes)</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + V</kbd></td><td>Open Clipboard History with image previews</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + N</kbd></td><td>Toggle Horizontal Dynamic Island &amp; Live Lyrics</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + S</kbd></td><td>Open Quickshell Settings Center</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + G</kbd></td><td>Toggle fullscreen Workspace Overview</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + SHIFT + W</kbd></td><td>Show / hide floating top bar</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + C</kbd></td><td>Open Todo &amp; Reminders overlay</td><td><span class="kb-cat">Shell</span></td></tr>
-              <tr><td><kbd>SUPER + SHIFT + C</kbd></td><td>Open Color Picker</td><td><span class="kb-cat">Tools</span></td></tr>
-              <tr><td><kbd>SUPER + W</kbd></td><td>Open HyprQuickPaper (55 PNG + 19 Live MP4 picker)</td><td><span class="kb-cat">Look</span></td></tr>
-              <tr><td><kbd>SUPER + ALT + W</kbd></td><td>Random wallpaper + auto Matugen theme sync</td><td><span class="kb-cat">Look</span></td></tr>
-              <tr><td><kbd>SUPER + .</kbd></td><td>Toggle Dark / Light mode</td><td><span class="kb-cat">Look</span></td></tr>
-              <tr><td><kbd>SUPER + O</kbd></td><td>Open per-window Opacity Switcher</td><td><span class="kb-cat">Look</span></td></tr>
-              <tr><td><kbd>SUPER + SHIFT + S</kbd> / <kbd>Print</kbd></td><td>Open Screenshot Suite (Capture · Draw · Pin · Record + GIF)</td><td><span class="kb-cat">Tools</span></td></tr>
-              <tr><td><kbd>ALT + `</kbd></td><td>Instant full-screen screenshot to file &amp; clipboard</td><td><span class="kb-cat">Tools</span></td></tr>
-              <tr><td><kbd>SUPER + Q</kbd></td><td>Close active window</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>SUPER + F</kbd></td><td>Toggle fullscreen</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>SUPER + Space</kbd></td><td>Toggle floating window</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>SUPER + SHIFT + L</kbd></td><td>Switch layout between <code>dwindle</code> and <code>scrolling</code></td><td><span class="kb-cat">Layout</span></td></tr>
-              <tr><td><kbd>SUPER + [</kbd> / <kbd>SUPER + ]</kbd></td><td>Cycle column width in scrolling layout</td><td><span class="kb-cat">Layout</span></td></tr>
-              <tr><td><kbd>ALT + W/A/S/D</kbd></td><td>Focus window up / left / down / right</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>SUPER + 1..0</kbd></td><td>Switch to workspace 1–10 (<kbd>SHIFT</kbd> to move window)</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>ALT + Tab</kbd></td><td>Jump to previous workspace</td><td><span class="kb-cat">Window</span></td></tr>
-              <tr><td><kbd>SUPER + P</kbd></td><td>Open Display Switcher (laptop / external / extend)</td><td><span class="kb-cat">System</span></td></tr>
-              <tr><td><kbd>SUPER + L</kbd></td><td>Lock screen</td><td><span class="kb-cat">System</span></td></tr>
-              <tr><td><kbd>SUPER + `</kbd></td><td>Toggle Power Menu</td><td><span class="kb-cat">System</span></td></tr>
-              <tr><td><kbd>SUPER + M</kbd></td><td>Toggle microphone mute</td><td><span class="kb-cat">System</span></td></tr>
-              <tr><td><kbd>ALT + Z</kbd></td><td>Switch Vietnamese / English input (<code>fcitx5-bamboo</code>)</td><td><span class="kb-cat">Input</span></td></tr>
-              <tr><td><kbd>SUPER + F1</kbd></td><td>Toggle pure Game Passthrough (releases all desktop binds)</td><td><span class="kb-cat">Gaming</span></td></tr>
+              <tr><td><kbd>SUPER + T</kbd></td><td>Open terminal (<code>kitty</code> + <code>zsh</code> + <code>starship</code>)</td><td><span class="kb-cat">APPS</span></td></tr>
+              <tr><td><kbd>SUPER + R</kbd></td><td>Toggle right slide-down scratchpad <code>kitty</code></td><td><span class="kb-cat">APPS</span></td></tr>
+              <tr><td><kbd>SUPER + E</kbd></td><td>Toggle left slide-down scratchpad Text Editor</td><td><span class="kb-cat">APPS</span></td></tr>
+              <tr><td><kbd>SUPER + B</kbd></td><td>Open default browser (auto-detected)</td><td><span class="kb-cat">APPS</span></td></tr>
+              <tr><td><kbd>SUPER + D</kbd></td><td>Open file manager (<code>nautilus</code>)</td><td><span class="kb-cat">APPS</span></td></tr>
+              <tr><td><kbd>SUPER + A</kbd></td><td>Open Quickshell Launcher (Apps / Clipboard / Themes)</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + V</kbd></td><td>Open Clipboard History with image previews</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + N</kbd></td><td>Toggle Horizontal Dynamic Island &amp; Live Lyrics</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + S</kbd></td><td>Open Quickshell Settings Center</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + G</kbd></td><td>Toggle fullscreen Workspace Overview</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + SHIFT + W</kbd></td><td>Show / hide floating top bar</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + C</kbd></td><td>Open Todo &amp; Reminders overlay</td><td><span class="kb-cat">SHELL</span></td></tr>
+              <tr><td><kbd>SUPER + SHIFT + C</kbd></td><td>Open Color Picker</td><td><span class="kb-cat">TOOLS</span></td></tr>
+              <tr><td><kbd>SUPER + W</kbd></td><td>Open HyprQuickPaper (55 PNG + 19 Live MP4 picker)</td><td><span class="kb-cat">LOOK</span></td></tr>
+              <tr><td><kbd>SUPER + ALT + W</kbd></td><td>Random wallpaper + auto Matugen theme sync</td><td><span class="kb-cat">LOOK</span></td></tr>
+              <tr><td><kbd>SUPER + .</kbd></td><td>Toggle Dark / Light mode</td><td><span class="kb-cat">LOOK</span></td></tr>
+              <tr><td><kbd>SUPER + O</kbd></td><td>Open Minimal Opacity Pill (scroll anywhere, 1–5 presets, R = 100%)</td><td><span class="kb-cat">LOOK</span></td></tr>
+              <tr><td><kbd>SUPER + SHIFT + S</kbd> / <kbd>Print</kbd></td><td>Open Screenshot Suite (Capture · Draw · Pin · Record + GIF)</td><td><span class="kb-cat">TOOLS</span></td></tr>
+              <tr><td><kbd>ALT + `</kbd></td><td>Instant full-screen screenshot to file &amp; clipboard</td><td><span class="kb-cat">TOOLS</span></td></tr>
+              <tr><td><kbd>SUPER + Q</kbd></td><td>Close active window</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>SUPER + F</kbd></td><td>Toggle fullscreen</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>SUPER + Space</kbd></td><td>Toggle floating window</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>SUPER + SHIFT + L</kbd></td><td>Switch layout between <code>dwindle</code> and <code>scrolling</code></td><td><span class="kb-cat">LAYOUT</span></td></tr>
+              <tr><td><kbd>SUPER + [</kbd> / <kbd>SUPER + ]</kbd></td><td>Cycle column width in scrolling layout</td><td><span class="kb-cat">LAYOUT</span></td></tr>
+              <tr><td><kbd>ALT + W/A/S/D</kbd></td><td>Focus window up / left / down / right</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>SUPER + 1..0</kbd></td><td>Switch to workspace 1–10 (<kbd>SHIFT</kbd> to move window)</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>ALT + Tab</kbd></td><td>Jump to previous workspace</td><td><span class="kb-cat">WINDOW</span></td></tr>
+              <tr><td><kbd>SUPER + P</kbd></td><td>Open Display Switcher (laptop / external / extend)</td><td><span class="kb-cat">SYSTEM</span></td></tr>
+              <tr><td><kbd>SUPER + L</kbd></td><td>Lock screen</td><td><span class="kb-cat">SYSTEM</span></td></tr>
+              <tr><td><kbd>SUPER + `</kbd></td><td>Toggle Power Menu</td><td><span class="kb-cat">SYSTEM</span></td></tr>
+              <tr><td><kbd>SUPER + M</kbd></td><td>Toggle microphone mute</td><td><span class="kb-cat">SYSTEM</span></td></tr>
+              <tr><td><kbd>ALT + Z</kbd></td><td>Switch Vietnamese / English input (<code>fcitx5-bamboo</code>)</td><td><span class="kb-cat">INPUT</span></td></tr>
+              <tr><td><kbd>SUPER + F1</kbd></td><td>Toggle pure Game Passthrough (releases all desktop binds)</td><td><span class="kb-cat">GAMING</span></td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- Touchpad Gestures -->
       <section class="doc-section" id="gestures">
-        <div class="kicker">Touchpad</div>
+        <div class="sec-index" style="padding:0;margin-bottom:10px">03 <span>// TOUCHPAD</span></div>
         <h2>Native 3-Finger Gestures</h2>
         <div style="overflow-x:auto">
           <table class="kb-table">
@@ -163,22 +163,21 @@
         </div>
       </section>
 
-      <!-- Theme CLI & IPC -->
       <section class="doc-section" id="ipc">
-        <div class="kicker">CLI &amp; IPC</div>
+        <div class="sec-index" style="padding:0;margin-bottom:10px">04 <span>// CLI &amp; IPC</span></div>
         <h2>Theme Controller &amp; Quickshell IPC</h2>
-        <p>Everything in the shell is scriptable from the terminal via <code>theme</code> (defined in <code>~/.zshrc</code>) and <code>qs ipc call</code>.</p>
-        <div class="term-card" style="margin-bottom:0">
-          <div class="term-bar">
-            <span class="term-dots"><i></i><i></i><i></i></span>
+        <p>Scriptable from the terminal via <code>theme</code> (defined in <code>~/.zshrc</code>) and <code>qs ipc call</code>.</p>
+        <div class="term-box" style="margin-bottom:0">
+          <div class="term-head">
             <span>theme &amp; qs ipc</span>
-            <button class="copy-btn" type="button" data-copy="theme list&#10;theme preset catppuccin-mocha&#10;theme toggle&#10;qs ipc call audiowave toggle">Copy</button>
+            <button class="copy-btn" type="button" data-copy="theme list&#10;theme preset catppuccin-mocha&#10;theme toggle&#10;qs ipc call opacity open">COPY</button>
           </div>
           <div class="term-body">
             <div class="term-line"><span class="term-prompt">$</span>theme list                    # list all 27 built-in presets</div>
             <div class="term-line"><span class="term-prompt">$</span>theme preset catppuccin-mocha # apply preset + sync GTK/kitty/cursor</div>
             <div class="term-line"><span class="term-prompt">$</span>theme auto                    # extract palette from current wallpaper</div>
             <div class="term-line"><span class="term-prompt">$</span>theme toggle                  # flip dark / light mode</div>
+            <div class="term-line"><span class="term-prompt">$</span>qs ipc call opacity open      # open minimal bottom opacity pill</div>
             <div class="term-line"><span class="term-prompt">$</span>qs ipc call audiowave toggle  # toggle top/bottom cava AudioWave</div>
           </div>
         </div>
@@ -186,14 +185,17 @@
     </div>
   </main>
 
-  <footer class="wrap foot">
-    <nav class="dock" aria-label="Footer links">
-      <a class="dock-item" href="index.html" aria-label="Home"><span class="tip">Home</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
-      <a class="dock-item" href="tour.html" aria-label="Tour"><span class="tip">Tour</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></a>
-      <a class="dock-item" href="docs.html" aria-label="Keybinds"><span class="tip">Keybinds &amp; Docs</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></a>
-      <a class="dock-item" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener" aria-label="GitHub"><span class="tip">Source on GitHub</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></a>
-    </nav>
-    <p class="foot-meta">Hyprland lilzieus 0.57.2 · Built on Quickshell for Ubuntu 26.04 x86_64</p>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>HYPRLAND LILZIEUS 0.57.2 // UBUNTU 26.04 X86_64</span>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Overview</a>
+        <a href="tour.html">Tour</a>
+        <a href="docs.html">Keybinds &amp; Docs</a>
+        <a href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <span>BUILT ON QUICKSHELL</span>
+    </div>
   </footer>
 
   <script src="app.js"></script>

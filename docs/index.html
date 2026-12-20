@@ -3,570 +3,370 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hyprland lilzieus — A complete Quickshell desktop for Ubuntu 26.04</title>
-  <meta name="description" content="Hyprland 0.57.2 + Quickshell prebuilt desktop for Ubuntu 26.04 x86_64: Dynamic Island with Live Lyrics, Dynamic Cursors, 74 wallpapers (55 PNG + 19 Live MP4), AudioWave, and 27 themes." />
+  <title>HYPRLAND LILZIEUS — Prebuilt Quickshell Desktop for Ubuntu 26.04</title>
+  <meta name="description" content="Hyprland 0.57.2 + Quickshell prebuilt desktop for Ubuntu 26.04 x86_64: Dynamic Island with Live Lyrics, Dynamic Cursors, 74 wallpapers (55 PNG + 19 Live MP4), Minimal Opacity Pill, AudioWave, and 27 themes." />
   <link rel="preload" href="assets/fonts/GoogleSansFlex.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="preload" href="assets/fonts/LucidPoster.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="assets/fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Floating 3-cluster Top Bar -->
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand-btn" href="index.html" aria-label="lilzieus home">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 18 12 4l7 14-7-3.5L5 18Z"/>
-        </svg>
+  <!-- Sticky Full-Width Architectural Header -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 12 4l7 14-7-3.5L5 18Z"/></svg>
+        </span>
+        <span>LILZIEUS</span>
+        <span class="brand-ver">0.57.2</span>
       </a>
 
-      <nav class="nav-pill" aria-label="Pages">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="tour.html">Tour</a>
+      <nav class="main-nav" aria-label="Pages">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="tour.html">Tour (11)</a>
         <a href="docs.html">Keybinds &amp; Docs</a>
         <a href="#install">Install</a>
       </nav>
 
-      <div class="util-pill">
-        <a class="util-btn" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-          <span data-gh-stars>GitHub</span>
+      <div class="header-tools">
+        <a class="tool-btn" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <span data-gh-stars>GITHUB</span>
         </a>
-        <button class="util-btn icon-only" id="pal-toggle" type="button" aria-label="Palette switcher" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg>
+        <button class="tool-btn icon-only" id="pal-toggle" type="button" aria-label="Palette switcher" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg>
         </button>
-        <button class="util-btn icon-only" id="mode-toggle" type="button" aria-label="Toggle theme"></button>
-        <a class="ver-pill" href="https://github.com/lilzieusrye/hyprland-lilzieus/commits/main" target="_blank" rel="noopener">0.57.2</a>
-        <button class="util-btn icon-only mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Pages" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <button class="tool-btn icon-only" id="mode-toggle" type="button" aria-label="Toggle theme"></button>
+        <button class="tool-btn icon-only mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Pages" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
 
-        <!-- Palette Popover -->
-        <div class="popover" id="pal-popover" role="dialog" aria-label="Theme and palette">
-          <div class="pop-title">Appearance</div>
-          <div class="seg-toggle">
-            <button type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
+        <div class="popover" id="pal-popover" role="dialog" aria-label="Appearance and palette">
+          <div class="pop-label">Mode</div>
+          <div class="seg-row">
+            <button type="button" data-set-theme="dark" aria-pressed="true">DARK</button>
+            <button type="button" data-set-theme="light" aria-pressed="false">LIGHT</button>
           </div>
-          <div class="pop-title">Palette</div>
+          <div class="pop-label">Palette</div>
           <div class="pop-palettes" id="pop-palettes"></div>
         </div>
 
-        <!-- Mobile Drawer -->
         <div class="popover mobile-drawer" id="mobile-popover">
-          <a href="index.html" aria-current="page">Home</a>
-          <a href="tour.html">Tour (11 Shots)</a>
-          <a href="docs.html">Keybinds &amp; Docs</a>
-          <a href="#install">Install</a>
+          <a href="index.html" aria-current="page">01 / Overview</a>
+          <a href="tour.html">02 / Tour (11 Shots)</a>
+          <a href="docs.html">03 / Keybinds &amp; Docs</a>
+          <a href="#install">04 / Install</a>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- Live Telemetry Instrument Bar -->
+  <div class="telemetry-bar" aria-label="Live session telemetry">
+    <div class="wrap telemetry-inner">
+      <div class="tele-group">
+        <span class="tele-item"><span class="tele-dot"></span><span>SESSION</span><span class="tele-val">HYPRLAND 0.57.2</span></span>
+        <span class="tele-item"><span>TARGET</span><span class="tele-val">UBUNTU 26.04 X86_64</span></span>
+        <span class="tele-item"><span>PACK</span><span class="tele-val">74 WALLS · 27 THEMES · 0% GNOME TOUCHED</span></span>
+      </div>
+      <div class="tele-group">
+        <span class="tele-item"><span id="tele-date">SUN, 20 DEC 2026</span></span>
+        <span class="tele-item"><span class="tele-val" id="tele-clock">18:48:00</span></span>
+        <span class="tele-item">
+          <span class="tele-progress"><i id="tele-bar"></i></span>
+          <span id="tele-pct">78%</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <main>
     <!-- Hero -->
-    <section class="wrap hero">
-      <div>
-        <a class="release-pill" href="#install">
-          <span class="release-tag">v0.57.2</span>
-          <span>Ubuntu 26.04 prebuilt · isolated from GNOME →</span>
-        </a>
-        <h1 class="display">
-          <span class="ht-line">lilzieus is your</span>
-          <span class="ht-cycle" id="hero-cycle"><span class="ht-word in">whole desktop.</span></span>
-        </h1>
-        <p class="lede">
-          A self-contained Hyprland 0.57.2 &amp; Quickshell environment for Ubuntu 26.04 x86_64: floating top bar, horizontal Dynamic Island with Live Synced Lyrics, dynamic vector cursor theme, 74 wallpapers (55 PNG + 19 live MP4), and 27 palettes coloured automatically by your wallpaper.
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#install">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Install lilzieus
-          </a>
-          <a class="btn btn-tonal" href="tour.html">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-            Tour (11 shots)
-          </a>
-          <a class="btn btn-tonal" href="docs.html">Keybinds</a>
-        </div>
-      </div>
-
-      <!-- Live Desktop Widget Cluster -->
-      <div class="widgets" aria-label="Live desktop widgets preview">
-        <div class="w-card w-clock">
-          <div class="poster-digits" aria-live="off">
-            <span id="w-hour">18</span>
-            <span id="w-min">30</span>
-          </div>
-          <div class="w-clock-meta">
-            <span>HYPRLAND 0.57.2</span>
-            <span id="w-date-line">18:30:00</span>
-          </div>
-        </div>
-
-        <div class="w-card w-today">
-          <span class="dow" id="w-dow">Sunday</span>
-          <span class="dom" id="w-dom">20</span>
-          <span class="mon" id="w-mon">December 2026</span>
-        </div>
-
-        <div class="w-card w-day">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 68 68">
-              <circle class="ring-bg" cx="34" cy="34" r="28"></circle>
-              <circle class="ring-fg" id="w-ring-fg" cx="34" cy="34" r="28"></circle>
-            </svg>
-            <span class="ring-pct" id="w-ring-pct">77%</span>
-          </div>
-          <div class="w-day-info">
-            <strong>Day progress</strong>
-            <span id="w-ring-left">5h 30m left today</span>
-          </div>
-        </div>
-
-        <div class="w-card w-stats">
-          <span class="stat-chip"><b>74</b> Wallpapers (19 MP4)</span>
-          <span class="stat-chip"><b>27</b> Presets + Matugen</span>
-          <span class="stat-chip"><b>0%</b> GNOME touched</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Hero Showcase Figure -->
-    <section class="wrap hero-shot" data-rise>
-      <div class="shot-frame" data-open-lb="0" role="button" tabindex="0" aria-label="Open full-screen desktop screenshot">
-        <img src="assets/screenshots/01-desktop.webp" alt="Hyprland lilzieus desktop with floating top bar and AudioWave visualizer" width="1920" height="1080" />
-        <span class="shot-badge">Click to zoom · 1 / 11</span>
-      </div>
-    </section>
-
-    <!-- Ecosystem 3-Column Bento -->
-    <section class="wrap section" id="ecosystem">
-      <div class="sec-head" data-rise>
-        <div class="kicker">The ecosystem</div>
-        <h2>Everything between logging in and logging out.</h2>
-        <p class="lede">Built on Quickshell and Hyprland Lua config. Ships prebuilt binaries for Ubuntu 26.04 with its own isolated GTK3/GTK4/dconf session so GNOME stays untouched.</p>
-      </div>
-
-      <div class="eco">
-        <div class="eco-col" data-rise style="--d:0ms">
-          <h3>The shell <span>06</span></h3>
-          <div class="eco-list">
-            <a class="eco-row" href="tour.html">
-              <span class="eco-ico">▬</span>
-              <span class="eco-row-txt"><strong>Floating Top Bar</strong><span>System metrics, workspaces, hover Wi-Fi &amp; BT</span></span>
-            </a>
-            <a class="eco-row" href="#apps">
-              <span class="eco-ico">◈</span>
-              <span class="eco-row-txt"><strong>Dynamic Island &amp; Lyrics</strong><span>Hover clock drop-down with lrclib.net sync</span></span>
-            </a>
-            <a class="eco-row" href="#apps">
-              <span class="eco-ico">⌘</span>
-              <span class="eco-row-txt"><strong>Unified Launcher</strong><span>Apps, image clipboard &amp; live theme switcher</span></span>
-            </a>
-            <a class="eco-row" href="#arrange">
-              <span class="eco-ico">⊞</span>
-              <span class="eco-row-txt"><strong>Workspace Overview</strong><span>Fullscreen grid + 3-finger vertical swipe</span></span>
-            </a>
-            <a class="eco-row" href="#apps">
-              <span class="eco-ico">◐</span>
-              <span class="eco-row-txt"><strong>Opacity Switcher</strong><span>Instant per-window frosted transparency</span></span>
-            </a>
-            <a class="eco-row" href="tour.html">
-              <span class="eco-ico">🔒</span>
-              <span class="eco-row-txt"><strong>Lock Screen &amp; Hypridle</strong><span>Blurred wallpaper, weather, media &amp; auto-dim</span></span>
-            </a>
-          </div>
-        </div>
-
-        <div class="eco-col" data-rise style="--d:70ms">
-          <h3>Its tools <span>06</span></h3>
-          <div class="eco-list">
-            <a class="eco-row" href="docs.html#keybinds">
-              <span class="eco-ico">✂</span>
-              <span class="eco-row-txt"><strong>Screenshot Suite</strong><span>Region capture, annotate, PinBoard &amp; GIF</span></span>
-            </a>
-            <a class="eco-row" href="#arrange">
-              <span class="eco-ico">▤</span>
-              <span class="eco-row-txt"><strong>HyprQuickPaper</strong><span>3D carousel for 55 PNGs &amp; 19 live MP4s</span></span>
-            </a>
-            <a class="eco-row" href="#arrange">
-              <span class="eco-ico">⚙</span>
-              <span class="eco-row-txt"><strong>Settings Center</strong><span>Blur, gaps, keybind recorder &amp; power profiles</span></span>
-            </a>
-            <a class="eco-row" href="docs.html#keybinds">
-              <span class="eco-ico">☀</span>
-              <span class="eco-row-txt"><strong>Smart Brightness &amp; Night Light</strong><span>brightnessctl + DDC/CI + hyprsunset CTM</span></span>
-            </a>
-            <a class="eco-row" href="docs.html#keybinds">
-              <span class="eco-ico">⇹</span>
-              <span class="eco-row-txt"><strong>Dwindle &amp; Scrolling Layout</strong><span>One-key Niri-style column layout toggle</span></span>
-            </a>
-            <a class="eco-row" href="docs.html#keybinds">
-              <span class="eco-ico">🎮</span>
-              <span class="eco-row-txt"><strong>Pure Game Passthrough</strong><span>SUPER+F1 pauses fcitx5, cava, mpvpaper &amp; binds</span></span>
-            </a>
-          </div>
-        </div>
-
-        <div class="eco-col" data-rise style="--d:140ms">
-          <h3>Its look <span>06</span></h3>
-          <div class="eco-list">
-            <a class="eco-row" href="#palette">
-              <span class="eco-ico">●</span>
-              <span class="eco-row-txt"><strong>Matugen + 27 Presets</strong><span>Recolours shell, GTK, kitty, rofi, btop &amp; icons</span></span>
-            </a>
-            <a class="eco-row" href="#palette">
-              <span class="eco-ico">➤</span>
-              <span class="eco-row-txt"><strong>Lilzieus-Obsidian Cursor</strong><span>Vector Hyprcursor crossfading smoothly to theme</span></span>
-            </a>
-            <a class="eco-row" href="docs.html#install">
-              <span class="eco-ico">↻</span>
-              <span class="eco-row-txt"><strong>Dynamic Cursors Plugin</strong><span>Rotates on movement &amp; scales up on shake</span></span>
-            </a>
-            <a class="eco-row" href="tour.html">
-              <span class="eco-ico">ılı</span>
-              <span class="eco-row-txt"><strong>Top / Bottom AudioWave</strong><span>Stereo cava spectrum with 0% idle CPU</span></span>
-            </a>
-            <a class="eco-row" href="#sounds">
-              <span class="eco-ico">♪</span>
-              <span class="eco-row-txt"><strong>Sounds of Its Own</strong><span>Synthesised bells, plucks &amp; system feedback</span></span>
-            </a>
-            <a class="eco-row" href="#apps">
-              <span class="eco-ico">❯_</span>
-              <span class="eco-row-txt"><strong>Kitty · Zsh · Starship</strong><span>Neovide cursor trail, eza, fastfetch &amp; pastel tools</span></span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature Split Showcases -->
-    <section class="wrap section" id="apps">
-      <div class="sec-head" data-rise>
-        <div class="kicker">Built right in</div>
-        <h2>Drawn by the shell, synced to your wallpaper.</h2>
-      </div>
-
-      <div class="feature-stack">
-        <!-- Split 1: Dynamic Island -->
-        <article class="feature-split" data-rise>
-          <div class="feature-copy">
-            <h3>Dynamic Island &amp; Live Lyrics</h3>
-            <p>Hover the top bar clock or press <kbd>SUPER + N</kbd> to unfurl a wide horizontal control centre with live calendar, quick toggles (Wi-Fi, Bluetooth, DND, Game Mode, Hyprsunset Night Light, Dark/Light), grouped notifications, and real-time synced lyrics fetched from <code>lrclib.net</code> with automatic YouTube MV intro offset via SponsorBlock.</p>
-            <div class="chip-row">
-              <span class="mini-chip">SUPER + N</span>
-              <span class="mini-chip">lrclib.net</span>
-              <span class="mini-chip">SponsorBlock sync</span>
-              <span class="mini-chip">hyprsunset CTM</span>
-            </div>
-          </div>
-          <div class="shot-frame" data-open-lb="2">
-            <img src="assets/screenshots/05-sidepanel.webp" alt="Dynamic Island with calendar, notifications and media controls" loading="lazy" />
-          </div>
-        </article>
-
-        <!-- Split 2: Launcher & Theme Picker (with interactive tab toggle) -->
-        <article class="feature-split flip" data-rise>
-          <div class="feature-copy">
-            <div class="tab-switch" role="group" aria-label="Switch launcher view">
-              <button type="button" data-tab-target="launcher-preview" data-src="assets/screenshots/03-launcher.webp" aria-pressed="true">1 · Apps</button>
-              <button type="button" data-tab-target="launcher-preview" data-src="assets/screenshots/04-theme-picker.webp" aria-pressed="false">3 · Themes</button>
-            </div>
-            <h3>Launcher, Clipboard &amp; 27 Themes</h3>
-            <p>One snappy Quickshell overlay for launching apps, focusing open windows across workspaces, browsing clipboard history with image previews (<kbd>SUPER + V</kbd>), and flipping between Matugen auto-colours or 27 curated presets without restarting anything.</p>
-            <div class="chip-row">
-              <span class="mini-chip">SUPER + A</span>
-              <span class="mini-chip">SUPER + V</span>
-              <span class="mini-chip">27 presets</span>
-              <span class="mini-chip">Matugen auto</span>
-            </div>
-          </div>
-          <div class="shot-frame" data-open-lb="3">
-            <img id="launcher-preview" src="assets/screenshots/03-launcher.webp" alt="Quickshell App Launcher and Theme Switcher" loading="lazy" />
-          </div>
-        </article>
-
-        <!-- Split 3: Terminal Rice & Opacity -->
-        <article class="feature-split" data-rise>
-          <div class="feature-copy">
-            <div class="tab-switch" role="group" aria-label="Switch terminal view">
-              <button type="button" data-tab-target="term-preview" data-src="assets/screenshots/02-terminal.webp" aria-pressed="true">Tiled Rice</button>
-              <button type="button" data-tab-target="term-preview" data-src="assets/screenshots/09-opacity.webp" aria-pressed="false">Opacity Switcher</button>
-            </div>
-            <h3>Terminal Stack &amp; Live Opacity</h3>
-            <p><code>kitty</code> on native Wayland with Neovide-style cursor trail, <code>zsh</code> + Obsidian <code>starship</code> prompt, <code>fastfetch</code> rendering your active wallpaper thumbnail, plus pastel-matched <code>btop</code>, <code>cava</code>, and <code>cmatrix</code>. Hit <kbd>SUPER + O</kbd> any time to dial per-window opacity smoothly.</p>
-            <div class="chip-row">
-              <span class="mini-chip">SUPER + T</span>
-              <span class="mini-chip">SUPER + R (Scratchpad)</span>
-              <span class="mini-chip">SUPER + O</span>
-            </div>
-          </div>
-          <div class="shot-frame" data-open-lb="1">
-            <img id="term-preview" src="assets/screenshots/02-terminal.webp" alt="Tiled kitty terminal with btop, cmatrix, cava and fastfetch" loading="lazy" />
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 2x2 Showcase Grid -->
-    <section class="wrap section" id="arrange">
-      <div class="sec-head" data-rise>
-        <div class="kicker">Yours to arrange</div>
-        <h2>Visual control over every pixel and shortcut.</h2>
-      </div>
-
-      <div class="grid-2">
-        <figure class="fig-card" data-open-lb="7" data-rise style="--d:0ms">
-          <img src="assets/screenshots/08-wallpapers.webp" alt="HyprQuickPaper wallpaper carousel" loading="lazy" />
-          <figcaption><strong>HyprQuickPaper (55 PNG + 19 Live MP4)</strong><span>SUPER + W</span></figcaption>
-        </figure>
-        <figure class="fig-card" data-open-lb="5" data-rise style="--d:70ms">
-          <img src="assets/screenshots/06-settings.webp" alt="Quickshell Settings Appearance and Game Mode" loading="lazy" />
-          <figcaption><strong>Settings — Appearance, Blur &amp; Game Mode</strong><span>SUPER + S</span></figcaption>
-        </figure>
-        <figure class="fig-card" data-open-lb="6" data-rise style="--d:110ms">
-          <img src="assets/screenshots/07-settings-keybinds.webp" alt="Interactive Keybinds Editor" loading="lazy" />
-          <figcaption><strong>Live Keybinds Recorder &amp; Custom Chords</strong><span>Settings → Keybinds</span></figcaption>
-        </figure>
-        <figure class="fig-card" data-open-lb="9" data-rise style="--d:160ms">
-          <img src="assets/screenshots/10-overview.webp" alt="Fullscreen Workspace Overview" loading="lazy" />
-          <figcaption><strong>Workspace Overview &amp; 3-Finger Swipe</strong><span>SUPER + G</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Interactive Real Sound Pads -->
-    <section class="wrap section" id="sounds">
-      <div class="sec-head" data-rise>
-        <div class="kicker">Sounds of its own</div>
-        <h2>Hear it.</h2>
-        <p class="lede">Every feedback cue is synthesised in one key and loudness. Click any pad below to play the exact <code>.oga</code> audio files bundled in the shell.</p>
-      </div>
-
-      <div class="sound-box" data-rise>
-        <div class="sound-group">
-          <div class="sound-group-title">Notifications</div>
-          <div class="pads">
-            <button class="pad" type="button" data-sound="glint">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 3l6 8 10-2 2 10 8 6-5 9 5 9-8 6-2 10-10-2-6 8-6-8-10 2-2-10-8-6 5-9-5-9 8-6 2-10 10 2z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg>
-              </div>
-              <span>Glint</span>
-            </button>
-            <button class="pad" type="button" data-sound="pulse">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="22"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg>
-              </div>
-              <span>Pulse</span>
-            </button>
-            <button class="pad" type="button" data-sound="chime">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 4c9 0 11 7 18 11s11 7 11 17-5 13-11 17-9 11-18 11-11-7-18-11S3 42 3 32s5-13 11-17S23 4 32 4Z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              </div>
-              <span>Chime</span>
-            </button>
-            <button class="pad" type="button" data-sound="tap">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-              </div>
-              <span>Tap</span>
-            </button>
-            <button class="pad" type="button" data-sound="orbit">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 4l9 6 11 1 3 10 7 9-5 10 2 11-10 4-9 6-9-6-10-4 2-11-5-10 7-9 3-10 11-1z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/></svg>
-              </div>
-              <span>Orbit</span>
-            </button>
-            <button class="pad" type="button" data-sound="halo">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" rx="16" transform="rotate(15 32 32)"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
-              </div>
-              <span>Halo</span>
-            </button>
-            <button class="pad" type="button" data-sound="beacon">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 3 41 11 53 11 53 23 61 32 53 41 53 53 41 53 32 61 23 53 11 53 11 41 3 32 11 23 11 11 23 11z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-              </div>
-              <span>Beacon</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="sound-group">
-          <div class="sound-group-title">The system</div>
-          <div class="pads">
-            <button class="pad" type="button" data-sound="usb-in">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="18"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v16m0-16-3 3m3-3 3 3M6 12v3a6 6 0 0 0 12 0v-3"/></svg>
-              </div>
-              <span>USB in</span>
-            </button>
-            <button class="pad" type="button" data-sound="power-in">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </div>
-              <span>Charging</span>
-            </button>
-            <button class="pad" type="button" data-sound="charged">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 4c9 0 11 7 18 11s11 7 11 17-5 13-11 17-9 11-18 11-11-7-18-11S3 42 3 32s5-13 11-17S23 4 32 4Z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="m7 12 2 2 4-4"/></svg>
-              </div>
-              <span>Charged</span>
-            </button>
-            <button class="pad" type="button" data-sound="capture">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="24"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-              </div>
-              <span>Screenshot</span>
-            </button>
-            <button class="pad" type="button" data-sound="camera-on">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 3l6 8 10-2 2 10 8 6-5 9 5 9-8 6-2 10-10-2-6 8-6-8-10 2-2-10-8-6 5-9-5-9 8-6 2-10 10 2z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-              </div>
-              <span>Camera</span>
-            </button>
-            <button class="pad" type="button" data-sound="bt-in">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" rx="16" transform="rotate(15 32 32)"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
-              </div>
-              <span>Bluetooth</span>
-            </button>
-            <button class="pad" type="button" data-sound="reminder">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-              </div>
-              <span>Reminder</span>
-            </button>
-            <button class="pad" type="button" data-sound="alarm">
-              <div class="pad-shape">
-                <svg class="bg-blob" viewBox="0 0 64 64"><path d="M32 3 41 11 53 11 53 23 61 32 53 41 53 53 41 53 32 61 23 53 11 53 11 41 3 32 11 23 11 11 23 11z"/></svg>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6m20 0-3-3"/></svg>
-              </div>
-              <span>Alarm</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Colour / Live Palette Switcher -->
-    <section class="wrap section" id="palette">
-      <div class="sec-head" data-rise>
-        <div class="kicker">Colour</div>
-        <h2>Wear any palette.</h2>
-        <p class="lede"><code>theme.py</code> builds a full semantic palette from your wallpaper via Matugen — or wears any of 27 fixed presets in dark or light — and propagates it to Quickshell, GTK3/4, Kitty, Rofi, Btop, Cava, folder icons, and your vector cursor. Pick one below and this page wears it live. Click any swatch to copy.</p>
-      </div>
-
-      <div class="palette-grid" data-rise>
-        <div class="pal-cards" id="palette-cards"></div>
-        <div class="roles" id="role-swatches"></div>
-      </div>
-    </section>
-
-    <!-- Closing Band: Quick Keybinds + Three Commands Install -->
-    <section class="wrap section" id="install">
-      <div class="closing-grid">
-        <div class="panel-card" data-rise>
+    <section class="hero-band">
+      <div class="wrap hero">
+        <div class="hero-top">
           <div>
-            <div class="kicker">Muscle memory</div>
-            <h2>Essential keybinds.</h2>
-            <div class="kb-mini">
-              <div class="kb-mini-row"><span>Terminal / Scratchpad</span><kbd>SUPER + T / R</kbd></div>
-              <div class="kb-mini-row"><span>Launcher (Apps · Clip · Theme)</span><kbd>SUPER + A</kbd></div>
-              <div class="kb-mini-row"><span>Dynamic Island &amp; Lyrics</span><kbd>SUPER + N</kbd></div>
-              <div class="kb-mini-row"><span>Wallpaper &amp; Live MP4 Picker</span><kbd>SUPER + W</kbd></div>
-              <div class="kb-mini-row"><span>Screenshot / Record / GIF</span><kbd>SUPER + SHIFT + S</kbd></div>
-              <div class="kb-mini-row"><span>Vietnamese IME (Bamboo) / Game Mode</span><kbd>ALT + Z / SUPER + F1</kbd></div>
-            </div>
+            <div class="eyebrow">PREBUILT QUICKSHELL DESKTOP · ISOLATED SESSION</div>
+            <h1 class="hero-title">
+              lilzieus is your<br />
+              <span class="hero-cycle-wrap" id="hero-cycle">whole desktop.</span>
+            </h1>
           </div>
-          <div class="link-row">
-            <a href="docs.html#keybinds">See all 25+ keybinds &amp; gestures →</a>
+
+          <div class="hero-aside">
+            <p class="hero-lede">
+              A self-contained Hyprland 0.57.2 &amp; Quickshell environment for Ubuntu 26.04 x86_64: floating top bar, horizontal Dynamic Island with Live Synced Lyrics, dynamic vector cursor theme, minimal bottom opacity pill, 74 wallpapers (55 PNG + 19 live MP4), and 27 palettes coloured automatically by your wallpaper.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#install">INSTALL — 3 CMDS</a>
+              <a class="btn btn-outline" href="tour.html">TOUR (11 SHOTS)</a>
+              <a class="btn btn-outline" href="docs.html">KEYBINDS</a>
+            </div>
           </div>
         </div>
 
-        <div class="panel-card" data-rise style="--d:80ms">
-          <div>
-            <div class="kicker">Ubuntu 26.04 x86_64</div>
-            <h2>Three commands.</h2>
-            <p class="lede" style="margin-top:10px">Installs prebuilt Hyprland 0.57.2, <code>dynamic-cursors.so</code>, Quickshell, fonts, 74 wallpapers, and registers a separate GDM session without touching Ubuntu GNOME.</p>
-            <div class="term-card">
-              <div class="term-bar">
-                <span class="term-dots"><i></i><i></i><i></i></span>
-                <span>kitty — zsh</span>
-                <button class="copy-btn" type="button" data-copy="git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git&#10;cd hyprland-lilzieus&#10;./install.sh">Copy commands</button>
+        <div class="monitor-frame" data-open-lb="0" data-rise>
+          <div class="monitor-chrome">
+            <div class="chrome-left">
+              <span class="chrome-squares"><i></i><i></i><i></i></span>
+              <span>DISPLAY // 01-DESKTOP · FLOATING BAR + TOP AUDIOWAVE</span>
+            </div>
+            <span>1920×1080 · CLICK TO ZOOM ↗</span>
+          </div>
+          <div class="monitor-stage">
+            <img src="assets/screenshots/01-desktop.webp" alt="Hyprland lilzieus desktop with floating top bar and AudioWave visualizer" width="1920" height="1080" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 // Ecosystem Matrix -->
+    <section class="band" id="ecosystem">
+      <div class="wrap">
+        <div class="sec-header" data-rise>
+          <div class="sec-index">01 <span>// ECOSYSTEM</span></div>
+          <div class="sec-title">
+            <h2>Everything between logging in and logging out.</h2>
+            <p>Built on Quickshell and Hyprland Lua config. Ships prebuilt binaries for Ubuntu 26.04 with its own isolated GTK3/GTK4/dconf session so Ubuntu GNOME stays untouched.</p>
+          </div>
+        </div>
+
+        <div class="eco-matrix" data-rise>
+          <div class="eco-col">
+            <div class="eco-col-head">THE SHELL <span>06</span></div>
+            <a class="eco-item" href="tour.html"><span class="eco-num">01</span><div><strong>Floating Top Bar</strong><small>System metrics, workspaces, hover Wi-Fi &amp; Bluetooth popups</small></div></a>
+            <a class="eco-item" href="#modules"><span class="eco-num">02</span><div><strong>Dynamic Island &amp; Lyrics</strong><small>Hover clock drop-down with lrclib.net + SponsorBlock sync</small></div></a>
+            <a class="eco-item" href="#modules"><span class="eco-num">03</span><div><strong>Unified Launcher</strong><small>Apps, image-preview clipboard &amp; live theme switcher</small></div></a>
+            <a class="eco-item" href="#workspace"><span class="eco-num">04</span><div><strong>Workspace Overview</strong><small>Fullscreen grid + 3-finger vertical touchpad swipe</small></div></a>
+            <a class="eco-item" href="#modules"><span class="eco-num">05</span><div><strong>Minimal Opacity Pill</strong><small>Bottom-anchored scrubber &amp; scroll-anywhere window alpha</small></div></a>
+            <a class="eco-item" href="tour.html"><span class="eco-num">06</span><div><strong>Lock Screen &amp; Hypridle</strong><small>Blurred wallpaper, weather, media controls &amp; auto-dim</small></div></a>
+          </div>
+
+          <div class="eco-col">
+            <div class="eco-col-head">ITS TOOLS <span>06</span></div>
+            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">01</span><div><strong>Screenshot Suite</strong><small>Region capture, annotate, floating PinBoard &amp; GIF recorder</small></div></a>
+            <a class="eco-item" href="#workspace"><span class="eco-num">02</span><div><strong>HyprQuickPaper</strong><small>3D strip carousel for 55 PNGs &amp; 19 live VAAPI MP4s</small></div></a>
+            <a class="eco-item" href="#workspace"><span class="eco-num">03</span><div><strong>Settings Center</strong><small>Blur, gaps, interactive keybind recorder &amp; power profiles</small></div></a>
+            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">04</span><div><strong>Smart Brightness &amp; Night Light</strong><small>brightnessctl + external DDC/CI + hyprsunset CTM</small></div></a>
+            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">05</span><div><strong>Dwindle &amp; Scrolling Layout</strong><small>One-key Niri-style column layout toggle (SUPER+SHIFT+L)</small></div></a>
+            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">06</span><div><strong>Pure Game Passthrough</strong><small>SUPER+F1 pauses fcitx5, cava, mpvpaper, cursors &amp; binds</small></div></a>
+          </div>
+
+          <div class="eco-col">
+            <div class="eco-col-head">ITS LOOK <span>06</span></div>
+            <a class="eco-item" href="#palette"><span class="eco-num">01</span><div><strong>Matugen + 27 Presets</strong><small>Recolours shell, GTK, kitty, rofi, btop, cava &amp; folder icons</small></div></a>
+            <a class="eco-item" href="#palette"><span class="eco-num">02</span><div><strong>Lilzieus-Obsidian Cursor</strong><small>Vector Hyprcursor crossfading smoothly to active palette</small></div></a>
+            <a class="eco-item" href="docs.html#install"><span class="eco-num">03</span><div><strong>Dynamic Cursors Plugin</strong><small>Rotates on movement &amp; scales up smoothly on shake</small></div></a>
+            <a class="eco-item" href="tour.html"><span class="eco-num">04</span><div><strong>Top / Bottom AudioWave</strong><small>Stereo cava spectrum with 0% idle CPU &amp; bar-fade mask</small></div></a>
+            <a class="eco-item" href="docs.html#install"><span class="eco-num">05</span><div><strong>Isolated GTK &amp; dconf Session</strong><small>Separate XDG_CONFIG_HOME &amp; DCONF_PROFILE away from GNOME</small></div></a>
+            <a class="eco-item" href="#modules"><span class="eco-num">06</span><div><strong>Kitty · Zsh · Starship</strong><small>Neovide cursor trail, eza, fastfetch preview &amp; pastel tools</small></div></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // Interactive Core Modules Console -->
+    <section class="band" id="modules">
+      <div class="wrap">
+        <div class="sec-header" data-rise>
+          <div class="sec-index">02 <span>// CORE MODULES</span></div>
+          <div class="sec-title">
+            <h2>Drawn by the shell, synced to your wallpaper.</h2>
+            <p>Select a module on the left to inspect its live frame — including the redesigned minimal bottom-pill Opacity Switcher.</p>
+          </div>
+        </div>
+
+        <div class="console-grid" data-rise>
+          <div class="console-tabs" role="tablist" aria-label="Desktop modules">
+            <button class="console-tab" type="button" role="tab" aria-selected="true">
+              <div class="tab-kicker"><span>01</span><span>SUPER + N</span></div>
+              <strong>Dynamic Island &amp; Live Lyrics</strong>
+              <p>Hover the top bar clock for calendar, quick toggles, grouped notifications, and live lrclib.net synced lyrics with SponsorBlock MV intro offset.</p>
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false">
+              <div class="tab-kicker"><span>02</span><span>SUPER + A / V</span></div>
+              <strong>Launcher, Clipboard &amp; 27 Themes</strong>
+              <p>Launch apps, focus open windows across workspaces, browse image clipboard history, and flip presets or Matugen auto-colours live.</p>
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false">
+              <div class="tab-kicker"><span>03</span><span>SUPER + T / R</span></div>
+              <strong>Terminal Stack &amp; Scratchpads</strong>
+              <p>Native Wayland kitty with Neovide cursor trail, zsh + Obsidian starship, fastfetch wallpaper preview, and pastel btop / cava / cmatrix.</p>
+            </button>
+            <button class="console-tab" type="button" role="tab" aria-selected="false">
+              <div class="tab-kicker"><span>04</span><span>SUPER + O</span></div>
+              <strong>Minimal Opacity Pill</strong>
+              <p>Compact bottom-anchored capsule scrubber that never blocks your window. Scroll anywhere on screen (±5%, Shift ±1%) or tap 5 quick presets.</p>
+            </button>
+          </div>
+
+          <div class="console-stage">
+            <div class="stage-toolbar">
+              <div class="stage-meta">
+                <span id="console-label">01 / DYNAMIC ISLAND &amp; LYRICS</span>
               </div>
-              <div class="term-body">
-                <div class="term-line"><span class="term-prompt">~ ❯</span>git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git</div>
-                <div class="term-line"><span class="term-prompt">~ ❯</span>cd hyprland-lilzieus</div>
-                <div class="term-line"><span class="term-prompt">~ ❯</span>./install.sh</div>
-              </div>
+              <div class="stage-subtabs" id="console-subtabs"></div>
+            </div>
+            <div class="stage-viewport" id="console-viewport" data-open-lb="2">
+              <img id="console-img" src="assets/screenshots/05-sidepanel.webp" alt="Selected module screenshot" loading="lazy" />
+            </div>
+            <div class="stage-foot">
+              <div class="tag-row" id="console-tags"></div>
+              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-3)">CLICK FRAME TO ZOOM ↗</span>
             </div>
           </div>
-          <div class="link-row">
-            <a href="docs.html#install">Read the install &amp; uninstall guide →</a>
-            <a href="tour.html">Take the full tour →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // Workspace Plates -->
+    <section class="band" id="workspace">
+      <div class="wrap">
+        <div class="sec-header" data-rise>
+          <div class="sec-index">03 <span>// WORKSPACE</span></div>
+          <div class="sec-title">
+            <h2>Visual control over every pixel and shortcut.</h2>
+          </div>
+        </div>
+
+        <div class="plates-grid" data-rise>
+          <figure class="plate" data-open-lb="7">
+            <div class="plate-head"><strong>HyprQuickPaper (55 PNG + 19 Live MP4)</strong><span>SUPER + W</span></div>
+            <div class="plate-img"><img src="assets/screenshots/08-wallpapers.webp" alt="HyprQuickPaper wallpaper carousel" loading="lazy" /></div>
+          </figure>
+          <figure class="plate" data-open-lb="5">
+            <div class="plate-head"><strong>Settings — Appearance, Blur &amp; Game Mode</strong><span>SUPER + S</span></div>
+            <div class="plate-img"><img src="assets/screenshots/06-settings.webp" alt="Quickshell Settings Appearance and Game Mode" loading="lazy" /></div>
+          </figure>
+          <figure class="plate" data-open-lb="6">
+            <div class="plate-head"><strong>Interactive Keybinds Recorder</strong><span>SETTINGS → KEYBINDS</span></div>
+            <div class="plate-img"><img src="assets/screenshots/07-settings-keybinds.webp" alt="Interactive Keybinds Editor" loading="lazy" /></div>
+          </figure>
+          <figure class="plate" data-open-lb="9">
+            <div class="plate-head"><strong>Workspace Overview &amp; 3-Finger Swipe</strong><span>SUPER + G</span></div>
+            <div class="plate-img"><img src="assets/screenshots/10-overview.webp" alt="Fullscreen Workspace Overview" loading="lazy" /></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // Palette Engine -->
+    <section class="band" id="palette">
+      <div class="wrap">
+        <div class="sec-header" data-rise>
+          <div class="sec-index">04 <span>// PALETTE ENGINE</span></div>
+          <div class="sec-title">
+            <h2>Wear any palette.</h2>
+            <p><code>theme.py</code> builds a full semantic palette from your wallpaper via Matugen — or wears any of 27 fixed presets in dark or light — and propagates it to Quickshell, GTK3/4, Kitty, Rofi, Btop, Cava, folder icons, and your vector cursor. Pick one below and this page wears it live. Click any swatch to copy.</p>
+          </div>
+        </div>
+
+        <div class="palette-instrument" data-rise>
+          <div class="pal-left">
+            <div class="pal-mode-bar">
+              <span>SELECT PRESET (6 OF 27)</span>
+              <div class="stage-subtabs">
+                <button type="button" data-set-theme="dark" aria-pressed="true">DARK</button>
+                <button type="button" data-set-theme="light" aria-pressed="false">LIGHT</button>
+              </div>
+            </div>
+            <div class="pal-list" id="palette-cards"></div>
+          </div>
+
+          <div class="pal-right">
+            <div class="pal-mode-bar">
+              <span>LIVE SEMANTIC TOKENS</span>
+              <span>CLICK TO COPY HEX</span>
+            </div>
+            <div class="swatch-grid" id="role-swatches"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // Keybinds & Deploy -->
+    <section class="band" id="install">
+      <div class="wrap">
+        <div class="sec-header" data-rise>
+          <div class="sec-index">05 <span>// DEPLOY</span></div>
+          <div class="sec-title">
+            <h2>Three commands on Ubuntu 26.04 x86_64.</h2>
+          </div>
+        </div>
+
+        <div class="deploy-grid" data-rise>
+          <div class="deploy-col">
+            <div>
+              <h3>Essential keybinds</h3>
+              <p>Fast defaults in <code>keybinds.lua</code>, fully rebindable in Settings.</p>
+              <div class="kb-compact">
+                <div class="kb-compact-row"><span>Terminal / Scratchpad</span><kbd>SUPER + T / R</kbd></div>
+                <div class="kb-compact-row"><span>Launcher (Apps · Clip · Theme)</span><kbd>SUPER + A</kbd></div>
+                <div class="kb-compact-row"><span>Dynamic Island &amp; Lyrics</span><kbd>SUPER + N</kbd></div>
+                <div class="kb-compact-row"><span>Minimal Opacity Pill</span><kbd>SUPER + O</kbd></div>
+                <div class="kb-compact-row"><span>Wallpaper &amp; Live MP4 Picker</span><kbd>SUPER + W</kbd></div>
+                <div class="kb-compact-row"><span>Screenshot / Record / GIF</span><kbd>SUPER + SHIFT + S</kbd></div>
+                <div class="kb-compact-row"><span>Vietnamese (Bamboo) / Game Mode</span><kbd>ALT + Z / SUPER + F1</kbd></div>
+              </div>
+            </div>
+            <div class="inline-links">
+              <a href="docs.html#keybinds">ALL 33 KEYBINDS &amp; GESTURES →</a>
+            </div>
+          </div>
+
+          <div class="deploy-col">
+            <div>
+              <h3>Install &amp; boot into Hyprland</h3>
+              <p>Installs prebuilt Hyprland 0.57.2, <code>dynamic-cursors.so</code>, Quickshell, fonts, 74 wallpapers, and registers a separate GDM session without modifying GNOME.</p>
+              <div class="term-box">
+                <div class="term-head">
+                  <span>kitty — zsh</span>
+                  <button class="copy-btn" type="button" data-copy="git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git&#10;cd hyprland-lilzieus&#10;./install.sh">COPY</button>
+                </div>
+                <div class="term-body">
+                  <div class="term-line"><span class="term-prompt">$</span>git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git</div>
+                  <div class="term-line"><span class="term-prompt">$</span>cd hyprland-lilzieus</div>
+                  <div class="term-line"><span class="term-prompt">$</span>./install.sh</div>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;margin-bottom:16px">Log out → click the bottom-right gear icon on GDM → choose <strong>Hyprland lilzieus (0.57.2)</strong>.</p>
+            </div>
+            <div class="inline-links">
+              <a href="docs.html#install">INSTALL &amp; UNINSTALL DOCS →</a>
+              <a href="tour.html">VIEW ALL 11 SHOTS →</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Floating Dock Footer -->
-  <footer class="wrap foot">
-    <nav class="dock" aria-label="Footer links">
-      <a class="dock-item" href="index.html" aria-label="Home">
-        <span class="tip">Home</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      </a>
-      <a class="dock-item" href="tour.html" aria-label="Tour">
-        <span class="tip">Tour (11 shots)</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-      </a>
-      <a class="dock-item" href="docs.html" aria-label="Keybinds and Docs">
-        <span class="tip">Keybinds &amp; Docs</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-      </a>
-      <a class="dock-item" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener" aria-label="GitHub Source">
-        <span class="tip">Source on GitHub</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      </a>
-      <a class="dock-item" href="https://github.com/lilzieusrye/hyprland-lilzieus/releases" target="_blank" rel="noopener" aria-label="Releases">
-        <span class="tip">Releases</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-      </a>
-      <a class="dock-item" href="https://github.com/lilzieusrye/hyprland-lilzieus/issues" target="_blank" rel="noopener" aria-label="Issues">
-        <span class="tip">Issues</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </a>
-    </nav>
-    <p class="foot-meta">Hyprland lilzieus 0.57.2 · Built on Quickshell for Ubuntu 26.04 x86_64 · Google Sans Flex &amp; JetBrains Mono</p>
+  <!-- Minimal Architectural Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>HYPRLAND LILZIEUS 0.57.2 // UBUNTU 26.04 X86_64</span>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Overview</a>
+        <a href="tour.html">Tour</a>
+        <a href="docs.html">Keybinds &amp; Docs</a>
+        <a href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/lilzieusrye/hyprland-lilzieus/releases" target="_blank" rel="noopener">Releases</a>
+      </nav>
+      <span>BUILT ON QUICKSHELL</span>
+    </div>
   </footer>
 
-  <!-- Shared Fullscreen Lightbox -->
+  <!-- Lightbox Viewer -->
   <dialog class="viewer" id="lightbox" aria-label="Screenshot viewer">
     <div class="viewer-top">
       <div class="viewer-caption">
         <strong id="lb-title">Desktop</strong>
-        <span id="lb-count">1 of 11</span>
+        <span id="lb-count">01 / 11</span>
       </div>
       <div class="viewer-actions">
-        <button class="viewer-btn" id="lb-prev" type="button">← Prev</button>
-        <button class="viewer-btn" id="lb-next" type="button">Next →</button>
-        <button class="viewer-btn" id="lb-close" type="button">Close</button>
+        <button class="viewer-btn" id="lb-prev" type="button">← PREV</button>
+        <button class="viewer-btn" id="lb-next" type="button">NEXT →</button>
+        <button class="viewer-btn" id="lb-close" type="button">ESC</button>
       </div>
     </div>
     <div class="viewer-stage">
