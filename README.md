@@ -28,6 +28,10 @@
 | --- | --- |
 | ![Overview](assets/screenshots/10-overview.png) | ![Lock Screen](assets/screenshots/11-lockscreen.png) |
 
+| Scratchpads (`kitty` · Text Editor) | Bottom Notch Dock & AudioWave |
+| --- | --- |
+| ![Scratchpads](assets/screenshots/12-scratchpads.png) | ![Dock](assets/screenshots/13-dock.png) |
+
 ## Cài đặt
 
 ```bash

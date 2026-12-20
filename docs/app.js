@@ -173,9 +173,9 @@
     }
   });
 
-  /* ── 2. Hero Cycling Accent Word ──────────────────────────────────── */
-  const cycleEl = document.getElementById("hero-cycle");
-  if (cycleEl) {
+  /* ── 2. Hero Spring Cycling Accent Pill ───────────────────────────── */
+  const cycleWrap = document.getElementById("hero-cycle");
+  if (cycleWrap) {
     const words = [
       "whole desktop.",
       "dynamic island.",
@@ -186,12 +186,26 @@
       "cursor theme.",
     ];
     let idx = 0;
+    const setWidth = (el) => {
+      const w = el.getBoundingClientRect().width;
+      cycleWrap.style.width = `${Math.ceil(w + 40)}px`;
+    };
+    const first = cycleWrap.querySelector(".ht-word");
+    if (first) requestAnimationFrame(() => setWidth(first));
+
     setInterval(() => {
+      const current = cycleWrap.querySelector(".ht-word.in") || cycleWrap.firstElementChild;
       idx = (idx + 1) % words.length;
-      cycleEl.classList.remove("swap");
-      void cycleEl.offsetWidth;
-      cycleEl.textContent = words[idx];
-      cycleEl.classList.add("swap");
+      const next = document.createElement("span");
+      next.className = "ht-word in";
+      next.textContent = words[idx];
+      cycleWrap.appendChild(next);
+      setWidth(next);
+      if (current) {
+        current.classList.remove("in");
+        current.classList.add("out");
+        setTimeout(() => current.remove(), 420);
+      }
     }, 2600);
   }
 
@@ -241,11 +255,14 @@
       ],
     },
     {
-      label: "03 / TERMINAL RICE",
+      label: "03 / TERMINAL & SCRATCHPADS",
       src: "assets/screenshots/02-terminal.webp",
       lbIdx: 1,
-      tags: ["SUPER + T", "SUPER + R (Scratchpad)", "kitty · zsh · starship", "btop · cava · cmatrix"],
-      subtabs: null,
+      tags: ["SUPER + T", "SUPER + R / E (Scratchpads)", "kitty · zsh · starship", "btop · cava · cmatrix"],
+      subtabs: [
+        { label: "TILED RICE", src: "assets/screenshots/02-terminal.webp", lbIdx: 1 },
+        { label: "SCRATCHPADS", src: "assets/screenshots/12-scratchpads.webp", lbIdx: 11 },
+      ],
     },
     {
       label: "04 / MINIMAL OPACITY PILL",
@@ -262,13 +279,22 @@
   const consoleSubtabs = document.getElementById("console-subtabs");
   const consoleViewport = document.getElementById("console-viewport");
 
+  function swapConsoleImg(src) {
+    if (!consoleImg || consoleImg.getAttribute("src") === src) return;
+    consoleImg.classList.add("fading");
+    setTimeout(() => {
+      consoleImg.src = src;
+      requestAnimationFrame(() => consoleImg.classList.remove("fading"));
+    }, 110);
+  }
+
   function selectModule(index) {
     const mod = MODULES[index];
     if (!mod || !consoleImg) return;
     document.querySelectorAll(".console-tab").forEach((t, i) => {
       t.setAttribute("aria-selected", String(i === index));
     });
-    consoleImg.src = mod.src;
+    swapConsoleImg(mod.src);
     consoleLabel.textContent = mod.label;
     consoleViewport.dataset.openLb = String(mod.lbIdx);
     consoleTags.innerHTML = mod.tags.map(t => `<span class="tag">${t}</span>`).join("");
@@ -290,7 +316,7 @@
     const b = e.target.closest("button[data-sub-src]");
     if (!b || !consoleImg) return;
     consoleSubtabs.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    consoleImg.src = b.dataset.subSrc;
+    swapConsoleImg(b.dataset.subSrc);
     consoleViewport.dataset.openLb = b.dataset.subLb;
   });
 
@@ -323,6 +349,8 @@
     { src: "assets/screenshots/09-opacity.webp",           title: "Minimal Bottom-Pill Opacity Switcher" },
     { src: "assets/screenshots/10-overview.webp",          title: "Fullscreen Workspace Overview" },
     { src: "assets/screenshots/11-lockscreen.webp",        title: "Quickshell Lock Screen" },
+    { src: "assets/screenshots/12-scratchpads.webp",       title: "Slide-Down Scratchpads (kitty & Text Editor)" },
+    { src: "assets/screenshots/13-dock.webp",              title: "Bottom Notch Dock & Stereo AudioWave" },
   ];
 
   const dialog = document.getElementById("lightbox");
