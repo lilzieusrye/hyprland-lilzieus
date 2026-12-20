@@ -36,3 +36,8 @@ reload = ["pkill", "-USR2", "-f", "-x", "cava"]
 input  = "~/.config/lilzieus/templates/hypr-colors.lua"
 output = "~/.config/hypr/colors.lua"
 reload = ["hyprctl", "reload"]
+
+[cursor]
+input  = "~/.config/lilzieus/templates/cursor-colors.json"
+output = "~/.cache/lilzieus/cursor-colors.json"
+reload = ["python3", "~/.config/lilzieus/bin/update-cursor.py"]

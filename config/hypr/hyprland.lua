@@ -23,15 +23,16 @@ end
 ---- AUTOSTART ----
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd PATH WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_IM_MODULE QT_IM_MODULES XCURSOR_SIZE HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER")
+    hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd PATH DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_IM_MODULE QT_IM_MODULES XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER && systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal'")
     hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
-    hl.exec_cmd("env -u LD_LIBRARY_PATH ~/.local/bin/hypridle")
+    hl.exec_cmd("sh -c 'pkill -x hypridle 2>/dev/null || true; exec env -u LD_LIBRARY_PATH ~/.local/bin/hypridle'")
     hl.exec_cmd("fcitx5 -d --replace")
     -- hl.exec_cmd("dunst") replaced with quickshell
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- hl.exec_cmd("nm-applet")
     hl.exec_cmd('sh -c \'rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db"; setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1; setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1\'')
     hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("hyprsunset")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
     hl.exec_cmd("~/.config/hypr/scripts/live-wallpaper-pause.sh")
     hl.exec_cmd("QS_ICON_THEME=Papirus qs")
@@ -44,9 +45,12 @@ end)
 hl.env("XMODIFIERS", "")
 hl.env("QT_IM_MODULE", "fcitx")
 hl.env("QT_IM_MODULES", "wayland;fcitx")
-hl.env("XCURSOR_SIZE", "14")
-hl.env("HYPRCURSOR_SIZE", "14")
+hl.env("XCURSOR_THEME", "Lilzieus-Obsidian")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "Lilzieus-Obsidian")
+hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
+hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("BROWSER", browser)
@@ -58,8 +62,8 @@ hl.config({
         kb_layout = "us",
         follow_mouse = 1,
         sensitivity = 0.5,
-        repeat_rate = 38,
-        repeat_delay = 280,
+        repeat_rate = 32,
+        repeat_delay = 320,
         touchpad = {
             natural_scroll = false,
             tap_to_click = true,
@@ -106,6 +110,14 @@ hl.config({
 hl.config({
     master = { new_status = "master" },
 })
+hl.config({
+    scrolling = {
+        column_width = 0.6,
+        explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
+        fullscreen_on_one_column = true,
+        follow_focus = 1,
+    },
+})
 
 -- MISC, RENDER, XWAYLAND & DEBUG
 hl.config({
@@ -120,8 +132,8 @@ hl.config({
         key_press_enables_dpms = true,
     },
     render = {
-        direct_scanout = 0,
-        new_render_scheduling = false,
+        direct_scanout = 2,
+        new_render_scheduling = true,
     },
     xwayland = {
         force_zero_scaling = true,
@@ -168,5 +180,35 @@ do
         bf:close()
         local ok, err = pcall(dofile, border_state)
         if not ok then print("state/border.lua failed: " .. tostring(err)) end
+    end
+
+    -- Dynamic cursors plugin (compiled locally for Hyprland 0.57.2)
+    local dc_so = home .. "/.local/opt/hyprland-0.57.2/plugins/dynamic-cursors.so"
+    local dcf = io.open(dc_so, "r")
+    if dcf then
+        dcf:close()
+        pcall(hl.plugin.load, dc_so)
+        if hl.plugin and hl.plugin.dynamic_cursors then
+            hl.config({
+                plugin = {
+                    dynamic_cursors = {
+                        enabled = true,
+                        mode = "rotate",
+                        threshold = 2,
+                        rotate = {
+                            length = 24,
+                            offset = 0.0,
+                        },
+                        shake = {
+                            enabled = true,
+                            threshold = 6.0,
+                            base = 3.5,
+                            speed = 3.5,
+                            timeout = 1500,
+                        },
+                    },
+                },
+            })
+        end
     end
 end

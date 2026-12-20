@@ -12,6 +12,7 @@ import "sounds"
 
 Scope {
     id: root
+    property var screenshot: null
     readonly property string home: Quickshell.env("HOME")
     // ───────────────────────── Settings (the important ones) ─────────────────────────
     readonly property var numSpec: ({
@@ -532,7 +533,11 @@ Scope {
     // running, it is started again (a few attempts) instead of silently switching off.
     Process {
         id: nightCheck
-        command: ["pgrep", "-x", "gammastep"]
+        command: ["sh", "-c",
+            "if command -v hyprsunset >/dev/null 2>&1; then "
+            + "t=$(hyprctl hyprsunset temperature 2>/dev/null | tr -dc '0-9'); "
+            + "[ -n \"$t\" ] && [ \"$t\" -lt 6000 ]; "
+            + "else pgrep -x gammastep >/dev/null; fi"]
         onExited: function (code) {
             if (nightApplyTimer.running || nightSettleTimer.running) return
             if (code === 0) {
@@ -560,7 +565,7 @@ Scope {
     Timer {
         id: brightApplyTimer
         interval: 60
-        onTriggered: Quickshell.execDetached({ command: ["brightnessctl", "set", Math.round(root.brightness * 100) + "%"] })
+        onTriggered: Quickshell.execDetached({ command: ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "set", String(Math.round(root.brightness * 100))] })
     }
     function setBrightness(pct) {
         brightness = Math.max(0.01, Math.min(1, pct / 100))
@@ -617,16 +622,25 @@ Scope {
                 monitorReapplyTimer.restart()
         }
     }
-    // gammastep: changes are debounced, the apply script runs under flock, kills the old
-    // gammastep and WAITS until it is gone before starting a new one.
+    // hyprsunset (native Hyprland CTM, zero-flicker live IPC) with gammastep fallback
     readonly property string nightScript:
-        "exec 9>/tmp/qa-gammastep.lock; flock 9; "
-        + "pkill -x gammastep; "
-        + "i=0; while pgrep -x gammastep >/dev/null && [ $i -lt 40 ]; do sleep 0.05; i=$((i+1)); done; "
-        + "pkill -9 -x gammastep 2>/dev/null; "
-        + "sleep \"${2:-0.15}\"; "
-        + "[ \"$1\" = off ] && exit 0; "
-        + "setsid -f gammastep -O \"$1\" 9>&- >/dev/null 2>&1"
+        "exec 9>/tmp/qa-night.lock; flock 9; "
+        + "if command -v hyprsunset >/dev/null 2>&1; then "
+        + "  pkill -x gammastep 2>/dev/null || true; "
+        + "  if ! pgrep -x hyprsunset >/dev/null; then "
+        + "    setsid -f hyprsunset 9>&- >/dev/null 2>&1; "
+        + "    i=0; while [ $i -lt 30 ]; do hyprctl hyprsunset temperature >/dev/null 2>&1 && break; sleep 0.05; i=$((i+1)); done; "
+        + "  fi; "
+        + "  if [ \"$1\" = off ]; then hyprctl hyprsunset identity >/dev/null 2>&1; "
+        + "  else hyprctl hyprsunset temperature \"$1\" >/dev/null 2>&1; fi; "
+        + "else "
+        + "  pkill -x gammastep; "
+        + "  i=0; while pgrep -x gammastep >/dev/null && [ $i -lt 40 ]; do sleep 0.05; i=$((i+1)); done; "
+        + "  pkill -9 -x gammastep 2>/dev/null; "
+        + "  sleep \"${2:-0.15}\"; "
+        + "  [ \"$1\" = off ] && exit 0; "
+        + "  setsid -f gammastep -O \"$1\" 9>&- >/dev/null 2>&1; "
+        + "fi"
 
     function applyNight() {
         if (!nightOn && !nightWasOn) return
@@ -667,16 +681,19 @@ Scope {
     }
     property bool gameLoaded: false
     function applyGame() {
-        Quickshell.execDetached(["hyprctl", "eval",
-            "hl.config({ animations = { enabled = false }, "
+        Quickshell.execDetached(["sh", "-c",
+            "hyprctl eval 'hl.config({ animations = { enabled = false }, "
             + "decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } }, "
-            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } })"])
+            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } }); "
+            + "if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = false } } }) end'; "
+            + "bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])
     }
     function setGame(on) {
         gameOn = on
         gameFile.setText(JSON.stringify({ on: on }))
         if (on) applyGame()
-        else Quickshell.execDetached(["hyprctl", "reload"])   // reloads look.lua
+        else Quickshell.execDetached(["sh", "-c",
+            "hyprctl reload && bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])   // reloads look.lua + dynamic-cursors + live wallpaper
     }
     function toggleGame() { setGame(!gameOn) }
 
@@ -1560,6 +1577,112 @@ Scope {
                             y: panel.pad
                             width: panel.width - 2 * panel.pad
                             spacing: root.px(10)
+
+                        // ---- Active Screen Recording Control Bar (auto-hides when idle) ----
+                        Rectangle {
+                            id: recBanner
+                            readonly property bool activeRec: Boolean(root.screenshot && root.screenshot.recording)
+                            visible: activeRec
+                            width: parent.width
+                            height: activeRec ? root.px(40) : 0
+                            radius: Math.max(8, Math.round(root.cornerRadius * 0.55))
+                            color: Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.16)
+                            border.width: 1
+                            border.color: Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.52)
+
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: root.px(12)
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: root.px(9)
+
+                                Rectangle {
+                                    width: root.px(9); height: root.px(9); radius: Math.round(width / 2)
+                                    color: Theme.danger
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    SequentialAnimation on opacity {
+                                        running: recBanner.visible && root.panelOpen
+                                        loops: Animation.Infinite
+                                        NumberAnimation { to: 0.25; duration: 600 }
+                                        NumberAnimation { to: 1.0; duration: 600 }
+                                    }
+                                }
+
+                                Text {
+                                    text: "RECORDING"
+                                    color: Theme.danger
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Math.max(10, Math.round(10 * root.ui))
+                                    font.bold: true
+                                    font.letterSpacing: 0.8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    readonly property int secs: root.screenshot ? root.screenshot.recordElapsed : 0
+                                    readonly property int mm: Math.floor(secs / 60)
+                                    readonly property int ss: secs % 60
+                                    text: (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Math.max(11, Math.round(12 * root.ui))
+                                    font.bold: true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    readonly property string mon: root.screenshot ? root.screenshot.recordScreen : ""
+                                    readonly property string aud: (root.screenshot && root.screenshot.recordAudio) ? "AUDIO" : "MUTE"
+                                    text: (mon !== "" ? "·  " + mon + "  ·  " : "·  ") + aud
+                                    color: Theme.textDim
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Math.max(9, Math.round(10 * root.ui))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+
+                            Rectangle {
+                                id: islandStopBtn
+                                anchors.right: parent.right
+                                anchors.rightMargin: root.px(8)
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: root.px(26)
+                                width: stopBtnRow.implicitWidth + root.px(18)
+                                radius: Math.round(height / 2)
+                                color: islandStopHover.hovered ? Theme.text : Theme.danger
+                                Behavior on color { ColorAnimation { duration: 110 } }
+
+                                Row {
+                                    id: stopBtnRow
+                                    anchors.centerIn: parent
+                                    spacing: root.px(6)
+                                    Rectangle {
+                                        width: root.px(8); height: root.px(8); radius: 2
+                                        color: Theme.bgPanel
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+                                    Text {
+                                        text: "STOP"
+                                        color: Theme.bgPanel
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Math.max(10, Math.round(10 * root.ui))
+                                        font.bold: true
+                                        font.letterSpacing: 0.6
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+                                }
+
+                                HoverHandler { id: islandStopHover }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (root.screenshot) root.screenshot.stopRecord()
+                                        root.closePanel()
+                                    }
+                                }
+                            }
+                        }
 
                         Row {
                             id: mainCol

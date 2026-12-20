@@ -1,0 +1,77 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+format = """
+[](color_bg1)\
+$directory\
+[](fg:color_bg1 bg:color_bg2)\
+$git_branch\
+$git_status\
+[](fg:color_bg2 bg:color_bg3)\
+$python\
+$nodejs\
+$rust\
+$cmd_duration\
+[](fg:color_bg3)\
+$line_break\
+$character"""
+
+add_newline = false
+palette = "obsidian"
+
+[palettes.obsidian]
+color_bg1 = "#232836"
+color_bg2 = "#1a1e29"
+color_bg3 = "#131620"
+color_fg  = "#e6ecf5"
+color_acc = "#94b8ff"
+color_dim = "#8b95a7"
+
+[directory]
+style = "fg:color_fg bg:color_bg1 bold"
+format = "[ 󰉋 $path ]($style)"
+truncation_length = 3
+truncate_to_repo = false
+read_only = " "
+
+[git_branch]
+symbol = "󰘬 "
+style = "fg:color_acc bg:color_bg2"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "fg:color_dim bg:color_bg2"
+format = "([$all_status$ahead_behind ]($style))"
+conflicted = "✘"
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+untracked = "?"
+modified = "!"
+staged = "+"
+stashed = "$"
+
+[python]
+symbol = " "
+style = "fg:color_dim bg:color_bg3"
+format = "[ $symbol$version( \\($virtualenv\\)) ]($style)"
+
+[nodejs]
+symbol = " "
+style = "fg:color_dim bg:color_bg3"
+format = "[ $symbol$version ]($style)"
+
+[rust]
+symbol = " "
+style = "fg:color_dim bg:color_bg3"
+format = "[ $symbol$version ]($style)"
+
+[cmd_duration]
+min_time = 2000
+show_milliseconds = false
+format = "[ 󱎫 $duration ]($style)"
+style = "fg:color_dim bg:color_bg3"
+
+[character]
+success_symbol = "[❯](bold fg:color_acc)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold fg:color_acc)"

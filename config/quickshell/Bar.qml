@@ -17,6 +17,7 @@ Scope {
     id: root
     property var sidePanel: null
     property var connPopup: null
+    property var screenshot: null
     function openConnHover(which, item) {
         if (root.gameMode || !root.connPopup || !item) return;
         const win = item.QsWindow ? item.QsWindow.window : null;
@@ -978,10 +979,7 @@ Scope {
         const next = Math.max(1, Math.min(100, snapStep(Math.round(brightness * 100), step, dir)));
         brightness = next / 100;
         Sounds.feedback("brightness", "brightnessTick", 120);
-        Quickshell.execDetached(["busctl", "call", "org.freedesktop.login1",
-            "/org/freedesktop/login1/session/auto", "org.freedesktop.login1.Session",
-            "SetBrightness", "ssu", "backlight", backlightDevice,
-            String(Math.max(1, Math.round(backlightMax * next / 100)))]);
+        Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "set", String(next)]);
         brightRecheck.restart();
     }
     function toggleNight() { nightOn = !nightOn; qa(["nightToggle"]); }
@@ -2319,7 +2317,7 @@ Component {
                     const flip = cfg.position === "left" || cfg.position === "bottom";
                     const off = root.vertical ? 0 : root.edgeMargin("left");
                     const out = [];
-                    for (const p of [startPanel, midLeftPanel, clockPanel, gameBadge, midRightPanel, endPanel]) {
+                    for (const p of [startPanel, midLeftPanel, clockPanel, recBadge, gameBadge, midRightPanel, endPanel]) {
                         if (!p.visible) continue;
                         const a = Math.round((root.vertical ? p.y : p.x) + off);
                         const b = Math.round(a + (root.vertical ? p.height : p.width));
@@ -2371,7 +2369,7 @@ Component {
                         id: islandHoverTimer
                         interval: 80
                         onTriggered: {
-                            if (root.gameMode || !clockIslandHover.hovered || !root.sidePanel) return;
+                            if (root.gameMode || (!clockIslandHover.hovered && !recBadgeHover.hovered) || !root.sidePanel) return;
                             if (root.connPopup && root.connPopup.panelOpen) root.connPopup.closePanel();
                             const c = clockPanel.mapToItem(bar.contentItem, clockPanel.width / 2, clockPanel.height / 2);
                             const along = Math.round(root.vertical ? c.y : c.x);
@@ -2385,16 +2383,82 @@ Component {
                             if (hovered) {
                                 if (!root.gameMode) islandHoverTimer.restart();
                             } else {
-                                islandHoverTimer.stop();
-                                if (root.sidePanel) root.sidePanel.hoverLeave();
+                                if (!recBadgeHover.hovered) {
+                                    islandHoverTimer.stop();
+                                    if (root.sidePanel) root.sidePanel.hoverLeave();
+                                }
                             }
                         }
                     }
                 }
                 Rectangle {
+                    id: recBadge
+                    readonly property bool activeRec: Boolean(root.screenshot && root.screenshot.recording)
+                    visible: activeRec && !root.vertical
+                    anchors.left: clockPanel.right
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: clockPanel.verticalCenter
+                    height: Math.max(20, root.panelThick - 4)
+                    width: recBadgeRow.implicitWidth + 16
+                    radius: height / 2
+                    color: recBadgeHover.hovered
+                        ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.34)
+                        : Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.22)
+                    border.width: 1
+                    border.color: Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.82)
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    Row {
+                        id: recBadgeRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Rectangle {
+                            width: 7; height: 7; radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.danger
+                            SequentialAnimation on opacity {
+                                running: recBadge.visible
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.25; duration: 600 }
+                                NumberAnimation { to: 1.0; duration: 600 }
+                            }
+                        }
+                        Text {
+                            readonly property int secs: root.screenshot ? root.screenshot.recordElapsed : 0
+                            readonly property int mm: Math.floor(secs / 60)
+                            readonly property int ss: secs % 60
+                            text: "REC " + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.bold: true
+                            font.letterSpacing: 0.5
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+                    HoverHandler {
+                        id: recBadgeHover
+                        onHoveredChanged: {
+                            if (hovered) {
+                                if (!root.gameMode) islandHoverTimer.restart();
+                            } else {
+                                if (!clockIslandHover.hovered) {
+                                    islandHoverTimer.stop();
+                                    if (root.sidePanel) root.sidePanel.hoverLeave();
+                                }
+                            }
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (root.screenshot) root.screenshot.stopRecord()
+                    }
+                }
+                Rectangle {
                     id: gameBadge
                     visible: root.gameMode && !root.vertical
-                    anchors.left: clockPanel.right
+                    anchors.left: recBadge.visible ? recBadge.right : clockPanel.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: clockPanel.verticalCenter
                     height: Math.max(18, root.panelThick - 6)

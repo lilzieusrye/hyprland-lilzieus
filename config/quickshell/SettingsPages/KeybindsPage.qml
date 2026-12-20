@@ -77,9 +77,9 @@ Item {
         { id: "mic",              label: "TOGGLE MIC MUTE",             def: "M" },
         { id: "game_passthrough", label: "GAME PASSTHROUGH",            def: "F12" },
         // noSuper: bound as-is in keybinds.lua, SUPER is not prepended
-        { id: "im_toggle",        label: "SWITCH VIETNAMESE / ENGLISH", def: "CTRL + Space",      noSuper: true },
+        { id: "im_toggle",        label: "SWITCH VIETNAMESE / ENGLISH", def: "ALT + Z",           noSuper: true },
         { id: "shot",             label: "SCREENSHOT (FULL)",           def: "ALT + GRAVE",       noSuper: true },
-        { id: "shot_area",        label: "LUCIDSHOT (SHOT / RECORD)",   def: "SUPER + SHIFT + S", noSuper: true }
+        { id: "shot_area",        label: "SCREENSHOT (SHOT / RECORD)",  def: "SUPER + SHIFT + S", noSuper: true }
     ]
 
     // Fixed binds hardcoded in keybinds.lua & hyprland.lua (display only, not editable)
@@ -92,11 +92,10 @@ Item {
         { id: "fx_ws_prev",   label: "PREVIOUS WORKSPACE",         chord: "ALT + Tab" },
         { id: "fx_mouse",     label: "DRAG / RESIZE (MOUSE)",      chord: "SUPER + LMB / RMB" },
         { id: "fx_zoom",      label: "ZOOM IN / OUT",              chord: "SUPER + SCROLL / NUM +/-" },
-        { id: "fx_print",     label: "LUCIDSHOT (PRINT KEY)",      chord: "Print" },
+        { id: "fx_print",     label: "SCREENSHOT (PRINT KEY)",     chord: "Print" },
         { id: "fx_gest_ws",   label: "TOUCHPAD: WORKSPACE",        chord: "3-FINGER LEFT / RIGHT" },
         { id: "fx_gest_ov",   label: "TOUCHPAD: OVERVIEW",         chord: "3-FINGER UP / DOWN" },
-        { id: "fx_media",     label: "VOLUME / MEDIA / BRIGHTNESS",chord: "XF86 KEYS" },
-        { id: "fx_exit",      label: "EXIT HYPRLAND",              chord: "SUPER + SHIFT + E" }
+        { id: "fx_media",     label: "VOLUME / MEDIA / BRIGHTNESS",chord: "XF86 KEYS" }
     ]
 
     property var bindKeys: ({})

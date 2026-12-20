@@ -25,14 +25,17 @@ Scope {
     property string activeAddr: ""
     property var fullscreenMonitors: ({})
     property bool allMonitorsFullscreen: false
-    property bool gameMode: false
+    property bool gameModeSubmap: false
+    property bool gameModeFile: false
+    readonly property bool gameMode: gameModeSubmap || gameModeFile
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.config/quickshell/state"
     readonly property string cfgPath: stateDir + "/dock.json"
     readonly property string pinsPath: stateDir + "/dock-pins.json"
+    readonly property string gamePath: stateDir + "/gamemode.json"
 
-    // Stereo FFT band count fed to cava (32 L + 32 R, smoothly interpolated to ~112 visual bars)
-    readonly property int desiredBands: 64
+    // Stereo FFT band count fed to cava (20 L + 20 R, smoothly interpolated to ~112 visual bars)
+    readonly property int desiredBands: 40
 
     function stripDesktop(id) {
         return String(id || "").trim().replace(/\.desktop$/i, "");
@@ -394,7 +397,7 @@ Scope {
         function onRawEvent(ev) {
             const n = ev.name;
             if (n === "submap") {
-                suite.gameMode = (String(ev.data || "").trim() === "game");
+                suite.gameModeSubmap = (String(ev.data || "").trim() === "game");
                 return;
             }
             if (n === "openwindow" || n === "closewindow" || n === "activewindow"
@@ -402,6 +405,22 @@ Scope {
                 || n === "workspace" || n === "workspacev2" || n === "focusedmon"
                 || n === "fullscreen" || n === "changefloatingmode") {
                 refreshDebounce.restart();
+            }
+        }
+    }
+
+    // ---- Game Mode state sync (shared with SidePanel & AppearancePage) ----
+    FileView {
+        id: gameModeView
+        path: suite.gamePath
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                suite.gameModeFile = (JSON.parse(text()).on === true);
+            } catch (e) {
+                suite.gameModeFile = false;
             }
         }
     }

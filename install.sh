@@ -49,20 +49,30 @@ APT_PKGS=(
     unzip
     python3
     python3-gi
+    python3-cairo
+    python3-gi-cairo
+    gir1.2-rsvg-2.0
     libnotify-bin
     brightnessctl
+    ddcutil
     playerctl
     pavucontrol
     lm-sensors
     btop
     cava
+    cmatrix
     fastfetch
+    zsh
+    zsh-syntax-highlighting
+    starship
+    eza
     gammastep
     upower
     power-profiles-daemon
     papirus-icon-theme
     imagemagick
     fcitx5
+    fcitx5-bamboo
     fcitx5-unikey
     fcitx5-frontend-gtk3
     fcitx5-frontend-gtk4
@@ -148,8 +158,11 @@ APT_PKGS=(
 
 sudo apt-get update
 sudo apt-get install -y "${APT_PKGS[@]}"
+if getent group i2c >/dev/null 2>&1; then
+    sudo usermod -aG i2c "$USER" >/dev/null 2>&1 || true
+fi
 
-echo "==> [2/7] Cài binary Hyprland 0.57.2, Quickshell và công cụ đi kèm..."
+echo "==> [2/7] Cài binary Hyprland 0.57.2, plugin dynamic-cursors, Quickshell và công cụ đi kèm..."
 mkdir -p "$HOME/.local/bin" "$HOME/.local/opt"
 rm -rf "$HOME/.local/opt/hyprland-0.57.2"
 cp -a "$SCRIPT_DIR/opt/hyprland-0.57.2" "$HOME/.local/opt/hyprland-0.57.2"
@@ -165,15 +178,21 @@ for f in "$HOME/.local/opt/hyprland-0.57.2/lib"/*.so*; do
     fi
 done
 
-for b in awww awww-daemon hypridle matugen mpvpaper mpvpaper-holder hyprland-0.57.2; do
-    install -m 0755 "$SCRIPT_DIR/bin/$b" "$HOME/.local/bin/$b"
+for b in awww awww-daemon hypridle hyprsunset matugen mpvpaper mpvpaper-holder hyprland-0.57.2 brave-browser-stable cmatrix; do
+    if [[ -f "$SCRIPT_DIR/bin/$b" ]]; then
+        install -m 0755 "$SCRIPT_DIR/bin/$b" "$HOME/.local/bin/$b"
+    fi
 done
+if [[ -f "$HOME/.local/bin/hyprsunset" ]] && readelf -h "$HOME/.local/bin/hyprsunset" >/dev/null 2>&1; then
+    patchelf --set-rpath '$ORIGIN/../opt/hyprland-0.57.2/lib' "$HOME/.local/bin/hyprsunset"
+fi
 sudo install -m 0755 "$SCRIPT_DIR/bin/quickshell" /usr/local/bin/quickshell
 sudo ln -sf /usr/local/bin/quickshell /usr/local/bin/qs
 
 echo "==> [3/7] Kiểm tra thư viện động của Hyprland & Quickshell..."
 missing_libs=0
-for check_bin in "$HOME/.local/opt/hyprland-0.57.2/bin/Hyprland" "$HOME/.local/opt/hyprland-0.57.2/bin/hyprctl" /usr/local/bin/quickshell "$HOME/.local/bin/hypridle"; do
+for check_bin in "$HOME/.local/opt/hyprland-0.57.2/bin/Hyprland" "$HOME/.local/opt/hyprland-0.57.2/bin/hyprctl" "$HOME/.local/opt/hyprland-0.57.2/plugins/dynamic-cursors.so" /usr/local/bin/quickshell "$HOME/.local/bin/hypridle" "$HOME/.local/bin/hyprsunset"; do
+    [[ -e "$check_bin" ]] || continue
     if ldd "$check_bin" 2>/dev/null | grep -q "not found"; then
         echo "Cảnh báo thiếu thư viện cho $check_bin:"
         ldd "$check_bin" | grep "not found"
@@ -198,13 +217,23 @@ for d in hypr quickshell rofi kitty lilzieus btop cava fastfetch matugen; do
         cp -a "$SCRIPT_DIR/config/$d" "$HOME/.config/$d"
     fi
 done
-if [[ -f "$SCRIPT_DIR/config/brave-flags.conf" ]]; then
-    if [[ -e "$HOME/.config/brave-flags.conf" || -L "$HOME/.config/brave-flags.conf" ]]; then
+for f in brave-flags.conf starship.toml; do
+    if [[ -f "$SCRIPT_DIR/config/$f" ]]; then
+        if [[ -e "$HOME/.config/$f" || -L "$HOME/.config/$f" ]]; then
+            mkdir -p "$BACKUP_DIR"
+            mv "$HOME/.config/$f" "$BACKUP_DIR/$f"
+            backed_up=1
+        fi
+        cp -a "$SCRIPT_DIR/config/$f" "$HOME/.config/$f"
+    fi
+done
+if [[ -f "$SCRIPT_DIR/config/zshrc" ]]; then
+    if [[ -e "$HOME/.zshrc" || -L "$HOME/.zshrc" ]]; then
         mkdir -p "$BACKUP_DIR"
-        mv "$HOME/.config/brave-flags.conf" "$BACKUP_DIR/brave-flags.conf"
+        mv "$HOME/.zshrc" "$BACKUP_DIR/.zshrc"
         backed_up=1
     fi
-    cp -a "$SCRIPT_DIR/config/brave-flags.conf" "$HOME/.config/brave-flags.conf"
+    cp -a "$SCRIPT_DIR/config/zshrc" "$HOME/.zshrc"
 fi
 if [[ "$backed_up" -eq 1 ]]; then
     echo "    Đã backup config cũ vào: $BACKUP_DIR"
@@ -215,9 +244,13 @@ chmod +x "$HOME/.config/lilzieus/bin/"* 2>/dev/null || true
 chmod +x "$HOME/.config/quickshell/hyprquickpaper/"*.sh 2>/dev/null || true
 chmod +x "$HOME/.config/quickshell/scripts/"* 2>/dev/null || true
 
-if [[ -f "$SCRIPT_DIR/config/fcitx5/config" ]]; then
-    mkdir -p "$HOME/.config/fcitx5"
-    cp -a "$SCRIPT_DIR/config/fcitx5/config" "$HOME/.config/fcitx5/config"
+if [[ -d "$SCRIPT_DIR/config/fcitx5" ]]; then
+    mkdir -p "$HOME/.config/fcitx5/conf"
+    [[ -f "$SCRIPT_DIR/config/fcitx5/config" ]] && cp -a "$SCRIPT_DIR/config/fcitx5/config" "$HOME/.config/fcitx5/config"
+    [[ -f "$SCRIPT_DIR/config/fcitx5/profile" ]] && cp -a "$SCRIPT_DIR/config/fcitx5/profile" "$HOME/.config/fcitx5/profile"
+    if [[ -d "$SCRIPT_DIR/config/fcitx5/conf" ]]; then
+        cp -a "$SCRIPT_DIR/config/fcitx5/conf/." "$HOME/.config/fcitx5/conf/"
+    fi
 fi
 
 mkdir -p "$HOME/.config/xdg-desktop-portal"
@@ -241,7 +274,7 @@ if [[ -n "$detected_browser" && "$detected_browser" != "brave-browser-stable" ]]
     echo "    Tự nhận trình duyệt mặc định: $detected_browser"
 fi
 
-echo "==> [5/7] Cài session GTK/dconf tách riêng khỏi GNOME..."
+echo "==> [5/7] Cài session GTK/dconf tách riêng khỏi GNOME & con trỏ Lilzieus-Obsidian..."
 mkdir -p "$HOME/.local/share/lilzieus-session/config/gtk-3.0" "$HOME/.local/share/lilzieus-session/config/gtk-4.0"
 cp -a "$SCRIPT_DIR/session/dconf-profile" "$HOME/.local/share/lilzieus-session/dconf-profile"
 cp -a "$SCRIPT_DIR/session/config/gtk-3.0/"* "$HOME/.local/share/lilzieus-session/config/gtk-3.0/"
@@ -249,6 +282,15 @@ cp -a "$SCRIPT_DIR/session/config/gtk-4.0/"* "$HOME/.local/share/lilzieus-sessio
 sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=Papirus-Dark/' \
     "$HOME/.local/share/lilzieus-session/config/gtk-3.0/settings.ini" \
     "$HOME/.local/share/lilzieus-session/config/gtk-4.0/settings.ini"
+
+if [[ -d "$SCRIPT_DIR/icons" ]]; then
+    mkdir -p "$HOME/.local/share/icons" "$HOME/.icons/default"
+    rm -rf "$HOME/.local/share/icons/Lilzieus-Obsidian"
+    cp -a "$SCRIPT_DIR/icons/Lilzieus-Obsidian" "$HOME/.local/share/icons/Lilzieus-Obsidian"
+    cp -a "$SCRIPT_DIR/icons/default" "$HOME/.local/share/icons/"
+    cp -a "$SCRIPT_DIR/icons/default/index.theme" "$HOME/.icons/default/index.theme"
+    ln -sfn "$HOME/.local/share/icons/Lilzieus-Obsidian" "$HOME/.icons/Lilzieus-Obsidian"
+fi
 
 echo "==> [6/7] Cài font chữ, hình nền mặc định và trạng thái theme..."
 mkdir -p "$HOME/.local/share/fonts" "$HOME/Pictures/Wallpapers" "$HOME/.local/state/lilzieus" "$HOME/.cache/lilzieus"
@@ -286,20 +328,22 @@ echo "  2. Ở màn hình đăng nhập, bấm biểu tượng bánh răng góc 
 echo "     bên phải -> chọn 'Hyprland lilzieus (0.57.2)' rồi đăng nhập."
 echo ""
 echo "  Phím tắt cơ bản:"
-echo "    SUPER + T        : Mở terminal (kitty)"
-echo "    SUPER + Z        : Bật/ẩn Scratchpad kitty góc phải"
+echo "    SUPER + T        : Mở terminal (kitty + zsh + starship)"
+echo "    SUPER + R        : Bật/ẩn Scratchpad kitty góc phải"
 echo "    SUPER + E        : Bật/ẩn Scratchpad Text Editor góc trái"
 echo "    SUPER + A        : Mở Quickshell Launcher (Apps / Clipboard / Theme)"
 echo "    SUPER + V        : Mở Clipboard History (có preview ảnh)"
 echo "    SUPER + G        : Mở Workspace Overview toàn màn hình"
-echo "    SUPER + SHIFT + S / Print : Mở LucidShot (Chụp / Vẽ / Ghim / Quay + GIF)"
+echo "    SUPER + SHIFT + S / ALT + \` : Mở Screenshot (Chụp / Vẽ / Ghim / Quay + GIF)"
 echo "    SUPER + B        : Mở trình duyệt"
 echo "    SUPER + D        : Mở quản lý file (nautilus)"
 echo "    SUPER + Q        : Đóng cửa sổ"
 echo "    SUPER + S        : Mở cài đặt giao diện Quickshell"
-echo "    SUPER + N        : Mở Side Panel & Thông báo"
+echo "    SUPER + N        : Mở Side Panel / Dynamic Island & Live Lyrics"
+echo "    SUPER + SHIFT + L: Đổi layout Dwindle / Scrolling (SUPER + [ / ] chỉnh cột)"
 echo "    SUPER + P        : Chuyển chế độ màn hình (laptop/màn rời)"
 echo "    SUPER + L        : Khóa màn hình"
-echo "    SUPER + SHIFT + X: Chuyển bộ gõ (Fcitx5 / XKB)"
-echo "    SUPER + ALT + W  : Đổi hình nền ngẫu nhiên (kèm sẵn 47 ảnh nền)"
+echo "    ALT + Z          : Chuyển gõ tiếng Việt / tiếng Anh (Fcitx5 + Bamboo)"
+echo "    SUPER + F1       : Bật/tắt Game Passthrough thuần"
+echo "    SUPER + ALT + W  : Đổi hình nền ngẫu nhiên (kèm sẵn 55 ảnh + 19 live MP4)"
 echo "============================================================"

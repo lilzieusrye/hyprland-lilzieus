@@ -28,12 +28,28 @@ if [[ -z "$current" ]]; then
     current="$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -n1 || true)"
 fi
 
-mapfile -d '' imgs < <(
-    find "$WALL_DIR" -maxdepth 1 -type f \( \
-        -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o \
-        -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.avif' \
-    \) -print0
-)
+on_ac=1
+if [[ -r /sys/class/power_supply/AC/online ]]; then
+    on_ac="$(</sys/class/power_supply/AC/online)"
+fi
+
+if [[ "$on_ac" == "1" ]]; then
+    mapfile -d '' imgs < <(
+        find "$WALL_DIR" -maxdepth 1 -type f \( \
+            -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o \
+            -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.avif' -o \
+            -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \
+        \) -print0
+    )
+else
+    # On battery: only randomize static images to save power
+    mapfile -d '' imgs < <(
+        find "$WALL_DIR" -maxdepth 1 -type f \( \
+            -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o \
+            -iname '*.webp' -o -iname '*.bmp' -o -iname '*.avif' \
+        \) -print0
+    )
+fi
 
 (( ${#imgs[@]} > 0 )) || exit 0
 

@@ -4,4 +4,5 @@ After=graphical-session.target
 
 [Service]
 Type=oneshot
+KillMode=process
 ExecStart=%h/.config/hypr/scripts/wallpaper-random.sh

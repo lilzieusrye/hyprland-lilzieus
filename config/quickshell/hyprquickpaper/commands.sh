@@ -48,9 +48,12 @@ case "${img,,}" in
             awww img "$theme_img" --resize "$awww_resize" -t "$transition" --transition-duration "$duration"
             sleep "$duration"
         fi
-        setsid -f mpvpaper -o "no-audio loop hwdec=auto $mpv_scale" '*' "$img" \
-            >>"$HOME/.cache/lilzieus/mpvpaper.log" 2>&1
+        setsid -f mpvpaper -o "no-audio loop hwdec=vaapi profile=fast scale=bilinear dscale=bilinear cscale=bilinear dither=no deband=no no-sub no-osc no-osd-bar no-terminal really-quiet msg-level=all=error $mpv_scale" '*' "$img" \
+            >/dev/null 2>"$HOME/.cache/lilzieus/mpvpaper.log"
         echo "$img" > "$HOME/.cache/lilzieus/last-live"
+        if [[ -x "$HOME/.config/hypr/scripts/live-wallpaper-pause.sh" ]]; then
+            setsid -f bash -c 'sleep 0.35; "$HOME/.config/hypr/scripts/live-wallpaper-pause.sh" --once' >/dev/null 2>&1
+        fi
         ;;
     *)
         # static/GIF wallpaper: stop any live wallpaper so it doesn't cover awww
@@ -75,6 +78,7 @@ case "${img,,}" in
 esac
 
 [[ -n "$theme_img" && -f "$theme_img" ]] || exit 0
+ln -sf "$theme_img" "$HOME/.cache/lilzieus/current-still.png"
 [[ "$4" == "notheme" ]] && exit 0
 # run theme.py, then make open GTK apps (Thunar etc.) reload the new colors
 if [[ "$4" == "sync" ]]; then

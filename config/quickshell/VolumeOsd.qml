@@ -485,7 +485,7 @@ Scope {
                            : (Math.ceil(cur / step) - 1) * step
         next = Math.max(1, Math.min(100, next))
         brightness = next / 100
-        Quickshell.execDetached(["brightnessctl", "set", next + "%"])
+        Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "set", String(next)])
         hideTimer.restart()
     }
 

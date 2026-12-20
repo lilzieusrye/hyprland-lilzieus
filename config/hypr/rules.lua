@@ -17,6 +17,26 @@ hl.window_rule({
 hl.window_rule({
     match = { class = ".*", fullscreen = true },
     opacity = "1.0 override",
+    idle_inhibit = "fullscreen",
+})
+
+-- Keep video & image viewers crisp at 100% opacity even when global transparency is lowered
+hl.window_rule({
+    name = "opaque-media-viewers",
+    match = { class = "^(mpv|vlc|imv|loupe|org\\.gnome\\.Loupe|eog|feh|celluloid|swayimg)$" },
+    opacity = "1.0 override",
+})
+
+-- Picture-in-Picture: auto float, pin across workspaces, tuck to bottom-right
+hl.window_rule({
+    name = "pip-auto-pin",
+    match = { title = "^(Picture-in-Picture|Picture in picture)$" },
+    float = true,
+    pin = true,
+    keep_aspect_ratio = true,
+    opacity = "1.0 override",
+    size = "(monitor_w*0.26) (monitor_h*0.26)",
+    move = "(monitor_w-window_w-20) (monitor_h-window_h-20)",
 })
 
 hl.layer_rule({
@@ -97,13 +117,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "workspace-overview|lucidshot-cards|lucidshot-rec|display-switcher" },
+    match = { namespace = "workspace-overview|screenshot-cards|display-switcher" },
     blur = true,
     ignore_alpha = 0.01,
 })
 
 hl.layer_rule({
-    match = { namespace = "lucidshot|dock|audiowave|opacity-switcher" },
+    match = { namespace = "screenshot|dock|audiowave|opacity-switcher" },
     no_anim = true,
     blur = false,
 })

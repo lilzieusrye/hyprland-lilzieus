@@ -7,7 +7,7 @@ EnumerateSkipFirst=False
 [Behavior]
 ActiveByDefault=False
 resetStateWhenFocusIn=No
-ShareInputState=No
+ShareInputState=Program
 PreeditEnabledByDefault=True
 ShowInputMethodInformation=True
 showInputMethodInformationWhenFocusIn=False

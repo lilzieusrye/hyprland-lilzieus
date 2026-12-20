@@ -95,8 +95,8 @@ def set_ini_key(path, key, value):
     """Set key=value under [Settings] in a GTK settings.ini, creating it if needed."""
     text = path.read_text() if path.is_file() else "[Settings]\n"
     line = f"{key}={value}"
-    if re.search(rf"(?m)^{re.escape(key)}=.*$", text):
-        text = re.sub(rf"(?m)^{re.escape(key)}=.*$", line, text)
+    if re.search(rf"(?m)^{re.escape(key)}\s*=.*$", text):
+        text = re.sub(rf"(?m)^{re.escape(key)}\s*=.*$", line, text)
     elif re.search(r"(?m)^\[Settings\]\s*$", text):
         text = re.sub(r"(?m)^\[Settings\]\s*$", f"[Settings]\n{line}", text, count=1)
     else:
@@ -485,10 +485,11 @@ def apply_palette(pal):
         warn(f"icon theme generation failed: {e}")
     for h in hooks:                                # 3. reload consumers last
         try:
-            r = subprocess.run(h, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
-            benign = bool(h) and Path(h[0]).name == "pkill" and r.returncode == 1  # no process matched
+            cmd = [os.path.expanduser(str(x)) for x in h]
+            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+            benign = bool(cmd) and Path(cmd[0]).name == "pkill" and r.returncode == 1  # no process matched
             if r.returncode != 0 and not benign:
-                warn(f"reload {h} exited {r.returncode}")
+                warn(f"reload {cmd} exited {r.returncode}")
         except Exception as e:
             warn(f"reload {h} failed: {e}")
 

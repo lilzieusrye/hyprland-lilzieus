@@ -106,7 +106,8 @@ Item {
         speedBorder: 5,
         speedFade: 4,
         speedWorkspaces: 6,
-        workspaceStyle: "slidefadevert"
+        workspaceStyle: "slidefadevert",
+        windowCloseStyle: "popin 80%"
     })
     property var look: Object.assign({}, lookDefaults)
 
@@ -122,6 +123,7 @@ Item {
     readonly property var layoutOptions: ["dwindle", "scrolling", "master"]
     readonly property var borderStyleOptions: ["full", "corner"]
     readonly property var workspaceStyleOptions: ["slide", "slidefade", "slidevert", "slidefadevert"]
+    readonly property var windowCloseStyleOptions: ["popin 80%", "slide bottom", "slide", "gnomed"]
     // ids are the exact font family names (check with: fc-list : family | sort -u)
     readonly property var fontOptions: [
         "Google Sans Flex", "JetBrains Mono", "JetBrainsMono Nerd Font", "Iosevka Nerd Font", "Roboto Mono"
@@ -135,6 +137,12 @@ Item {
     })
     readonly property var profileLabels: ({ "power-saver": "POWER SAVER", balanced: "BALANCED", performance: "PERFORMANCE" })
     readonly property var workspaceStyleLabels: ({ slide: "SLIDE", slidefade: "FADE", slidevert: "VERT", slidefadevert: "VERT FADE" })
+    readonly property var windowCloseStyleLabels: ({
+        "popin 80%": "POPIN",
+        "slide bottom": "SLIDE DOWN",
+        "slide": "SLIDE EDGE",
+        "gnomed": "GNOMED"
+    })
 
     // Profiles the system can't provide are shown dimmed instead of hidden
     readonly property var unavailableProfiles: profileOptions.filter(p => availableProfiles.indexOf(p) < 0)
@@ -348,10 +356,16 @@ Item {
             + (blendOn ? ", use_shader_blur_blend = true" : "") + " } })")
         stmts.push("hl.config(" + luaTable(cfg, 0) + ")")
         stmts.push("hl.curve(\"easeOut\", { type = \"bezier\", points = { {0.05, 0.9}, {0.1, 1.0} } })")
-        stmts.push(animLine("windows",    l.speedWindows,    "easeOut"))
-        stmts.push(animLine("windowsOut", l.speedWindows,    "easeOut"))
-        stmts.push(animLine("border",     l.speedBorder,     "default"))
+        stmts.push("hl.curve(\"closeOut\", { type = \"bezier\", points = { {0.22, 1.0}, {0.36, 1.0} } })")
+        stmts.push("hl.curve(\"closeFade\", { type = \"bezier\", points = { {0.4, 0.0}, {0.2, 1.0} } })")
+        const closeSpeed = Math.min(20, l.speedWindows + 1)
+        const moveSpeed = Math.min(20, l.speedWindows + 2)
+        stmts.push(animLine("windows",     l.speedWindows,    "easeOut"))
+        stmts.push(animLine("windowsOut",  closeSpeed,        "closeOut", l.windowCloseStyle))
+        stmts.push(animLine("windowsMove", moveSpeed,         "closeOut"))
+        stmts.push(animLine("border",      l.speedBorder,     "default"))
         stmts.push(animLine("fade",       l.speedFade,       "default"))
+        stmts.push(animLine("fadeOut",    closeSpeed,        "closeFade"))
         stmts.push(animLine("workspaces", l.speedWorkspaces, "default", l.workspaceStyle))
         const layerBlur = fxOn && l.blurLayers
         stmts.push("hl.layer_rule({ name = \"qs\", match = { namespace = \"^(quickshell|notifications|powermenu|powermenu-settings|mediaosd|mediaosd-settings|recorder-osd|todo|wheel|colorpicker|colorpicker-editor)$\" }, blur = "
@@ -365,7 +379,7 @@ Item {
     // hyprland.lua loads this file at startup / reload so the look survives reboots.
     function lookLua() {
         const s = lookStatements()
-        return "-- ---- LOOK AND FEEL ----\n\n" + s[0] + "\n" + s[1] + "\n\n" + s[2] + "\n\n" + s.slice(3).join("\n")
+        return "-- ---- LOOK AND FEEL ----\n\n" + s[0] + "\n" + s[1] + "\n\n" + s[2] + "\n" + s[3] + "\n" + s[4] + "\n\n" + s.slice(5).join("\n")
     }
 
     // One single-line statement per hyprctl call, same pattern as DisplayPage.
@@ -373,6 +387,7 @@ Item {
     function evalCommand() {
         const stmts = lookStatements().slice()
         if (gameMode) stmts.push(gameStatement())
+        else stmts.push("if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = true } } }) end")
         const cmds = stmts.map(s =>
             "hyprctl eval '" + s.replace(/\s*\n\s*/g, " ").replace(/'/g, "") + "'")
         return cmds.join("; ")
@@ -438,6 +453,7 @@ Item {
         id: gameFile
         path: page.stateDir + "/gamemode.json"
         printErrors: false
+        blockWrites: true
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -456,11 +472,13 @@ Item {
         gameFile.setText(JSON.stringify({ on: on }))
         lastLua = ""
         applyTimer.restart()
+        Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/live-wallpaper-pause.sh", "--once"])
     }
     function gameStatement() {
         return "hl.config({ animations = { enabled = false }, "
             + "decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } }, "
-            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } })"
+            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } }); "
+            + "if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = false } } }) end"
     }
 
     FileView {
@@ -570,6 +588,8 @@ Item {
                 if (["dwindle", "scrolling", "master"].indexOf(n.layout) === -1) n.layout = lookDefaults.layout
                 if (["slide", "slidefade", "slidevert", "slidefadevert"].indexOf(n.workspaceStyle) === -1)
                     n.workspaceStyle = lookDefaults.workspaceStyle
+                if (windowCloseStyleOptions.indexOf(n.windowCloseStyle) === -1)
+                    n.windowCloseStyle = lookDefaults.windowCloseStyle
                 if (blurVariantOptions.indexOf(n.blurVariant) === -1) n.blurVariant = lookDefaults.blurVariant
 
                 // Per-variant options: keep only known keys, clamp numbers, normalize colors.
@@ -1264,6 +1284,14 @@ Item {
                         labels: page.workspaceStyleLabels
                         current: page.look.workspaceStyle
                         onPicked: v => page.setLook("workspaceStyle", v)
+                    }
+
+                    BarChoice {
+                        label: "WINDOW CLOSE STYLE"
+                        options: page.windowCloseStyleOptions
+                        labels: page.windowCloseStyleLabels
+                        current: page.look.windowCloseStyle
+                        onPicked: v => page.setLook("windowCloseStyle", v)
                     }
                 }
             }

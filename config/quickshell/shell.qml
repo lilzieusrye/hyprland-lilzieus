@@ -3,7 +3,7 @@ import Quickshell
 import "colorpicker"
 import "overview"
 import "launcher"
-import "lucidshot"
+import "screenshot"
 import "dock"
 import "display"
 import "sounds"
@@ -13,8 +13,8 @@ ShellRoot {
     ScreenshotOsd {}
     SettingsWindow {}
     PowerMenu {}
-    Bar { id: topBar; sidePanel: sidePanel; connPopup: connPopup }
-    SidePanel { id: sidePanel }
+    Bar { id: topBar; sidePanel: sidePanel; connPopup: connPopup; screenshot: screenshot }
+    SidePanel { id: sidePanel; screenshot: screenshot }
     QuickConnPopup { id: connPopup }
     Todo {}
     ColorPicker {}
@@ -22,7 +22,7 @@ ShellRoot {
     Lock {}
     WorkspaceOverview {}
     Launcher {}
-    LucidShot {}
+    Screenshot { id: screenshot }
     DockSuite { bar: topBar }
     DisplaySwitcher {}
     OpacitySwitcher {}

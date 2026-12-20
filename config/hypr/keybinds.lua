@@ -7,7 +7,7 @@
 local terminal_key      = "T"
 local launcher_key      = "D"
 local sidepanel_key     = "S"
-local files_key         = "E"
+local files_key         = "D"
 local browser_key       = "B"
 local close_key         = "Q"
 local lock_key          = "Tab"
@@ -31,7 +31,7 @@ local scratch_kitty_key = "Z"
 local scratch_editor_key = "E"
 local display_key       = "P"
 local wallpaper_random_key = "ALT + W"
-local im_toggle_key     = "CTRL + Space"
+local im_toggle_key     = "ALT + Z"
 local game_passthrough_key = "F12"
 
 do
@@ -319,10 +319,10 @@ else
 fi
 grim "$file" || exit 1
 if [ "${shot_full_clip:-1}" = 1 ]; then wl-copy --type image/png < "$file"; fi
-qs ipc call screenshot notify "$file"
+qs ipc call screenshot-osd notify "$file"
 ']==]))
-bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
-bind("Print", hl.dsp.exec_cmd("qs ipc call lucidshot toggle"))
+bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call screenshot toggle"))
+bind("Print", hl.dsp.exec_cmd("qs ipc call screenshot toggle"))
 
 -- Custom binds created in Settings > Keybinds (state/custom_binds.lua).
 -- Keys are stored as full chords (SUPER only if it was held), so mainMod is not prepended.
@@ -392,8 +392,8 @@ bind(mainMod .. " + mouse_up", function() zoomfunction(0.5) end, { repeating = t
 bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
 bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%+ && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl set 5%- && qs ipc call sounds feedback brightness brightnessTick'"), { locked = true, repeating = true })
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh up 5"), { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh down 5"), { locked = true, repeating = true })
 
 for i = 1, 10 do
     local key = i % 10
@@ -402,8 +402,6 @@ for i = 1, 10 do
 end
 
 bind("ALT + Tab", hl.dsp.focus({ workspace = "previous" }))
-
-bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 
 bind("ALT + A", hl.dsp.focus({ direction = "left" }))
 bind("ALT + S", hl.dsp.focus({ direction = "down" }))
@@ -428,7 +426,17 @@ bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = 40, y = 0, relative = 
 bind(mainMod .. " + CTRL + K", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
 bind(mainMod .. " + CTRL + J", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 
-bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+-- Quick toggle between dwindle & built-in scrolling layout (Niri-style) + column width cycling
+bind(mainMod .. " + SHIFT + L", function()
+    local cur = hl.get_config("general:layout")
+    local nxt = (cur == "scrolling") and "dwindle" or "scrolling"
+    hl.config({ general = { layout = nxt } })
+    hl.exec_cmd("notify-send -t 1500 'Hyprland Layout' 'Switched to " .. nxt .. "'")
+end)
+bind(mainMod .. " + bracketleft", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize -conf"))
+bind(mainMod .. " + bracketright", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize +conf"))
+
+bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

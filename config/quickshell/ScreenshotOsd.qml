@@ -296,7 +296,7 @@ Scope {
     }
 
     IpcHandler {
-        target: "screenshot"
+        target: "screenshot-osd"
         function notify(path: string): void {
             Sounds.event("capture", "capture", false)
             root.showOsd(path)

@@ -1,0 +1,82 @@
+# Standalone pastel rainbow theme for btop (matching ~/.config/cava/config)
+# Independent of lilzieus theme.py / Matugen
+
+# Main background (Catppuccin Mocha Crust - deep dark so pastel colors pop)
+theme[main_bg]="#11111b"
+
+# Main text color
+theme[main_fg]="#cdd6f4"
+
+# Title color for boxes
+theme[title]="#f5c2e7"
+
+# Highlight color for keyboard shortcuts
+theme[hi_fg]="#fab387"
+
+# Background and foreground color for selected item in processes box
+theme[selected_bg]="#313244"
+theme[selected_fg]="#f5c2e7"
+
+# Color of inactive/disabled text
+theme[inactive_fg]="#6c7086"
+
+# Color of text appearing on top of graphs
+theme[graph_text]="#89dceb"
+
+# Background color of the percentage meters
+theme[meter_bg]="#313244"
+
+# Misc colors for processes box including mini cpu graphs and details status text
+theme[proc_misc]="#cba6f7"
+
+# Box outline and divider line colors (distinct pastel hue per box)
+theme[cpu_box]="#cba6f7"
+theme[mem_box]="#94e2d5"
+theme[net_box]="#f5c2e7"
+theme[proc_box]="#89b4fa"
+theme[div_line]="#fab387"
+
+# Temperature graph colors (sky -> pink -> peach)
+theme[temp_start]="#89dceb"
+theme[temp_mid]="#f5c2e7"
+theme[temp_end]="#fab387"
+
+# CPU graph colors (teal -> mauve -> peach; sweeps through blue & pink)
+theme[cpu_start]="#94e2d5"
+theme[cpu_mid]="#cba6f7"
+theme[cpu_end]="#fab387"
+
+# Mem/Disk free meter (sapphire -> teal -> pastel green)
+theme[free_start]="#74c7ec"
+theme[free_mid]="#94e2d5"
+theme[free_end]="#a6e3a1"
+
+# Mem/Disk cached meter (sky -> blue -> mauve)
+theme[cached_start]="#89dceb"
+theme[cached_mid]="#89b4fa"
+theme[cached_end]="#cba6f7"
+
+# Mem/Disk available meter (pastel green -> pastel yellow -> peach)
+theme[available_start]="#a6e3a1"
+theme[available_mid]="#f9e2af"
+theme[available_end]="#fab387"
+
+# Mem/Disk used meter (blue -> pink -> maroon)
+theme[used_start]="#89b4fa"
+theme[used_mid]="#f5c2e7"
+theme[used_end]="#eba0ac"
+
+# Download graph colors (teal -> sapphire -> mauve)
+theme[download_start]="#94e2d5"
+theme[download_mid]="#74c7ec"
+theme[download_end]="#cba6f7"
+
+# Upload graph colors (mauve -> pink -> peach)
+theme[upload_start]="#cba6f7"
+theme[upload_mid]="#f5c2e7"
+theme[upload_end]="#fab387"
+
+# Process box color gradient for threads, mem and cpu usage (teal -> blue -> pink)
+theme[process_start]="#94e2d5"
+theme[process_mid]="#89b4fa"
+theme[process_end]="#f5c2e7"

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Pastel rainbow wrapper for cmatrix (matching ~/.config/cava/config)
+# Works in-place inside any terminal supporting OSC 4/10/11 and restores palette on exit.
+
+set_pastel_palette() {
+    printf '\033]11;#11111b\033\\'
+    printf '\033]10;#f5e0dc\033\\'
+    printf '\033]4;0;#11111b\033\\'
+    printf '\033]4;1;#eba0ac\033\\'
+    printf '\033]4;2;#94e2d5\033\\'
+    printf '\033]4;3;#fab387\033\\'
+    printf '\033]4;4;#89b4fa\033\\'
+    printf '\033]4;5;#cba6f7\033\\'
+    printf '\033]4;6;#f5c2e7\033\\'
+    printf '\033]4;7;#cdd6f4\033\\'
+    printf '\033]4;8;#6c7086\033\\'
+    printf '\033]4;9;#eba0ac\033\\'
+    printf '\033]4;10;#89dceb\033\\'
+    printf '\033]4;11;#f9e2af\033\\'
+    printf '\033]4;12;#74c7ec\033\\'
+    printf '\033]4;13;#cba6f7\033\\'
+    printf '\033]4;14;#f5c2e7\033\\'
+    printf '\033]4;15;#f5e0dc\033\\'
+}
+
+reset_palette() {
+    printf '\033]104\033\\\033]110\033\\\033]111\033\\'
+}
+
+if [[ -t 1 ]]; then
+    trap reset_palette EXIT INT TERM
+    set_pastel_palette
+fi
+
+has_color_flag=0
+for arg in "$@"; do
+    if [[ "$arg" == "-C" || "$arg" == "-r" ]]; then
+        has_color_flag=1
+        break
+    fi
+done
+
+if [[ $has_color_flag -eq 1 ]]; then
+    /usr/bin/cmatrix -a -b "$@"
+else
+    /usr/bin/cmatrix -r -a -b "$@"
+fi
