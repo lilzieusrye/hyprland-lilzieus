@@ -303,14 +303,16 @@ Item {
         onTriggered: page.setDiscovering(true)
     }
 
-    // Keeps discovery alive only while the page is visible and powered.
+    // Keeps discovery alive only while the page is visible, powered, and not actively connecting/pairing.
     Timer {
         id: discoveryRetryTimer
-        interval: 1500
+        interval: 4000
         repeat: true
         running: page.visible && page.powered && BluetoothState.wantPower !== "off"
+            && Object.keys(BluetoothState.pendingConnect).length === 0
         onTriggered: {
-            if (page.adapter && page.powered && !page.adapter.discovering && !rescanTimer.running)
+            if (page.adapter && page.powered && !page.adapter.discovering && !rescanTimer.running
+                && Object.keys(BluetoothState.pendingConnect).length === 0)
                 page.adapter.discovering = true
         }
     }

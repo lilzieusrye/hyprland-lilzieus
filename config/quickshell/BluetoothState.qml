@@ -26,7 +26,7 @@ Singleton {
     property string trackedSink: ""
     property real settleUntil: 0
     property int settleMs: 6000
-    property int reconnectMaxTries: 4
+    property int reconnectMaxTries: 2
 
     signal deviceStatusChanged(string address, string kind, string message)
 
@@ -357,8 +357,14 @@ Singleton {
     function reconnectRemembered() {
         if (!root.stateLoaded || !root.adapter || !root.powered || root.reconnectPaused)
             return
+        if (root.adapter.discovering || Object.keys(root.pendingConnect).length > 0)
+            return
         var now = Date.now()
         var devs = root.deviceList()
+        for (var j = 0; j < devs.length; j++) {
+            if (devs[j] && (devs[j].pairing || devs[j].state === BluetoothDeviceState.Connecting))
+                return
+        }
         for (var i = 0; i < devs.length; i++) {
             var d = devs[i]
             if (!d.address || root.rememberedDevices.indexOf(d.address) < 0)
@@ -378,7 +384,7 @@ Singleton {
                 continue                      // gave up; wait for manual connect / adapter toggle
             if (b && now < b.next)
                 continue
-            var delay = b ? Math.min(b.delay * 2, 60000) : 10000
+            var delay = b ? Math.min(b.delay * 2, 60000) : 15000
             root.reconnectBackoff[d.address] = {
                 next: now + delay,
                 delay: delay,
@@ -386,6 +392,7 @@ Singleton {
             }
             d.trusted = true
             d.connect()
+            return                            // one pending page attempt at a time so HCI isn't congested
         }
     }
 

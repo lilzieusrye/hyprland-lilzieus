@@ -261,7 +261,7 @@ Item {
                                 radius: 8
                                 color: active
                                     ? Theme.alpha(Theme.accentSolid, 0.24)
-                                    : (posBtnMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgInset)
+                                    : (posBtnMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgPanel)
                                 border.width: 1
                                 border.color: active ? Theme.accentSolid : Theme.border
 

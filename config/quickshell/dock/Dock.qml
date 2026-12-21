@@ -62,7 +62,7 @@ PanelWindow {
     property bool tooltipShown: false
 
     readonly property bool pointerActive: shellHover.hovered
-        || (dockWin.dockRevealed && hitBoxHover.hovered)
+        || hitBoxHover.hovered
         || revealHover.hovered
         || revealMouse.containsMouse
         || (dockWin.menuOpen && menuHover.hovered)
