@@ -49,6 +49,7 @@ APT_PKGS=(
     unzip
     python3
     python3-gi
+    python3-dbus
     python3-cairo
     python3-gi-cairo
     gir1.2-rsvg-2.0
@@ -160,6 +161,9 @@ sudo apt-get update
 sudo apt-get install -y "${APT_PKGS[@]}"
 if getent group i2c >/dev/null 2>&1; then
     sudo usermod -aG i2c "$USER" >/dev/null 2>&1 || true
+fi
+if getent group video >/dev/null 2>&1; then
+    sudo usermod -aG video "$USER" >/dev/null 2>&1 || true
 fi
 
 echo "==> [2/7] Cài binary Hyprland 0.57.2, plugin dynamic-cursors, Quickshell và công cụ đi kèm..."

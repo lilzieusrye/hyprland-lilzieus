@@ -573,6 +573,10 @@ Scope {
         target: "mediaosd"
         function media(): void { root.triggerMediaOsd() }
         function brightness(): void { root.triggerBrightOsd() }
+        function brightnessPct(pct: int): void {
+            root.brightness = Math.max(0.01, Math.min(1, pct / 100))
+            root.triggerBrightOsd()
+        }
         function settings(): void { root.openSettings() }
         function hide(): void { root.closeAll() }
     }

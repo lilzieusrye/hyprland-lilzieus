@@ -29,6 +29,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d --replace")
     -- hl.exec_cmd("dunst") replaced with quickshell
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("python3 ~/.config/lilzieus/bin/bt-agent.py")
     -- hl.exec_cmd("nm-applet")
     hl.exec_cmd('sh -c \'rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db"; setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1; setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1\'')
     hl.exec_cmd("awww-daemon")

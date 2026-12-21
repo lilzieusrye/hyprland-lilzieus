@@ -20,12 +20,15 @@ Singleton {
     property var rememberedDevices: []
     property var deviceVolumes: ({})
     property var reconnectBackoff: ({})   // address -> { next: ms timestamp, delay: ms, tries: n }
+    property var pendingConnect: ({})     // address -> { name, startedAt, phase: "pair"|"connect", connectAt }
     property bool stateLoaded: false
     property bool reconnectPaused: false
     property string trackedSink: ""
     property real settleUntil: 0
     property int settleMs: 6000
     property int reconnectMaxTries: 4
+
+    signal deviceStatusChanged(string address, string kind, string message)
 
     // ---- persisted power state (single source of truth) -------------------
     property string wantPower: ""         // "on" | "off" | "" (unknown / never set)
@@ -120,18 +123,21 @@ Singleton {
     }
 
     function setPower(on) {
-        if (!root.adapter)
-            return
-
         root.wantPower = on ? "on" : "off"
         root.reconnectPaused = !on
         root.saveState()
 
         if (on) {
             powerOffTimer.stop()
-            root.adapter.enabled = true
+            Quickshell.execDetached(["rfkill", "unblock", "bluetooth"])
+            if (root.adapter)
+                root.adapter.enabled = true
+            powerOnRetryTimer.restart()
             return
         }
+
+        if (!root.adapter)
+            return
 
         root.adapter.discovering = false
 
@@ -148,6 +154,147 @@ Singleton {
     function togglePower() {
         if (root.adapter)
             root.setPower(!root.adapter.enabled)
+        else
+            root.setPower(true)
+    }
+
+    Timer {
+        id: powerOnRetryTimer
+        interval: 450
+        onTriggered: {
+            if (root.adapter && root.wantPower === "on" && !root.adapter.enabled)
+                root.adapter.enabled = true
+        }
+    }
+
+    function findDevice(address) {
+        if (!address) return null
+        var devs = root.deviceList()
+        for (var i = 0; i < devs.length; i++) {
+            if (devs[i] && devs[i].address === address) return devs[i]
+        }
+        return null
+    }
+
+    function connectDevice(dev) {
+        if (!dev) return "none"
+        var addr = dev.address || ""
+        var name = dev.name || dev.deviceName || addr || "thiết bị"
+
+        if (dev.state === BluetoothDeviceState.Connected) {
+            root.forget(addr)
+            if (addr && root.pendingConnect[addr]) {
+                var pc0 = Object.assign({}, root.pendingConnect)
+                delete pc0[addr]
+                root.pendingConnect = pc0
+            }
+            dev.disconnect()
+            root.deviceStatusChanged(addr, "info", "Đang ngắt " + name + "...")
+            return "disconnecting"
+        }
+
+        if (dev.pairing || dev.state === BluetoothDeviceState.Connecting || dev.state === BluetoothDeviceState.Disconnecting)
+            return "busy"
+
+        var wasDiscovering = !!(root.adapter && root.adapter.discovering)
+        if (wasDiscovering)
+            root.adapter.discovering = false
+
+        if (addr) delete root.reconnectBackoff[addr]
+        dev.trusted = true
+
+        var now = Date.now()
+        var pc = Object.assign({}, root.pendingConnect)
+        if (!dev.paired) {
+            pc[addr] = { name: name, startedAt: now, phase: "pair", triggerAt: now + (wasDiscovering ? 200 : 0), triggered: false }
+            root.pendingConnect = pc
+            root.deviceStatusChanged(addr, "info", "Đang ghép nối " + name + "...")
+            if (!wasDiscovering) {
+                pc[addr].triggered = true
+                dev.pair()
+            }
+            pendingConnectTimer.restart()
+            return "pairing"
+        }
+
+        pc[addr] = { name: name, startedAt: now, phase: "connect", triggerAt: now + (wasDiscovering ? 180 : 0), triggered: false }
+        root.pendingConnect = pc
+        root.deviceStatusChanged(addr, "info", "Đang kết nối " + name + "...")
+        if (!wasDiscovering) {
+            pc[addr].triggered = true
+            dev.connect()
+        }
+        pendingConnectTimer.restart()
+        return "connecting"
+    }
+
+    function tickPendingConnect() {
+        var keys = Object.keys(root.pendingConnect)
+        if (keys.length === 0) return
+        var now = Date.now()
+        var next = Object.assign({}, root.pendingConnect)
+        var changed = false
+
+        for (var i = 0; i < keys.length; i++) {
+            var addr = keys[i]
+            var entry = next[addr]
+            var dev = root.findDevice(addr)
+            if (!dev) {
+                delete next[addr]
+                changed = true
+                continue
+            }
+
+            if (dev.state === BluetoothDeviceState.Connected) {
+                root.remember(addr)
+                delete next[addr]
+                changed = true
+                root.deviceStatusChanged(addr, "ok", "Đã kết nối " + entry.name)
+                continue
+            }
+
+            // Deferred start after stopping discovery
+            if (!entry.triggered && now >= entry.triggerAt) {
+                entry.triggered = true
+                dev.trusted = true
+                if (entry.phase === "pair" && !dev.paired)
+                    dev.pair()
+                else
+                    dev.connect()
+                changed = true
+                continue
+            }
+
+            // Transition from pair -> connect once pairing completes
+            if (entry.phase === "pair" && dev.paired && !dev.pairing) {
+                entry.phase = "connect"
+                entry.triggerAt = now
+                entry.triggered = true
+                dev.trusted = true
+                dev.connect()
+                root.deviceStatusChanged(addr, "info", "Đã ghép nối · Đang kết nối " + entry.name + "...")
+                changed = true
+                continue
+            }
+
+            var elapsed = now - entry.startedAt
+            var settled = entry.triggered && (now - entry.triggerAt) > 3500
+            if (elapsed > 20000 || (settled && !dev.pairing && dev.state === BluetoothDeviceState.Disconnected)) {
+                delete next[addr]
+                changed = true
+                root.deviceStatusChanged(addr, "error", "Không kết nối được " + entry.name)
+            }
+        }
+
+        if (changed) root.pendingConnect = next
+    }
+
+    Timer {
+        id: pendingConnectTimer
+        interval: 450
+        repeat: true
+        running: Object.keys(root.pendingConnect).length > 0
+        onTriggered: root.tickPendingConnect()
     }
 
     Timer {

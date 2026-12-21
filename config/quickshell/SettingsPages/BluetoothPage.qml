@@ -65,31 +65,18 @@ Item {
 
     function deviceAction(dev) {
         if (!dev) return
-
-        var name = dev.name || dev.address || "device"
-
-        if (dev.state === BluetoothDeviceState.Connected) {
-            setStatus("Disconnecting " + name + "...")
-            BluetoothState.forget(dev.address)
-            dev.disconnect()
-            return
+        var res = BluetoothState.connectDevice(dev)
+        if (res === "busy") {
+            var name = dev.name || dev.address || "device"
+            setStatus(dev.pairing ? ("Pairing " + name + "...") : ("Connecting to " + name + "..."))
         }
+    }
 
-        if (dev.state === BluetoothDeviceState.Connecting) {
-            setStatus("Connecting to " + name + "...")
-            return
+    Connections {
+        target: BluetoothState
+        function onDeviceStatusChanged(address, kind, message) {
+            if (page.visible) page.setStatus(message)
         }
-
-        if (dev.state === BluetoothDeviceState.Disconnecting) {
-            setStatus("Disconnecting " + name + "...")
-            return
-        }
-
-        setDiscovering(false)
-        setStatus("Connecting to " + name + "...")
-        delete BluetoothState.reconnectBackoff[dev.address]   // manual attempt resets auto-retry
-        dev.trusted = true
-        dev.connect()
     }
 
     function removeDevice(dev) {
@@ -480,6 +467,7 @@ Item {
                 visible: !page.adapter
                 icon: page.icBluetooth
                 title: "NO BLUETOOTH ADAPTER"
+                hint: "Adapter not detected by kernel (check rfkill or power off & cold boot if Intel BT firmware locked up)."
             }
 
             EmptyState {

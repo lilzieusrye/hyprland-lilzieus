@@ -517,14 +517,11 @@ Scope {
     }
     Process {
         id: brightCheck
-        command: ["brightnessctl", "-m"]
+        command: ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "get"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.trim().split(",")
-                if (parts.length >= 4) {
-                    const pct = parseInt(parts[3])
-                    if (!isNaN(pct)) root.brightness = pct / 100
-                }
+                const pct = parseInt(text.trim())
+                if (!isNaN(pct)) root.brightness = Math.max(0.01, Math.min(1, pct / 100))
             }
         }
     }

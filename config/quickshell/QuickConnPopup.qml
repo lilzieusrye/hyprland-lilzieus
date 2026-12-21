@@ -81,7 +81,12 @@ Scope {
             mode = which
         }
         if (!panelOpen) panelOpen = true
-        if (mode === "wifi") refreshWifi(false)
+        if (mode === "wifi") {
+            refreshWifi(false)
+        } else if (mode === "bt" && btAdapter && btPowered && btDevices.length === 0 && !btAdapter.discovering) {
+            btAdapter.discovering = true
+            btAutoStopScan.restart()
+        }
     }
 
     function hoverLeave() {
@@ -236,20 +241,24 @@ Scope {
 
     function toggleBtDevice(dev) {
         if (!dev) return
-        const name = dev.name || dev.deviceName || dev.address || "thiết bị"
-        if (dev.state === BluetoothDeviceState.Connected) {
-            setStatus("Đang ngắt " + name + "...")
-            BluetoothState.forget(dev.address)
-            dev.disconnect()
-            return
+        BluetoothState.connectDevice(dev)
+    }
+
+    Connections {
+        target: BluetoothState
+        function onDeviceStatusChanged(address, kind, message) {
+            if (root.panelOpen && root.mode === "bt")
+                root.setStatus(message)
         }
-        if (dev.state === BluetoothDeviceState.Connecting || dev.state === BluetoothDeviceState.Disconnecting)
-            return
-        if (btAdapter && btAdapter.discovering) btAdapter.discovering = false
-        setStatus("Đang kết nối " + name + "...")
-        delete BluetoothState.reconnectBackoff[dev.address]
-        dev.trusted = true
-        dev.connect()
+    }
+
+    Timer {
+        id: btAutoStopScan
+        interval: 15000
+        onTriggered: {
+            if (root.btAdapter && root.btAdapter.discovering)
+                root.btAdapter.discovering = false
+        }
     }
 
     Process {
@@ -840,17 +849,22 @@ Scope {
 
                             Text {
                                 anchors.centerIn: parent
-                                visible: !root.btPowered || root.btDevices.length === 0
-                                text: !root.btPowered
-                                    ? "Bluetooth đang tắt"
-                                    : (root.btScanning ? "Đang tìm thiết bị..." : "Chưa có thiết bị nào (bấm nút quét ở trên)")
+                                width: parent.width - 16
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                                visible: !root.btAdapter || !root.btPowered || root.btDevices.length === 0
+                                text: !root.btAdapter
+                                    ? "Không tìm thấy Bluetooth adapter"
+                                    : (!root.btPowered
+                                        ? "Bluetooth đang tắt"
+                                        : (root.btScanning ? "Đang tìm thiết bị..." : "Chưa có thiết bị nào (bấm nút quét ở trên)"))
                                 color: Theme.textDim
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11
                             }
 
                             ListView {
-                                visible: root.btPowered && root.btDevices.length > 0
+                                visible: !!root.btAdapter && root.btPowered && root.btDevices.length > 0
                                 anchors.fill: parent
                                 spacing: 4
                                 clip: true
@@ -860,12 +874,13 @@ Scope {
                                 delegate: Rectangle {
                                     required property var modelData
                                     readonly property bool isConn: modelData && modelData.state === BluetoothDeviceState.Connected
-                                    readonly property bool isBusy: modelData && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
+                                    readonly property bool isBusy: modelData && (modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
                                     readonly property string devName: modelData ? String(modelData.name || modelData.deviceName || modelData.address || "Device") : ""
                                     readonly property string subLine: {
                                         if (!modelData) return ""
                                         const parts = []
-                                        if (isConn) parts.push("Đã kết nối")
+                                        if (modelData.pairing) parts.push("Đang ghép nối...")
+                                        else if (isConn) parts.push("Đã kết nối")
                                         else if (modelData.state === BluetoothDeviceState.Connecting) parts.push("Đang kết nối...")
                                         else if (modelData.paired) parts.push("Đã ghép nối")
                                         else parts.push("Thiết bị mới")

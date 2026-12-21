@@ -954,14 +954,11 @@ Scope {
     readonly property string nightTip: "Night light: " + (nightOn ? "on" : "off") + " · " + nightTemp + " K"
     function qa(args) { Quickshell.execDetached(["qs", "ipc", "call", "qa"].concat(args)); }
     Process {
-        id: brightProc; command: ["brightnessctl", "-c", "backlight", "-m"]
+        id: brightProc; command: ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "get"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const fields = text.trim().split(",");
-                root.backlightDevice = fields[0];
-                root.backlightMax = parseInt(fields[4]) || 0;
-                const v = parseInt(fields[3]);
-                if (!isNaN(v)) root.brightness = v / 100;
+                const v = parseInt(text.trim());
+                if (!isNaN(v)) root.brightness = Math.max(0.01, Math.min(1, v / 100));
             }
         }
     }
@@ -1702,13 +1699,13 @@ Scope {
             onPrimary: root.run("qs ipc call settings bluetooth"); onSecondary: BluetoothState.togglePower()
             Timer {
                 id: btPopTimer; interval: 90
-                onTriggered: if (btPopHover.hovered && root.hasBt) root.openConnHover("bt", btMod)
+                onTriggered: if (btPopHover.hovered) root.openConnHover("bt", btMod)
             }
             HoverHandler {
                 id: btPopHover
                 onHoveredChanged: {
                     if (hovered) {
-                        if (!root.gameMode && root.hasBt) btPopTimer.restart();
+                        if (!root.gameMode) btPopTimer.restart();
                     } else {
                         btPopTimer.stop();
                         if (root.connPopup) root.connPopup.hoverLeave();
