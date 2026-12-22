@@ -3,9 +3,41 @@ set -euo pipefail
 
 export PATH="$HOME/.local/opt/hyprland-0.57.2/bin:$HOME/.local/bin:$PATH"
 
-WALL_DIR="${WALL_DIR:-$HOME/Pictures/Wallpapers}"
-TRANSITION="${WALL_TRANSITION:-fade}"
-DURATION="${WALL_DURATION:-1}"
+# shellcheck source=/dev/null
+source "$HOME/.config/hypr/scripts/power-lib.sh"
+
+WP_CFG="$HOME/.config/quickshell/state/wallpaper.json"
+PICKER_SETTINGS="$HOME/.config/quickshell/hyprquickpaper/settings.json"
+PICKER_CONFIG="$HOME/.config/quickshell/hyprquickpaper/config.json"
+
+wp_json_bool() {
+    local file="$1" key="$2" def="$3"
+    if [[ -r "$file" ]] && command -v jq >/dev/null 2>&1; then
+        jq -r --arg k "$key" --argjson d "$def" 'if has($k) then (.[$k] | tostring) else ($d | tostring) end' "$file" 2>/dev/null || echo "$def"
+    else
+        echo "$def"
+    fi
+}
+
+wp_json_str() {
+    local file="$1" key="$2" def="$3"
+    if [[ -r "$file" ]] && command -v jq >/dev/null 2>&1; then
+        jq -r --arg k "$key" --arg d "$def" 'if (.[$k] // "") != "" then (.[$k] | tostring) else $d end' "$file" 2>/dev/null || echo "$def"
+    else
+        echo "$def"
+    fi
+}
+
+cfg_dir="$(wp_json_str "$PICKER_CONFIG" wallpaper_path '$HOME/Pictures/Wallpapers')"
+cfg_dir="${cfg_dir/\$HOME/$HOME}"
+cfg_dir="${cfg_dir%/}"
+
+WALL_DIR="${WALL_DIR:-$cfg_dir}"
+TRANSITION="${WALL_TRANSITION:-$(wp_json_str "$PICKER_SETTINGS" transition fade)}"
+DURATION="${WALL_DURATION:-$(wp_json_str "$PICKER_SETTINGS" transitionDuration 1)}"
+RESIZE="${WALL_RESIZE:-$(wp_json_str "$PICKER_SETTINGS" resize fill)}"
+INCLUDE_LIVE="$(wp_json_bool "$WP_CFG" includeLiveInRandom true)"
+PAUSE_ON_BAT="$(wp_json_bool "$WP_CFG" pauseOnBattery true)"
 
 [[ -d "$WALL_DIR" ]] || exit 0
 awww query >/dev/null 2>&1 || exit 0
@@ -29,12 +61,14 @@ if [[ -z "$current" ]]; then
     current="$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -n1 || true)"
 fi
 
-on_ac=1
-if [[ -r /sys/class/power_supply/AC/online ]]; then
-    on_ac="$(</sys/class/power_supply/AC/online)"
+allow_live=1
+if [[ "$INCLUDE_LIVE" != "true" ]]; then
+    allow_live=0
+elif [[ "$PAUSE_ON_BAT" == "true" ]] && is_on_battery; then
+    allow_live=0
 fi
 
-if [[ "$on_ac" == "1" ]]; then
+if [[ "$allow_live" == "1" ]]; then
     mapfile -d '' imgs < <(
         find "$WALL_DIR" -maxdepth 1 -type f \( \
             -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o \
@@ -43,7 +77,7 @@ if [[ "$on_ac" == "1" ]]; then
         \) -print0
     )
 else
-    # On battery: only randomize static images to save power
+    # Static images only (either user disabled live rotation or laptop is discharging on battery)
     mapfile -d '' imgs < <(
         find "$WALL_DIR" -maxdepth 1 -type f \( \
             -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o \
@@ -65,7 +99,7 @@ idx="$(shuf -i "0-$(( ${#candidates[@]} - 1 ))" -n 1)"
 next="${candidates[$idx]}"
 
 if [[ -x "$HOME/.config/quickshell/hyprquickpaper/commands.sh" ]]; then
-    exec "$HOME/.config/quickshell/hyprquickpaper/commands.sh" "$next" "$TRANSITION" "$DURATION" sync
+    exec "$HOME/.config/quickshell/hyprquickpaper/commands.sh" "$next" "$TRANSITION" "$DURATION" sync "$RESIZE"
 else
     mkdir -p "$HOME/.cache/lilzieus"
     printf '%s\n' "$next" > "$HOME/.cache/lilzieus/last-wallpaper"

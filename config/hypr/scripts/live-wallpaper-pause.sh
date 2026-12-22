@@ -7,12 +7,20 @@
 #   --watch-power  Watch AC plug/unplug events via udevadm (default when no args)
 export PATH="$HOME/.local/opt/hyprland-0.57.2/bin:$HOME/.local/bin:$PATH"
 
+# shellcheck source=/dev/null
+source "$HOME/.config/hypr/scripts/power-lib.sh"
+
 LAST_LIVE="$HOME/.cache/lilzieus/last-live"
 GAMEMODE_FILE="$HOME/.config/quickshell/state/gamemode.json"
-AC_FILE="/sys/class/power_supply/AC/online"
+WP_CFG="$HOME/.config/quickshell/state/wallpaper.json"
 
-on_battery() {
-    [[ -r "$AC_FILE" && "$(<"$AC_FILE")" != "1" ]]
+wp_pref() {
+    local key="$1" def="$2"
+    if [[ -r "$WP_CFG" ]] && command -v jq >/dev/null 2>&1; then
+        jq -r --arg k "$key" --argjson d "$def" 'if has($k) then (.[$k] | tostring) else ($d | tostring) end' "$WP_CFG" 2>/dev/null || echo "$def"
+    else
+        echo "$def"
+    fi
 }
 
 game_mode_on() {
@@ -23,8 +31,17 @@ update() {
     [[ -f "$LAST_LIVE" ]] || return 0
     pgrep -x mpvpaper >/dev/null || return 0
 
-    if on_battery || game_mode_on; then
+    local pause_bat pause_win
+    pause_bat="$(wp_pref pauseOnBattery true)"
+    pause_win="$(wp_pref pauseOnWindow true)"
+
+    if game_mode_on || { [[ "$pause_bat" == "true" ]] && is_on_battery; }; then
         pkill -STOP -x mpvpaper 2>/dev/null || true
+        return 0
+    fi
+
+    if [[ "$pause_win" != "true" ]]; then
+        pkill -CONT -x mpvpaper 2>/dev/null || true
         return 0
     fi
 

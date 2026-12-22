@@ -8,13 +8,12 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import Quickshell.Services.Mpris
 
-// Lock screen (ext-session-lock) with a settings window.
+// Lock screen (ext-session-lock).
 //
 //   qs ipc call lock lock       lock the session
-//   qs ipc call lock settings   open a NON-locking preview + the settings window
-//   qs ipc call lock preview    same preview, without the settings window
+//   qs ipc call lock preview    open a NON-locking preview (visual testing only)
 //
-// Right-click anywhere on the screen (preview or real lock) opens the settings.
+// Unlocking is strictly gated behind PAM authentication (no unlock/toggle IPC).
 // Settings are cosmetic only. Saved to state/lock-state.json.
 //
 // Why the settings live inside the lock surface: while the session is locked
@@ -669,8 +668,6 @@ Scope {
     IpcHandler {
         target: "lock"
         function lock(): void { root.lockNow() }
-        function unlock(): void { root.unlock() }
-        function toggle(): void { sessionLock.locked ? root.unlock() : root.lockNow() }
         function preview(): void { root.previewing ? root.closePreview() : root.previewNow(false) }
     }
 
