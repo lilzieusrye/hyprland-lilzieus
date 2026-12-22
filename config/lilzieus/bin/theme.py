@@ -39,6 +39,24 @@ ICON_BASE_LIGHT = "Papirus-Light"
 ICON_ACCENT_KEYS = ("accent", "primary", "gtk_accent")   # first key present in the palette wins
 GTK_RELOAD = HOME / ".config/hypr/scripts/gtk-reload.sh"
 
+# Dark <-> Light counterpart presets for smart appearance toggling
+DARK_TO_LIGHT = {
+    "catppuccin-mocha": "catppuccin-latte",
+    "gruvbox-dark": "gruvbox-light",
+    "solarized-dark": "solarized-light",
+    "default": "light-gray",
+    "graphite": "light-gray",
+    "metal": "silver",
+}
+LIGHT_TO_DARK = {
+    "catppuccin-latte": "catppuccin-mocha",
+    "gruvbox-light": "gruvbox-dark",
+    "solarized-light": "solarized-dark",
+    "light-gray": "default",
+    "silver": "metal",
+    "beige": "gruvbox-dark",
+}
+
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 TOKEN = re.compile(r"\{\{\s*([A-Za-z0-9_]+)((?:\s*\|\s*[a-z0-9]+(?:=[0-9a-fA-Fx.]+)?)*)\s*\}\}")
@@ -192,6 +210,10 @@ def preset_path(name):
     if not p.is_file():
         die(f"no such preset: {name} (looked in {THEMES})")
     return p
+
+
+def preset_exists(name):
+    return bool(name) and bool(NAME.match(name)) and (THEMES / f"{name}.toml").is_file()
 
 
 def preset_palette(name):
@@ -484,14 +506,14 @@ def apply_palette(pal):
     except Exception as e:
         warn(f"icon theme generation failed: {e}")
     for h in hooks:                                # 3. reload consumers last
+        cmd = [os.path.expanduser(arg) if isinstance(arg, str) and arg.startswith("~") else arg for arg in h]
         try:
-            cmd = [os.path.expanduser(str(x)) for x in h]
             r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
             benign = bool(cmd) and Path(cmd[0]).name == "pkill" and r.returncode == 1  # no process matched
             if r.returncode != 0 and not benign:
                 warn(f"reload {cmd} exited {r.returncode}")
         except Exception as e:
-            warn(f"reload {h} failed: {e}")
+            warn(f"reload {cmd} failed: {e}")
 
 
 def ensure_fallback():
@@ -533,6 +555,8 @@ def cmd_wallpaper(a):
             apply_palette(pal)
             if pinned:
                 sync_appearance(st, pal, pdata.get("appearance"))
+            else:
+                sync_appearance(st, pal, current_mode())
         except Exception as e:
             ensure_fallback()
             die(f"theme unchanged: {e}")
@@ -607,19 +631,60 @@ def cmd_apply(a):
 
 
 def cmd_mode(a):
-    if a.value not in ("dark", "light"):
+    target = a.value
+    if target not in ("dark", "light"):
         die("mode must be 'dark' or 'light'")
     st = load_state()
-    st["mode_appearance"] = a.value
-    save_state(st)
-    set_gtk_color_scheme(a.value)             # sync GTK/libadwaita/portal color-scheme
     wp = st.get("wallpaper")
-    if st.get("mode") == "wallpaper" and wp:
-        cmd_wallpaper(argparse.Namespace(path=wp))   # reloads GTK itself
-    else:
-        with lock():
-            reload_gtk(a.value == "dark")
-        print(f"theme: mode set to {a.value} (no wallpaper active; will apply on next 'wallpaper' or 'auto')")
+    has_wp = bool(wp) and Path(wp).expanduser().is_file()
+    colorgen_on = st.get("colorgen", True)
+
+    # 1. Preset mode -> switch to paired light/dark preset, or Matugen/fallback so shell & GTK never desync
+    if st.get("mode") == "preset":
+        cur_preset = st.get("preset") or "default"
+        pair_map = DARK_TO_LIGHT if target == "light" else LIGHT_TO_DARK
+        counterpart = pair_map.get(cur_preset)
+
+        if preset_exists(counterpart):
+            cmd_preset(argparse.Namespace(name=counterpart))
+            return
+
+        if preset_exists(cur_preset):
+            pdata = load_toml(preset_path(cur_preset))
+            cur_app = palette_appearance(merged(pdata.get("colors", {})), pdata.get("appearance"))
+            if cur_app == target:
+                cmd_preset(argparse.Namespace(name=cur_preset))
+                return
+
+        if colorgen_on and has_wp:
+            st["mode"] = "wallpaper"
+            st["mode_appearance"] = target
+            save_state(st)
+            cmd_wallpaper(argparse.Namespace(path=wp))
+            return
+
+        fallback = "light-gray" if target == "light" else "default"
+        if preset_exists(fallback):
+            cmd_preset(argparse.Namespace(name=fallback))
+            return
+
+    # 2. Wallpaper (Matugen) mode
+    st["mode_appearance"] = target
+    save_state(st)
+    if colorgen_on and has_wp:
+        cmd_wallpaper(argparse.Namespace(path=wp))
+        return
+
+    # 3. Color generation off or no wallpaper -> apply matching fallback preset
+    fallback = "light-gray" if target == "light" else "default"
+    if preset_exists(fallback):
+        cmd_preset(argparse.Namespace(name=fallback))
+        return
+
+    set_gtk_color_scheme(target)
+    with lock():
+        reload_gtk(target == "dark")
+    print(f"theme: mode set to {target}")
 
 
 def cmd_colorgen(a):
@@ -674,6 +739,11 @@ def cmd_status(a):
 def cmd_toggle(a):
     st = load_state()
     current = st.get("mode_appearance", "dark")
+    if PALETTE.is_file():
+        try:
+            current = palette_appearance(json.loads(PALETTE.read_text()))
+        except Exception:
+            pass
     cmd_mode(argparse.Namespace(value="light" if current == "dark" else "dark"))
 
 
