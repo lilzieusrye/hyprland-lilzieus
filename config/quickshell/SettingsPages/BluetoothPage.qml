@@ -144,7 +144,7 @@ Item {
     component Frame: Rectangle {
         property bool active: false
         anchors.fill: parent
-        radius: 4
+        radius: 15
         color: active ? Theme.alpha(Theme.accentSolid, 0.09) : Theme.alpha(Theme.bgCard, 0.72)
         border.width: 1
         border.color: active ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.alpha(Theme.text, 0.08)
@@ -160,7 +160,7 @@ Item {
 
         implicitWidth: label.implicitWidth + 20
         implicitHeight: 28
-        radius: 3
+        radius: 10
         opacity: clickable ? 1.0 : 0.45
         color: area.containsMouse && clickable
             ? Theme.alpha(btn.hoverColor, 0.22)
@@ -234,7 +234,7 @@ Item {
                 Rectangle {
                     height: 20
                     width: bTxt.implicitWidth + 12
-                    radius: 3
+                    radius: 10
                     color: Theme.alpha(Theme.text, 0.06)
                     Text {
                         id: bTxt
@@ -362,7 +362,7 @@ Item {
 
                 Rectangle {
                     id: rescanBtn
-                    width: 82; height: 30; radius: 3
+                    width: 82; height: 30; radius: 10
                     color: rescanMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
                     border.color: (rescanMouse.containsMouse || rescanTimer.running || page.scanning) ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
@@ -403,7 +403,7 @@ Item {
                 id: powerBtn
                 width: parent.width
                 height: 60
-                radius: 4
+                radius: 15
                 color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
                 border.color: powerMouse.containsMouse ? Theme.alpha(Theme.text, 0.16) : Theme.alpha(Theme.text, 0.08)

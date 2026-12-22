@@ -122,7 +122,7 @@ Shell chạy gần như hoàn toàn cục bộ, ngoại trừ 2 tính năng có 
 | `SUPER + F` / `SUPER + Space` | Toàn màn hình / Floating |
 | `SUPER + G` | Workspace Overview (hoặc vuốt 3 ngón lên) |
 | `SUPER + N` | Dynamic Island (Lịch · Thời tiết · Thông báo · Live Lyrics) |
-| `SUPER + S` | Cài đặt `HYPR//DECK` (Appearance · Themes · **Wallpaper** · Dock · Display · Audio · Input · Net · BT · Keybinds · System/Privacy) |
+| `SUPER + S` | Cài đặt (System · Keybinds · Appearance · Themes · **Wallpaper** · Dock · Display · Audio · Input · Network · Bluetooth) |
 | `SUPER + W` / `SUPER + ALT + W` | Mở Wallpaper Picker / Đổi hình nền ngẫu nhiên |
 | `SUPER + .` | Chuyển nhanh Dark / Light mode |
 | `SUPER + O` | Opacity Switcher (chỉnh độ trong suốt cửa sổ) |

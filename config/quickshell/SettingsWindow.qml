@@ -1,8 +1,7 @@
 // ~/.config/quickshell/SettingsWindow.qml
-// HYPER-DECK // Minimal Sci-Fi Command Console Settings Window.
-// Unconventional sidebar-free architecture: slim draggable top bridge,
-// full-width 45-degree chamfered HUD viewport, and bottom orbital command deck.
-// Zero duplicated navigation, zero redundant telemetry, full IPC compatibility.
+// Soft Glass Settings Window — airy rounded surfaces, gentle ambient glow,
+// floating pill navigation dock with System & Keybinds placed first.
+// Full IPC and keyboard navigation compatibility.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -27,70 +26,70 @@ Scope {
     }
 
     readonly property var navItems: [
-        // 01-04 VISUAL
+        // Core (first!)
         {
-            code: "01", group: "VISUAL", key: "appearance", name: "Appearance", shortName: "APPEAR",
+            group: "Core", key: "system", name: "System", shortName: "System",
+            icon: "computer", page: "SystemPage",
+            keywords: "cpu gpu ram memory network telemetry uptime os host avatar info privacy lyrics weather ip"
+        },
+        {
+            group: "Core", key: "keybinds", name: "Keybinds", shortName: "Keybinds",
+            icon: "keyboard_command_key", page: "KeybindsPage",
+            keywords: "shortcut hotkey bind custom browser screenshot super key"
+        },
+        // Visual
+        {
+            group: "Visual", key: "appearance", name: "Appearance", shortName: "Appear",
             icon: "palette", page: "AppearancePage",
             keywords: "blur gaps border rounding corner animation layout font opacity performance battery shadow speed"
         },
         {
-            code: "02", group: "VISUAL", key: "themes", name: "Themes", shortName: "THEMES",
+            group: "Visual", key: "themes", name: "Themes", shortName: "Themes",
             icon: "style", page: "ThemesPage",
             keywords: "color palette preset matugen dark light profile scheme"
         },
         {
-            code: "03", group: "VISUAL", key: "wallpapers", name: "Wallpaper", shortName: "WALLS",
+            group: "Visual", key: "wallpapers", name: "Wallpaper", shortName: "Walls",
             icon: "wallpaper", page: "WallpaperPage",
             keywords: "wallpaper background live mp4 mpvpaper awww transition rotate timer random battery scaling"
         },
         {
-            code: "04", group: "VISUAL", key: "dock", name: "Dock & Wave", shortName: "DOCK",
+            group: "Visual", key: "dock", name: "Dock & Wave", shortName: "Dock",
             icon: "dock_to_bottom", page: "DockPage",
             keywords: "notch bottom pins autohide visualizer cava spectrum audio wave"
         },
-        // 05-09 HARDWARE & LINK
+        // Devices & Connectivity
         {
-            code: "05", group: "I/O LINK", key: "display", name: "Display", shortName: "DISPLAY",
+            group: "Devices", key: "display", name: "Display", shortName: "Display",
             icon: "monitor", page: "DisplayPage",
             keywords: "screen monitor resolution refresh rate hz scale rotation transform main external hdmi"
         },
         {
-            code: "06", group: "I/O LINK", key: "sound", name: "Audio", shortName: "AUDIO",
+            group: "Devices", key: "sound", name: "Audio", shortName: "Audio",
             icon: "volume_up", page: "AudioPage",
             keywords: "sound volume pipewire output input microphone mic speaker headphones port mute"
         },
         {
-            code: "07", group: "I/O LINK", key: "input", name: "Input", shortName: "INPUT",
+            group: "Devices", key: "input", name: "Input", shortName: "Input",
             icon: "mouse", page: "InputPage",
             keywords: "mouse pointer sensitivity acceleration touchpad natural scroll tap keyboard layout xkb"
         },
         {
-            code: "08", group: "I/O LINK", key: "network", name: "Network", shortName: "NET",
+            group: "Devices", key: "network", name: "Network", shortName: "Network",
             icon: "wifi", page: "NetworkPage",
             keywords: "wifi wireless ethernet lan internet ssid password connection"
         },
         {
-            code: "09", group: "I/O LINK", key: "bluetooth", name: "Bluetooth", shortName: "BT",
+            group: "Devices", key: "bluetooth", name: "Bluetooth", shortName: "Bluetooth",
             icon: "bluetooth", page: "BluetoothPage",
             keywords: "bt pair connect headphones speaker wireless devices"
-        },
-        // 10-11 CORE
-        {
-            code: "10", group: "CORE", key: "keybinds", name: "Keybinds", shortName: "KEYS",
-            icon: "keyboard_command_key", page: "KeybindsPage",
-            keywords: "shortcut hotkey bind custom browser screenshot super key"
-        },
-        {
-            code: "11", group: "CORE", key: "system", name: "System", shortName: "SYSTEM",
-            icon: "computer", page: "SystemPage",
-            keywords: "cpu gpu ram memory network telemetry uptime os host avatar info privacy lyrics weather ip"
         }
     ]
 
     function matchesQuery(item) {
         const q = root.searchQuery.trim().toLowerCase()
         if (q === "") return true
-        const hay = (item.code + " " + item.name + " " + item.shortName + " " + item.group + " " + item.key + " " + (item.keywords || "")).toLowerCase()
+        const hay = (item.name + " " + item.shortName + " " + item.group + " " + item.key + " " + (item.keywords || "")).toLowerCase()
         return hay.indexOf(q) >= 0
     }
 
@@ -106,9 +105,7 @@ Scope {
 
     function selectModule(idx) {
         if (idx < 0 || idx >= root.navItems.length) return
-        const changed = root.selectedIndex !== idx
         root.selectedIndex = idx
-        if (changed) scanSweep.restart()
     }
 
     function openByKey(key) {
@@ -168,10 +165,10 @@ Scope {
 
         title: "Hyprland Settings"
         visible: root.showing
-        color: Theme.alpha(Theme._bgBase, Math.min(Math.max(0.95, Theme.bgAlpha), 254 / 255))
+        color: Theme.alpha(Theme._bgBase, Math.min(Math.max(0.94, Theme.bgAlpha), 254 / 255))
 
         implicitWidth: 1160
-        implicitHeight: 740
+        implicitHeight: 748
         minimumSize.width: 840
         minimumSize.height: 540
 
@@ -183,8 +180,7 @@ Scope {
         onVisibleChanged: {
             if (visible) {
                 keyRoot.forceActiveFocus()
-                hudGridCanvas.requestPaint()
-                scanSweep.restart()
+                ambientCanvas.requestPaint()
             }
         }
 
@@ -231,9 +227,9 @@ Scope {
                 radius: 0
             }
 
-            // Static Architectural Dot-Matrix Backdrop (repaints only on resize or theme change)
+            // Soft Ambient Glow Backdrop (repaints only on resize or palette change)
             Canvas {
-                id: hudGridCanvas
+                id: ambientCanvas
                 anchors.fill: parent
                 renderStrategy: Canvas.Cooperative
 
@@ -242,7 +238,7 @@ Scope {
 
                 Connections {
                     target: Theme
-                    function onPaletteChanged() { hudGridCanvas.requestPaint() }
+                    function onPaletteChanged() { ambientCanvas.requestPaint() }
                 }
 
                 onPaint: {
@@ -252,62 +248,41 @@ Scope {
                     ctx.clearRect(0, 0, w, h)
                     if (w < 10 || h < 10) return
 
-                    // 1. Subtle coordinate dot matrix
-                    const step = 28
-                    ctx.fillStyle = Theme.alpha(Theme.text, root.isDarkMode ? 0.06 : 0.08)
-                    for (let y = 20; y < h - 14; y += step) {
-                        for (let x = 20; x < w - 14; x += step) {
-                            ctx.fillRect(x, y, 1.5, 1.5)
-                        }
-                    }
+                    const a1 = root.isDarkMode ? 0.10 : 0.08
+                    const g1 = ctx.createRadialGradient(w * 0.14, h * 0.08, 0, w * 0.14, h * 0.08, Math.max(w, h) * 0.52)
+                    g1.addColorStop(0, Theme.alpha(Theme.accentSolid, a1))
+                    g1.addColorStop(1, "transparent")
+                    ctx.fillStyle = g1
+                    ctx.fillRect(0, 0, w, h)
 
-                    // 2. Micro diagonal corner hatch ticks
-                    ctx.strokeStyle = Theme.alpha(Theme.accentSolid, 0.28)
-                    ctx.lineWidth = 1.5
-                    ctx.beginPath()
-                    for (let i = 0; i < 5; i++) {
-                        const ox = w - 26 - i * 7
-                        ctx.moveTo(ox, 5)
-                        ctx.lineTo(ox - 5, 10)
-                    }
-                    for (let i = 0; i < 5; i++) {
-                        const bx = 26 + i * 7
-                        ctx.moveTo(bx, h - 5)
-                        ctx.lineTo(bx + 5, h - 10)
-                    }
-                    ctx.stroke()
-
-                    // 3. Top & bottom center alignment reticle ticks
-                    ctx.strokeStyle = Theme.alpha(Theme.accentSolid, 0.35)
-                    ctx.lineWidth = 1.5
-                    ctx.beginPath()
-                    ctx.moveTo(w * 0.5 - 36, 4)
-                    ctx.lineTo(w * 0.5 + 36, 4)
-                    ctx.moveTo(w * 0.5 - 36, h - 4)
-                    ctx.lineTo(w * 0.5 + 36, h - 4)
-                    ctx.stroke()
+                    const a2 = root.isDarkMode ? 0.07 : 0.05
+                    const g2 = ctx.createRadialGradient(w * 0.88, h * 0.92, 0, w * 0.88, h * 0.92, Math.max(w, h) * 0.48)
+                    g2.addColorStop(0, Theme.alpha(Theme.accent2, a2))
+                    g2.addColorStop(1, "transparent")
+                    ctx.fillStyle = g2
+                    ctx.fillRect(0, 0, w, h)
                 }
             }
 
             // =================================================================
-            // CLEAN 3-TIER SCI-FI CONSOLE (NO DUPLICATED NAV OR TELEMETRY)
-            //   1. Minimal Command Bridge (identity + index + search + polarity + close)
-            //   2. Full-Width Asymmetric Chamfered Viewport
-            //   3. Single Bottom Orbital Command Deck (10 equal-width tactical pads)
+            // SOFT 3-TIER GLASS SHELL
+            //   1. Draggable Pill Header (brand, active pill, search, theme, close)
+            //   2. Soft Frosted Content Stage (radius 22)
+            //   3. Floating Glass Pill Dock (Core [System, Keybinds] | Visual | Devices)
             // =================================================================
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 14
+                spacing: 12
 
                 // -------------------------------------------------------------
-                // TIER 1: MINIMAL COMMAND BRIDGE (44px)
+                // TIER 1: SOFT DRAGGABLE HEADER BAR (44px)
                 // -------------------------------------------------------------
                 Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
 
-                    // Native drag handle across empty bridge space
+                    // Native drag handle across empty header space
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton
@@ -318,110 +293,106 @@ Scope {
                         anchors.fill: parent
                         spacing: 10
 
-                        // Left: Chamfered Core Emblem + Deck Name + Compact Sector Index
+                        // Left: Soft squircle emblem + Settings title + active section pill
                         RowLayout {
                             spacing: 10
 
-                            ChamferBox {
-                                Layout.preferredWidth: 32
-                                Layout.preferredHeight: 32
-                                cutTL: 0; cutTR: 7; cutBL: 7; cutBR: 0
-                                fillColor: Theme.alpha(Theme.accentSolid, 0.16)
-                                strokeColor: Theme.alpha(Theme.accentSolid, 0.65)
-                                strokeWidth: 1
+                            Rectangle {
+                                Layout.preferredWidth: 34
+                                Layout.preferredHeight: 34
+                                radius: 12
+                                color: Theme.alpha(Theme.accentSolid, 0.14)
+                                border.width: 1
+                                border.color: Theme.alpha(Theme.accentSolid, 0.28)
 
                                 LucidIcon {
                                     anchors.centerIn: parent
-                                    name: "hub"
+                                    name: "tune"
                                     fill: 1
-                                    size: 16
+                                    size: 17
                                     color: Theme.accentSolid
                                 }
                             }
 
                             Text {
-                                text: "HYPR//DECK"
+                                text: "Settings"
                                 color: Theme.text
-                                font.family: Theme.monoFont
-                                font.pixelSize: 13
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 15
                                 font.bold: true
-                                font.letterSpacing: 1.8
+                                font.letterSpacing: 0.2
                             }
 
                             Rectangle {
-                                width: 5; height: 5
-                                rotation: 45
-                                color: Theme.ok
-
-                                SequentialAnimation on opacity {
-                                    running: win.visible
-                                    loops: Animation.Infinite
-                                    NumberAnimation { from: 1.0; to: 0.35; duration: 1300; easing.type: Easing.InOutSine }
-                                    NumberAnimation { from: 0.35; to: 1.0; duration: 1300; easing.type: Easing.InOutSine }
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.preferredHeight: 18
-                                Layout.preferredWidth: idxBadge.implicitWidth + 12
-                                radius: 2
-                                color: Theme.alpha(Theme.accentSolid, 0.14)
+                                Layout.preferredHeight: 24
+                                Layout.preferredWidth: ctxRow.implicitWidth + 18
+                                radius: 12
+                                color: Theme.alpha(Theme.accentSolid, 0.11)
                                 border.width: 1
-                                border.color: Theme.alpha(Theme.accentSolid, 0.38)
+                                border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
-                                Text {
-                                    id: idxBadge
+                                Row {
+                                    id: ctxRow
                                     anchors.centerIn: parent
-                                    text: root.currentItem.code + " / " + root.navItems.length + " · " + root.currentItem.group
-                                    color: Theme.accentSolid
-                                    font.family: Theme.monoFont
-                                    font.pixelSize: 9
-                                    font.bold: true
-                                    font.letterSpacing: 0.8
+                                    spacing: 6
+
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 6; height: 6
+                                        radius: 3
+                                        color: Theme.accentSolid
+
+                                        SequentialAnimation on opacity {
+                                            running: win.visible
+                                            loops: Animation.Infinite
+                                            NumberAnimation { from: 1.0; to: 0.4; duration: 1500; easing.type: Easing.InOutSine }
+                                            NumberAnimation { from: 0.4; to: 1.0; duration: 1500; easing.type: Easing.InOutSine }
+                                        }
+                                    }
+
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: root.currentItem.group + "  ·  " + root.currentItem.name
+                                        color: Theme.accentSolid
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                    }
                                 }
                             }
                         }
 
-                        // Subtle tactical hairline spanning draggable open bridge
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 1
-                            Layout.leftMargin: 8
-                            Layout.rightMargin: 8
-                            color: Theme.alpha(Theme.text, 0.08)
-                        }
+                        Item { Layout.fillWidth: true }
 
-                        // Right: Search + Polarity + Close (only unique, non-duplicated actions)
+                        // Right: Soft Pill Search + Dark/Light Pill + Circular Close
                         RowLayout {
-                            spacing: 7
+                            spacing: 8
 
-                            // Command Search Input (filters bottom command deck live)
+                            // Soft Pill Search Input
                             Rectangle {
-                                Layout.preferredWidth: (searchInput.activeFocus || root.searchQuery !== "") ? 236 : 186
-                                Layout.preferredHeight: 32
-                                radius: 3
+                                Layout.preferredWidth: (searchInput.activeFocus || root.searchQuery !== "") ? 246 : 198
+                                Layout.preferredHeight: 34
+                                radius: 17
                                 color: searchInput.activeFocus
-                                    ? Theme.alpha(Theme._bgBase, 0.92)
-                                    : Theme.alpha(Theme.bgPanel, 0.8)
+                                    ? Theme.alpha(Theme._bgBase, 0.90)
+                                    : Theme.alpha(Theme.bgPanel, 0.78)
                                 border.width: 1
                                 border.color: searchInput.activeFocus
-                                    ? Theme.accentSolid
-                                    : Theme.alpha(Theme.text, 0.13)
-                                Behavior on Layout.preferredWidth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                Behavior on border.color { ColorAnimation { duration: 110 } }
+                                    ? Theme.alpha(Theme.accentSolid, 0.75)
+                                    : Theme.alpha(Theme.text, 0.10)
+                                Behavior on Layout.preferredWidth { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                                Behavior on border.color { ColorAnimation { duration: 130 } }
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 9
-                                    anchors.rightMargin: 7
-                                    spacing: 6
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 9
+                                    spacing: 7
 
-                                    Text {
-                                        text: ">"
-                                        color: Theme.accentSolid
-                                        font.family: Theme.monoFont
-                                        font.pixelSize: 12
-                                        font.bold: true
+                                    LucidIcon {
+                                        name: "search"
+                                        size: 14
+                                        color: searchInput.activeFocus ? Theme.accentSolid : Theme.textFaint
                                     }
 
                                     TextInput {
@@ -429,10 +400,10 @@ Scope {
                                         Layout.fillWidth: true
                                         clip: true
                                         color: Theme.text
-                                        selectionColor: Theme.alpha(Theme.accentSolid, 0.32)
+                                        selectionColor: Theme.alpha(Theme.accentSolid, 0.30)
                                         selectedTextColor: Theme.text
-                                        font.family: Theme.monoFont
-                                        font.pixelSize: 11
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
                                         selectByMouse: true
                                         onTextChanged: root.searchQuery = text
                                         onAccepted: {
@@ -454,7 +425,7 @@ Scope {
                                         }
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: "SEARCH_MODULE"
+                                            text: "Search settings..."
                                             font: parent.font
                                             color: Theme.textFaint
                                             visible: parent.text === "" && !parent.activeFocus
@@ -463,29 +434,29 @@ Scope {
 
                                     Rectangle {
                                         visible: root.searchQuery !== ""
-                                        Layout.preferredHeight: 16
-                                        Layout.preferredWidth: hitTxt.implicitWidth + 8
-                                        radius: 2
+                                        Layout.preferredHeight: 18
+                                        Layout.preferredWidth: hitTxt.implicitWidth + 10
+                                        radius: 9
                                         color: root.matchedIndices.length > 0
-                                            ? Theme.alpha(Theme.accentSolid, 0.2)
-                                            : Theme.alpha(Theme.danger, 0.2)
+                                            ? Theme.alpha(Theme.accentSolid, 0.18)
+                                            : Theme.alpha(Theme.danger, 0.18)
                                         Text {
                                             id: hitTxt
                                             anchors.centerIn: parent
                                             text: root.matchedIndices.length + ""
                                             color: root.matchedIndices.length > 0 ? Theme.accentSolid : Theme.danger
-                                            font.family: Theme.monoFont
-                                            font.pixelSize: 9
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
                                             font.bold: true
                                         }
                                     }
 
                                     Rectangle {
                                         visible: root.searchQuery === "" && !searchInput.activeFocus
-                                        Layout.preferredHeight: 16
-                                        Layout.preferredWidth: kbdF.implicitWidth + 8
-                                        radius: 2
-                                        color: Theme.alpha(Theme.text, 0.07)
+                                        Layout.preferredHeight: 18
+                                        Layout.preferredWidth: kbdF.implicitWidth + 10
+                                        radius: 9
+                                        color: Theme.alpha(Theme.text, 0.065)
                                         Text {
                                             id: kbdF
                                             anchors.centerIn: parent
@@ -511,40 +482,40 @@ Scope {
                                 }
                             }
 
-                            // 1-Click Global Dark/Light Polarity Switch
+                            // 1-Click Soft Pill Dark/Light Switch
                             Rectangle {
-                                Layout.preferredWidth: 66
-                                Layout.preferredHeight: 32
-                                radius: 3
+                                Layout.preferredWidth: 78
+                                Layout.preferredHeight: 34
+                                radius: 17
                                 opacity: themeToggleProc.running ? 0.65 : 1.0
                                 color: darkToggleMa.containsMouse
                                     ? Theme.alpha(Theme.accentSolid, 0.14)
-                                    : Theme.alpha(Theme.bgPanel, 0.8)
+                                    : Theme.alpha(Theme.bgPanel, 0.78)
                                 border.width: 1
                                 border.color: darkToggleMa.containsMouse
-                                    ? Theme.accentSolid
-                                    : Theme.alpha(Theme.text, 0.13)
-                                Behavior on color { ColorAnimation { duration: 100 } }
+                                    ? Theme.alpha(Theme.accentSolid, 0.55)
+                                    : Theme.alpha(Theme.text, 0.10)
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                                Behavior on border.color { ColorAnimation { duration: 120 } }
 
                                 RowLayout {
                                     anchors.centerIn: parent
-                                    spacing: 4
+                                    spacing: 5
                                     LucidIcon {
                                         name: themeToggleProc.running
                                             ? "sync"
                                             : (root.isDarkMode ? "dark_mode" : "light_mode")
                                         fill: darkToggleMa.containsMouse ? 1 : 0
-                                        size: 14
+                                        size: 15
                                         color: (darkToggleMa.containsMouse || themeToggleProc.running)
                                             ? Theme.accentSolid : Theme.textDim
                                     }
                                     Text {
-                                        text: themeToggleProc.running ? "..." : (root.isDarkMode ? "DRK" : "LGT")
+                                        text: themeToggleProc.running ? "..." : (root.isDarkMode ? "Dark" : "Light")
                                         color: darkToggleMa.containsMouse ? Theme.text : Theme.textDim
-                                        font.family: Theme.monoFont
-                                        font.pixelSize: 10
-                                        font.bold: true
-                                        font.letterSpacing: 0.6
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
                                     }
                                 }
 
@@ -558,18 +529,20 @@ Scope {
                                 }
                             }
 
-                            // Chamfered Close Button
-                            ChamferBox {
-                                Layout.preferredWidth: 32
-                                Layout.preferredHeight: 32
-                                cutTL: 0; cutTR: 7; cutBL: 0; cutBR: 0
-                                fillColor: closeMa.containsMouse
-                                    ? Theme.alpha(Theme.danger, 0.22)
-                                    : Theme.alpha(Theme.bgPanel, 0.8)
-                                strokeColor: closeMa.containsMouse
-                                    ? Theme.danger
-                                    : Theme.alpha(Theme.text, 0.13)
-                                strokeWidth: 1
+                            // Soft Circular Close Button
+                            Rectangle {
+                                Layout.preferredWidth: 34
+                                Layout.preferredHeight: 34
+                                radius: 17
+                                color: closeMa.containsMouse
+                                    ? Theme.alpha(Theme.danger, 0.18)
+                                    : Theme.alpha(Theme.bgPanel, 0.78)
+                                border.width: 1
+                                border.color: closeMa.containsMouse
+                                    ? Theme.alpha(Theme.danger, 0.65)
+                                    : Theme.alpha(Theme.text, 0.10)
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                                Behavior on border.color { ColorAnimation { duration: 120 } }
 
                                 LucidIcon {
                                     anchors.centerIn: parent
@@ -591,59 +564,40 @@ Scope {
                 }
 
                 // -------------------------------------------------------------
-                // TIER 2: FULL-WIDTH ASYMMETRIC CHAMFERED VIEWPORT BAY
+                // TIER 2: SOFT FROSTED CONTENT VIEWPORT (radius 22)
                 // -------------------------------------------------------------
-                Item {
+                Rectangle {
                     id: stageContainer
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    radius: 22
+                    color: Theme.alpha(Theme.bgPanel, 0.74)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.text, 0.085)
 
-                    ChamferBox {
-                        anchors.fill: parent
-                        cutTL: 0; cutTR: 22; cutBL: 22; cutBR: 0
-                        fillColor: Theme.alpha(Theme.bgPanel, 0.74)
-                        strokeColor: Theme.alpha(Theme.accentSolid, 0.28)
-                        strokeWidth: 1
-                        cornerBrackets: true
-                        bracketLen: 16
-                        bracketColor: Theme.accentSolid
-                    }
-
-                    // Top Laser Sweep Beam triggered on module switch
+                    // Subtle top edge luminous highlight
                     Rectangle {
-                        id: scanBeam
-                        x: 0
-                        y: 1
-                        height: 2
-                        width: 0
-                        opacity: 0
-                        color: Theme.accentSolid
-
-                        SequentialAnimation {
-                            id: scanSweep
-                            ParallelAnimation {
-                                NumberAnimation { target: scanBeam; property: "opacity"; from: 0.95; to: 0.95; duration: 10 }
-                                NumberAnimation {
-                                    target: scanBeam
-                                    property: "width"
-                                    from: 0
-                                    to: Math.max(200, stageContainer.width - 24)
-                                    duration: 210
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                            NumberAnimation { target: scanBeam; property: "opacity"; to: 0; duration: 180; easing.type: Easing.OutQuad }
-                            PropertyAction { target: scanBeam; property: "width"; value: 0 }
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 36
+                        anchors.rightMargin: 36
+                        height: 1
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: "transparent" }
+                            GradientStop { position: 0.5; color: Theme.alpha(Theme.accentSolid, 0.35) }
+                            GradientStop { position: 1.0; color: "transparent" }
                         }
                     }
 
                     // Active Settings Page Stage
                     Item {
                         anchors.fill: parent
-                        anchors.leftMargin: 24
-                        anchors.rightMargin: 20
-                        anchors.topMargin: 18
-                        anchors.bottomMargin: 16
+                        anchors.leftMargin: 26
+                        anchors.rightMargin: 22
+                        anchors.topMargin: 20
+                        anchors.bottomMargin: 18
                         clip: true
 
                         Loader {
@@ -670,17 +624,17 @@ Scope {
                                         target: pageLoader
                                         property: "opacity"
                                         to: 1
-                                        duration: 150
+                                        duration: 180
                                         easing.type: Easing.OutCubic
                                     }
                                 }
                                 SequentialAnimation {
-                                    PropertyAction { target: pageSlide; property: "y"; value: 8 }
+                                    PropertyAction { target: pageSlide; property: "y"; value: 10 }
                                     NumberAnimation {
                                         target: pageSlide
                                         property: "y"
                                         to: 0
-                                        duration: 160
+                                        duration: 200
                                         easing.type: Easing.OutCubic
                                     }
                                 }
@@ -697,32 +651,27 @@ Scope {
                 }
 
                 // -------------------------------------------------------------
-                // TIER 3: SINGLE BOTTOM ORBITAL COMMAND DECK (10 TACTILE PADS)
+                // TIER 3: FLOATING GLASS PILL DOCK (System & Keybinds first)
                 // -------------------------------------------------------------
-                Item {
+                Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 68
+                    radius: 22
+                    color: Theme.alpha(Theme.bgPanel, 0.84)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.text, 0.085)
 
-                    ChamferBox {
-                        anchors.fill: parent
-                        cutTL: 12; cutTR: 0; cutBL: 0; cutBR: 12
-                        fillColor: Theme.alpha(Theme.bgPanel, 0.86)
-                        strokeColor: Theme.alpha(Theme.text, 0.12)
-                        strokeWidth: 1
-                    }
-
-                    // Equal-width tactical rail with angled cluster dividers
                     Item {
                         id: deckRail
                         anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        anchors.topMargin: 8
-                        anchors.bottomMargin: 8
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        anchors.topMargin: 7
+                        anchors.bottomMargin: 7
 
-                        readonly property int padSpacing: 6
-                        readonly property int sepExtra: 16
-                        readonly property int padW: Math.max(48, Math.floor((width - (root.navItems.length - 1) * padSpacing - 2 * sepExtra) / root.navItems.length))
+                        readonly property int padSpacing: 5
+                        readonly property int sepExtra: 18
+                        readonly property int padW: Math.max(52, Math.floor((width - (root.navItems.length - 1) * padSpacing - 2 * sepExtra) / root.navItems.length))
 
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -738,111 +687,89 @@ Scope {
                                     required property int index
                                     readonly property bool isSelected: root.selectedIndex === index
                                     readonly property bool isMatch: root.matchesQuery(modelData)
-                                    readonly property bool showGroupGap: index === 4 || index === 9
+                                    // Group dividers: [System, Keybinds] | [Appear, Themes, Walls, Dock] | [Display, Audio, Input, Net, BT]
+                                    readonly property bool showGroupGap: index === 2 || index === 6
 
                                     width: deckRail.padW + (showGroupGap ? deckRail.sepExtra : 0)
                                     height: deckRail.height
-                                    opacity: isMatch ? 1.0 : 0.22
-                                    Behavior on opacity { NumberAnimation { duration: 130 } }
+                                    opacity: isMatch ? 1.0 : 0.24
+                                    Behavior on opacity { NumberAnimation { duration: 150 } }
 
-                                    // Angled slash separator between VISUAL / I/O LINK / CORE
-                                    Text {
+                                    // Soft vertical pill divider between Core / Visual / Devices
+                                    Rectangle {
                                         visible: deckPad.showGroupGap
-                                        x: 2
+                                        x: Math.round((deckRail.sepExtra - 1) * 0.5) - 2
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: "/"
-                                        color: Theme.alpha(Theme.accentSolid, 0.45)
-                                        font.family: Theme.monoFont
-                                        font.pixelSize: 16
-                                        font.bold: true
+                                        width: 1
+                                        height: 24
+                                        radius: 1
+                                        color: Theme.alpha(Theme.text, 0.12)
                                     }
 
-                                    // Uniform-width Chamfered Pad
-                                    Item {
+                                    // Soft Rounded Squircle Tab
+                                    Rectangle {
                                         anchors.fill: parent
                                         anchors.leftMargin: deckPad.showGroupGap ? deckRail.sepExtra : 0
+                                        radius: 15
+                                        color: deckPad.isSelected
+                                            ? Theme.alpha(Theme.accentSolid, 0.16)
+                                            : (padMa.containsMouse
+                                                ? Theme.alpha(Theme.text, 0.065)
+                                                : "transparent")
+                                        border.width: 1
+                                        border.color: deckPad.isSelected
+                                            ? Theme.alpha(Theme.accentSolid, 0.36)
+                                            : (root.searchQuery !== "" && deckPad.isMatch
+                                                ? Theme.alpha(Theme.accent2, 0.55)
+                                                : "transparent")
+
                                         transform: Translate {
-                                            y: deckPad.isSelected ? -2 : 0
-                                            Behavior on y { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                                            y: deckPad.isSelected ? -1.5 : (padMa.containsMouse ? -1 : 0)
+                                            Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                         }
+                                        Behavior on color { ColorAnimation { duration: 140 } }
+                                        Behavior on border.color { ColorAnimation { duration: 140 } }
 
-                                        ChamferBox {
-                                            anchors.fill: parent
-                                            cutTL: 0; cutTR: 9; cutBL: 0; cutBR: 0
-                                            fillColor: deckPad.isSelected
-                                                ? Theme.alpha(Theme.accentSolid, 0.18)
-                                                : (padMa.containsMouse
-                                                    ? Theme.alpha(Theme.text, 0.08)
-                                                    : Theme.alpha(Theme.bgCard, 0.48))
-                                            strokeColor: deckPad.isSelected
-                                                ? Theme.accentSolid
-                                                : (root.searchQuery !== "" && deckPad.isMatch
-                                                    ? Theme.alpha(Theme.accent2, 0.7)
-                                                    : (padMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.5) : Theme.alpha(Theme.text, 0.08)))
-                                            strokeWidth: deckPad.isSelected ? 1.5 : 1
-                                        }
-
-                                        // Bottom illuminated energy bar on active sector
+                                        // Soft glowing bottom active pill indicator
                                         Rectangle {
-                                            visible: deckPad.isSelected
-                                            anchors.left: parent.left
-                                            anchors.right: parent.right
+                                            anchors.horizontalCenter: parent.horizontalCenter
                                             anchors.bottom: parent.bottom
-                                            anchors.leftMargin: 10
-                                            anchors.rightMargin: 10
-                                            height: 2
+                                            anchors.bottomMargin: 4
+                                            width: deckPad.isSelected ? 22 : 0
+                                            height: 3
+                                            radius: 1.5
                                             color: Theme.accentSolid
+                                            opacity: deckPad.isSelected ? 0.95 : 0.0
+                                            Behavior on width { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                                            Behavior on opacity { NumberAnimation { duration: 140 } }
                                         }
 
-                                        // Top-left sector index
-                                        Text {
-                                            anchors.left: parent.left
-                                            anchors.top: parent.top
-                                            anchors.leftMargin: 7
-                                            anchors.topMargin: 4
-                                            text: deckPad.modelData.code
-                                            color: deckPad.isSelected ? Theme.accentSolid : Theme.textFaint
-                                            font.family: Theme.monoFont
-                                            font.pixelSize: 8
-                                            font.bold: deckPad.isSelected
-                                        }
-
-                                        // Top-right active diamond pip
-                                        Rectangle {
-                                            visible: deckPad.isSelected
-                                            anchors.right: parent.right
-                                            anchors.top: parent.top
-                                            anchors.rightMargin: 10
-                                            anchors.topMargin: 5
-                                            width: 4; height: 4
-                                            rotation: 45
-                                            color: Theme.accentSolid
-                                        }
-
-                                        // Center Icon + Crisp Label
+                                        // Centered Icon + Clean Friendly Label
                                         Column {
                                             anchors.centerIn: parent
-                                            anchors.verticalCenterOffset: 2
+                                            anchors.verticalCenterOffset: -2
                                             spacing: 3
+                                            width: parent.width - 8
 
                                             LucidIcon {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 name: deckPad.modelData.icon
                                                 fill: deckPad.isSelected ? 1 : 0
-                                                size: 17
+                                                size: 18
                                                 color: deckPad.isSelected
                                                     ? Theme.accentSolid
                                                     : (padMa.containsMouse ? Theme.text : Theme.textDim)
                                             }
 
                                             Text {
-                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                width: parent.width
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
                                                 text: deckPad.modelData.shortName
                                                 color: deckPad.isSelected ? Theme.text : Theme.textDim
-                                                font.family: Theme.monoFont
-                                                font.pixelSize: 9
-                                                font.bold: deckPad.isSelected
-                                                font.letterSpacing: 0.7
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 10
+                                                font.weight: deckPad.isSelected ? Font.DemiBold : Font.Medium
                                             }
                                         }
 

@@ -688,7 +688,7 @@ Item {
                 subtitle: "Mouse sensitivity, acceleration, keyboard layouts, and touchpad gestures"
 
                 Rectangle {
-                    width: 82; height: 30; radius: 3
+                    width: 82; height: 30; radius: 10
                     color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
                     border.color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
@@ -726,7 +726,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: pointerColumn.implicitHeight + 32
-                radius: 4
+                radius: 15
                 color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
                 Column {
@@ -761,7 +761,7 @@ Item {
                                 id: accelButton
                                 required property var modelData
                                 property bool current: (page.settings["accel_profile"] === "flat") === (modelData.value === "flat")
-                                width: 92; height: 30; radius: 3
+                                width: 92; height: 30; radius: 10
                                 color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (accelMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                 border.width: 1
                                 border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (accelMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -802,7 +802,7 @@ Item {
 
                                 width: Math.floor((pointerColumn.width - 10) / 2)
                                 height: 38
-                                radius: 3
+                                radius: 10
                                 color: toggleMouse.containsMouse ? Theme.alpha(Theme.text, 0.06) : Theme.alpha(Theme.text, 0.03)
                                 border.width: 1
                                 border.color: toggleItem.isOn ? Theme.alpha(Theme.accentSolid, 0.42) : Theme.alpha(Theme.text, 0.08)
@@ -866,7 +866,7 @@ Item {
                     id: keybindHint
                     anchors.verticalCenter: parent.verticalCenter
                     visible: page.kbLayouts.length > 1
-                    width: hintText.implicitWidth + 16; height: 22; radius: 3
+                    width: hintText.implicitWidth + 16; height: 22; radius: 10
                     color: hintMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
                     border.color: hintMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
@@ -891,7 +891,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: kbColumn.implicitHeight + 32
-                radius: 4
+                radius: 15
                 color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
                 Column {
@@ -922,7 +922,7 @@ Item {
                                     required property var modelData
                                     required property int index
                                     property bool current: index === page.activeLayout
-                                    height: 30; radius: 3
+                                    height: 30; radius: 10
                                     width: chipRow.implicitWidth + 18
                                     color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (chipMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                     border.width: 1
@@ -979,7 +979,7 @@ Item {
                         }
 
                         Rectangle {
-                            width: parent.width - 48 - 10; height: 32; radius: 3
+                            width: parent.width - 48 - 10; height: 32; radius: 10
                             color: Theme.alpha(Theme._bgBase, 0.72); border.width: 1
                             border.color: searchInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
@@ -1017,7 +1017,7 @@ Item {
                         Item { width: 48; height: 1 }
 
                         Rectangle {
-                            width: parent.width - 48 - 10; height: 156; radius: 3
+                            width: parent.width - 48 - 10; height: 156; radius: 10
                             color: Theme.alpha(Theme._bgBase, 0.55); border.width: 1; border.color: Theme.alpha(Theme.text, 0.075)
 
                             ListView {
@@ -1030,7 +1030,7 @@ Item {
                                 delegate: Rectangle {
                                     id: layoutRow
                                     required property var modelData
-                                    width: layoutList.width; height: 28; radius: 3
+                                    width: layoutList.width; height: 28; radius: 10
                                     color: layoutMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.14) : "transparent"
 
                                     Text {
@@ -1090,7 +1090,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: touchpadColumn.implicitHeight + 32
-                radius: 4
+                radius: 15
                 color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
                 Column {

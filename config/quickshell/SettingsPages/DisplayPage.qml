@@ -675,7 +675,7 @@ Item {
                 subtitle: "Monitor resolution, refresh rate, scale, rotation, and arrangement"
 
                 Rectangle {
-                    width: 82; height: 30; radius: 3
+                    width: 82; height: 30; radius: 10
                     color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
                     border.color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
@@ -708,7 +708,7 @@ Item {
                         readonly property var refMon: others.find(m => m.name === refName) || others[0]
                         width: parent.width
                         height: cardColumn.implicitHeight + 32
-                        radius: 4
+                        radius: 15
                         color: Theme.alpha(Theme.bgCard, 0.72); border.width: 1
                         border.color: modelData.focused && !off ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.alpha(Theme.text, 0.08)
 
@@ -742,7 +742,7 @@ Item {
 
                                     Rectangle {
                                         visible: !card.off
-                                        height: 20; width: specTxt.implicitWidth + 14; radius: 3
+                                        height: 20; width: specTxt.implicitWidth + 14; radius: 10
                                         color: Theme.alpha(Theme.text, 0.06)
                                         anchors.verticalCenter: parent.verticalCenter
                                         Text {
@@ -761,7 +761,7 @@ Item {
 
                                     Rectangle {
                                         visible: !card.off && page.activeMonitors.length > 1
-                                        width: 78; height: 26; radius: 3
+                                        width: 78; height: 26; radius: 10
                                         color: card.main ? Theme.alpha(Theme.accentSolid, 0.16) : (mainMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                         border.width: 1
                                         border.color: card.main ? Theme.alpha(Theme.accentSolid, 0.6) : (mainMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -784,7 +784,7 @@ Item {
 
                                     Rectangle {
                                         visible: card.off || page.activeMonitors.length > 1
-                                        width: 74; height: 26; radius: 3
+                                        width: 74; height: 26; radius: 10
                                         color: toggleMouse.containsMouse ? Theme.alpha(card.off ? Theme.ok : Theme.danger, 0.18) : Theme.alpha(Theme.text, 0.04)
                                         border.width: 1
                                         border.color: toggleMouse.containsMouse ? (card.off ? Theme.ok : Theme.danger) : Theme.alpha(Theme.text, 0.08)
@@ -856,7 +856,7 @@ Item {
                                             id: resButton
                                             required property string modelData
                                             property bool current: modelData === card.modelData.width + "x" + card.modelData.height
-                                            width: 92; height: 28; radius: 3
+                                            width: 92; height: 28; radius: 10
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (resMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
                                             border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (resMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -898,7 +898,7 @@ Item {
                                             id: rateButton
                                             required property var modelData
                                             property bool current: Math.abs(modelData - card.modelData.refreshRate) < 0.05
-                                            width: 78; height: 28; radius: 3
+                                            width: 78; height: 28; radius: 10
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rateMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
                                             border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (rateMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -942,7 +942,7 @@ Item {
                                             id: rotButton
                                             required property var modelData
                                             property bool current: (card.modelData.transform || 0) === modelData.value
-                                            width: 78; height: 28; radius: 3
+                                            width: 78; height: 28; radius: 10
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rotMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
                                             border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (rotMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -981,7 +981,7 @@ Item {
                                             id: refButton
                                             required property string modelData
                                             property bool current: card.refMon !== undefined && card.refMon.name === modelData
-                                            width: 92; height: 28; radius: 3
+                                            width: 92; height: 28; radius: 10
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (refMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
                                             border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (refMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
@@ -1021,7 +1021,7 @@ Item {
                                             required property string modelData
                                             property string side: modelData.toLowerCase()
                                             property bool current: card.refMon !== undefined && page.relation(card.modelData, card.refMon) === side
-                                            width: 78; height: 28; radius: 3
+                                            width: 78; height: 28; radius: 10
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (posMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
                                             border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (posMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))

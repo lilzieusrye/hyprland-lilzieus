@@ -1,6 +1,6 @@
 // ~/.config/quickshell/SettingsPages/SToggleRow.qml
-// Shared interactive toggle row across Settings pages.
-// Supports both rich 2-line rows (title + desc, height 60) and compact 1-line grid cells (compact: true, label, height 40).
+// Shared soft interactive toggle row across Settings pages.
+// Supports both rich 2-line rows (title + desc, height 60) and compact 1-line grid cells (compact: true, label, height 42).
 import QtQuick
 import QtQuick.Layouts
 import ".."
@@ -17,25 +17,25 @@ Rectangle {
     readonly property string effectiveTitle: title !== "" ? title : label
 
     width: parent ? (compact ? (parent.cellWidth ?? parent.width) : parent.width) : 320
-    height: compact ? 40 : 60
-    radius: compact ? 3 : 4
+    height: compact ? 42 : 62
+    radius: compact ? 11 : 14
     opacity: enabled ? 1.0 : 0.4
     color: compact
-        ? (rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.065) : Theme.alpha(Theme.text, 0.03))
-        : Theme.alpha(Theme.bgCard, 0.72)
+        ? (rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.07) : Theme.alpha(Theme.text, 0.035))
+        : (rowMouse.containsMouse ? Theme.alpha(Theme.bgCard, 0.86) : Theme.alpha(Theme.bgCard, 0.72))
     border.width: 1
     border.color: compact
-        ? (rowRoot.checked ? Theme.alpha(Theme.accentSolid, 0.42) : Theme.alpha(Theme.text, 0.075))
-        : (rowMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.35) : Theme.alpha(Theme.text, 0.08))
+        ? (rowRoot.checked ? Theme.alpha(Theme.accentSolid, 0.36) : Theme.alpha(Theme.text, 0.075))
+        : (rowMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.32) : Theme.alpha(Theme.text, 0.08))
 
-    Behavior on color { ColorAnimation { duration: 110 } }
-    Behavior on border.color { ColorAnimation { duration: 110 } }
+    Behavior on color { ColorAnimation { duration: 130 } }
+    Behavior on border.color { ColorAnimation { duration: 130 } }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: rowRoot.compact ? 12 : 16
-        anchors.rightMargin: rowRoot.compact ? 10 : 16
-        spacing: rowRoot.compact ? 8 : 14
+        anchors.leftMargin: rowRoot.compact ? 14 : 18
+        anchors.rightMargin: rowRoot.compact ? 12 : 18
+        spacing: rowRoot.compact ? 10 : 14
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -48,8 +48,7 @@ Rectangle {
                     : Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: rowRoot.compact ? 11 : 13
-                font.bold: true
-                font.letterSpacing: rowRoot.compact ? 0.3 : 0
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }

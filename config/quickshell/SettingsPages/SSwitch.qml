@@ -1,5 +1,5 @@
 // ~/.config/quickshell/SettingsPages/SSwitch.qml
-// Tactile Sci-Fi Circuit Breaker toggle switch shared across all Settings pages.
+// Smooth pill toggle switch shared across all Settings pages.
 import QtQuick
 import ".."
 
@@ -9,74 +9,36 @@ Rectangle {
     property bool interactive: false
     signal toggled(bool nextVal)
 
-    width: 46
-    height: 22
-    radius: 3
+    readonly property bool _lightAccent: (0.2126 * Theme.accentSolid.r + 0.7152 * Theme.accentSolid.g + 0.0722 * Theme.accentSolid.b) > 0.62
+
+    width: 44
+    height: 24
+    radius: 12
     color: sw.checked
-        ? Theme.alpha(Theme.accentSolid, 0.22)
-        : (swMa.containsMouse && sw.interactive ? Theme.alpha(Theme.text, 0.11) : Theme.alpha(Theme.text, 0.06))
+        ? Theme.accentSolid
+        : (swMa.containsMouse && sw.interactive ? Theme.alpha(Theme.text, 0.20) : Theme.alpha(Theme.text, 0.14))
     border.width: 1
     border.color: sw.checked
-        ? Theme.accentSolid
-        : (swMa.containsMouse && sw.interactive ? Theme.alpha(Theme.text, 0.28) : Theme.alpha(Theme.text, 0.16))
+        ? Theme.alpha(Theme.accentSolid, 0.85)
+        : (swMa.containsMouse && sw.interactive ? Theme.alpha(Theme.text, 0.26) : Theme.alpha(Theme.text, 0.14))
 
-    Behavior on color { ColorAnimation { duration: 120 } }
-    Behavior on border.color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on border.color { ColorAnimation { duration: 150 } }
 
-    // Recessed state markers ("I" on left when active, "0" on right when off)
-    Text {
-        anchors.left: parent.left
-        anchors.leftMargin: 7
-        anchors.verticalCenter: parent.verticalCenter
-        text: "I"
-        color: Theme.accentSolid
-        opacity: sw.checked ? 0.95 : 0.0
-        font.family: Theme.monoFont
-        font.pixelSize: 9
-        font.bold: true
-        Behavior on opacity { NumberAnimation { duration: 110 } }
-    }
-
-    Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
-        text: "0"
-        color: Theme.textFaint
-        opacity: sw.checked ? 0.0 : 0.85
-        font.family: Theme.monoFont
-        font.pixelSize: 9
-        font.bold: true
-        Behavior on opacity { NumberAnimation { duration: 110 } }
-    }
-
-    // Angular sliding actuator block with precision center grip notch
+    // Smooth circular thumb
     Rectangle {
-        width: 18
-        height: 16
-        radius: 2
+        width: (swMa.pressed && sw.interactive) ? 20 : 18
+        height: 18
+        radius: 9
         anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? (parent.width - width - 3) : 3
-        color: sw.checked ? Theme.accentSolid : Theme.alpha(Theme.text, 0.72)
+        color: sw.checked
+            ? (sw._lightAccent ? Theme._bgBase : "#ffffff")
+            : Theme.alpha(Theme.text, 0.86)
 
-        Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: 120 } }
-
-        // Dual micro tactical grip slits
-        Row {
-            anchors.centerIn: parent
-            spacing: 2
-            Rectangle {
-                width: 1; height: 8
-                color: sw.checked ? Theme._bgBase : Theme.bgCard
-                opacity: 0.7
-            }
-            Rectangle {
-                width: 1; height: 8
-                color: sw.checked ? Theme._bgBase : Theme.bgCard
-                opacity: 0.7
-            }
-        }
+        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 140 } }
     }
 
     MouseArea {

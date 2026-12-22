@@ -1,5 +1,5 @@
 // ~/.config/quickshell/SettingsPages/SHeader.qml
-// Clean Sci-Fi Tactical Header: accent vertical bar, bold monospace title, subtitle, action slot, reticle rule.
+// Soft Modern Page Header: rounded accent pill bar, friendly Title Case heading, subtitle, action slot.
 import QtQuick
 import QtQuick.Layouts
 import ".."
@@ -10,7 +10,22 @@ Item {
     property string subtitle: ""
     default property alias actions: actionRow.data
 
-    readonly property string displayTitle: String(hdr.title || "").trim().toUpperCase()
+    function formatTitle(raw) {
+        const s = String(raw || "").trim()
+        if (s === "") return ""
+        // Convert ALL-CAPS headings to friendly Title Case while keeping acronyms
+        if (s === s.toUpperCase() && s !== s.toLowerCase()) {
+            const keep = { "UI": true, "GPU": true, "CPU": true, "RAM": true, "MP4": true, "IP": true, "I/O": true, "BT": true }
+            return s.split(/\s+/).map(w => {
+                if (keep[w]) return w
+                if (w === "&") return "&"
+                return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+            }).join(" ")
+        }
+        return s
+    }
+
+    readonly property string displayTitle: formatTitle(hdr.title)
 
     width: parent ? parent.width : 400
     height: col.implicitHeight + 18
@@ -22,21 +37,15 @@ Item {
         anchors.top: parent.top
         spacing: 12
 
-        // Vertical glowing tactical slash bar
+        // Soft vertical rounded accent pill
         Rectangle {
             Layout.preferredWidth: 4
             Layout.preferredHeight: Math.max(24, titleCol.implicitHeight - 2)
             Layout.alignment: Qt.AlignVCenter
-            radius: 1
-            color: Theme.accentSolid
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: 6
-                color: Theme.accent2
-                opacity: 0.75
+            radius: 2
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.accentSolid }
+                GradientStop { position: 1.0; color: Theme.alpha(Theme.accent2, 0.7) }
             }
         }
 
@@ -48,10 +57,10 @@ Item {
             Text {
                 text: hdr.displayTitle
                 color: Theme.text
-                font.family: Theme.monoFont
-                font.pixelSize: 19
+                font.family: Theme.fontFamily
+                font.pixelSize: 20
                 font.bold: true
-                font.letterSpacing: 1.4
+                font.letterSpacing: 0.2
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -74,48 +83,29 @@ Item {
         }
     }
 
-    // Bottom technical reticle divider
+    // Soft minimalist bottom hairline with rounded accent accentuation
     Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 7
+        height: 6
 
         Rectangle {
             anchors.left: parent.left
-            anchors.right: endDiamond.left
-            anchors.rightMargin: 6
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             height: 1
-            color: Theme.alpha(Theme.text, 0.11)
+            radius: 0.5
+            color: Theme.alpha(Theme.text, 0.08)
         }
 
         Rectangle {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            width: 56
-            height: 2
-            color: Theme.accentSolid
-        }
-
-        Rectangle {
-            x: 62
-            anchors.verticalCenter: parent.verticalCenter
-            width: 14
-            height: 2
-            color: Theme.alpha(Theme.accentSolid, 0.45)
-        }
-
-        Rectangle {
-            id: endDiamond
-            anchors.right: parent.right
-            anchors.rightMargin: 2
-            anchors.verticalCenter: parent.verticalCenter
-            width: 5; height: 5
-            rotation: 45
-            color: "transparent"
-            border.width: 1
-            border.color: Theme.alpha(Theme.accentSolid, 0.65)
+            width: 36
+            height: 3
+            radius: 1.5
+            color: Theme.alpha(Theme.accentSolid, 0.78)
         }
     }
 }

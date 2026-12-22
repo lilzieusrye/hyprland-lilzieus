@@ -862,7 +862,7 @@ function parseTheme(text) {
 
         width: parent.width
         height: 46
-        radius: 3
+        radius: 10
         color: tbRoot.checked ? Theme.alpha(Theme.accentSolid, 0.14)
              : (hover.containsMouse ? Theme.alpha(Theme.text, 0.07) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: 1
@@ -916,7 +916,7 @@ function parseTheme(text) {
         signal clicked()
 
         height: 46
-        radius: 3
+        radius: 10
         color: primary ? Theme.alpha(Theme.accentSolid, ma.containsMouse ? 0.28 : 0.18)
                        : (ma.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: 1
@@ -966,42 +966,38 @@ function parseTheme(text) {
         width: parent && parent.columns
         ? (parent.width - (parent.columns - 1) * parent.spacing) / parent.columns
         : 0
-        height: 86
-        radius: 4
-        color: btn.active ? Theme.alpha(Theme.accentSolid, 0.12)
+        height: 88
+        radius: 14
+        color: btn.active ? Theme.alpha(Theme.accentSolid, 0.13)
              : (btn.hovered ? Theme.alpha(Theme.text, 0.07) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: btn.active ? 1.5 : 1
-        border.color: (btn.active || btn.hovered) ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
+        border.color: (btn.active || btn.hovered) ? Theme.alpha(Theme.accentSolid, btn.active ? 0.72 : 0.45) : Theme.alpha(Theme.text, 0.08)
 
         scale: btn.hovered ? 1.015 : 1.0
-        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on border.color { ColorAnimation { duration: 120 } }
-
-        // Top-left active accent laser pip
-        Rectangle { visible: btn.active; x: 0; y: 0; width: 20; height: 2; color: Theme.accentSolid }
-        Rectangle { visible: btn.active; x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
+        Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 130 } }
+        Behavior on border.color { ColorAnimation { duration: 130 } }
 
         Column {
             anchors.fill: parent
-            anchors.margins: 7
+            anchors.margins: 8
             spacing: 5
 
             // mini window
             Rectangle {
                 width: parent.width
                 height: 36
-                radius: 3
+                radius: 8
                 color: btn.p.bg
                 border.width: 1
-                border.color: Theme.alpha(btn.p.muted, 0.45)
+                border.color: Theme.alpha(btn.p.muted, 0.40)
 
                 Rectangle {
                     x: 0; y: 0
                     width: parent.width
                     height: 9
-                    topLeftRadius: 2
-                    topRightRadius: 2
+                    topLeftRadius: 7
+                    topRightRadius: 7
                     color: btn.p.surface
                 }
                 Row {
@@ -1021,7 +1017,7 @@ function parseTheme(text) {
                     anchors.bottomMargin: 5
                     width: parent.width * 0.28
                     height: 8
-                    radius: 3
+                    radius: 4
                     color: btn.p.accent
                 }
                 Rectangle {
@@ -1196,7 +1192,7 @@ function parseTheme(text) {
                         Rectangle {
                             width: nameRow.width - 2 * (topRow.cellW + nameRow.spacing)
                             height: 44
-                            radius: 3
+                            radius: 10
                             color: Theme.alpha(Theme._bgBase, 0.72)
                             border.width: 1
                             border.color: nameInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
@@ -1300,7 +1296,7 @@ function parseTheme(text) {
                                 anchors.top: parent.top
                                 anchors.right: parent.right
                                 anchors.margins: 4
-                                radius: 3
+                                radius: 10
                                 color: delMa.containsMouse ? Theme.alpha(Theme.accent, 0.25) : "#00000000"
                                 LucidIcon {
                                     anchors.centerIn: parent
@@ -1350,7 +1346,7 @@ function parseTheme(text) {
                     Rectangle {
                         width: profNameRow.width - 2 * (topRow.cellW + profNameRow.spacing)
                         height: 44
-                        radius: 3
+                        radius: 10
                         color: Theme.alpha(Theme._bgBase, 0.72)
                         border.width: 1
                         border.color: profileNameInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
@@ -1586,7 +1582,7 @@ function parseTheme(text) {
                             Rectangle {
                                 visible: !row.hdr
                                 anchors.fill: parent
-                                radius: 3
+                                radius: 10
                                 color: rowHover.containsMouse ? Theme.alpha(Theme.accentSolid, 0.08) : Theme.alpha(Theme.bgCard, 0.55)
                                 border.width: 1
                                 border.color: rowHover.containsMouse ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.alpha(Theme.text, 0.08)
@@ -1621,7 +1617,7 @@ function parseTheme(text) {
                                     anchors.bottom: parent.bottom
                                     anchors.bottomMargin: 7
                                     width: 36; height: 22
-                                    radius: 3
+                                    radius: 10
                                     color: row.value
                                     border.width: 1
                                     border.color: Theme.alpha(Theme.textDim, 0.4)
@@ -1642,7 +1638,7 @@ function parseTheme(text) {
                                     anchors.rightMargin: 8
                                     anchors.verticalCenter: swatch.verticalCenter
                                     height: 24
-                                    radius: 3
+                                    radius: 10
                                     color: "#00000000"
                                     border.width: 1
                                     border.color: hexInput.activeFocus

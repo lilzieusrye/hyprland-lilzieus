@@ -321,17 +321,17 @@ Item {
         property bool busy: false
         signal clicked()
 
-        height: 30
-        width: acRow.implicitWidth + 20
-        radius: 3
+        height: 32
+        width: acRow.implicitWidth + 24
+        radius: 16
         opacity: busy ? 0.65 : 1.0
         color: accentStyle
-            ? Theme.alpha(Theme.accentSolid, acMa.containsMouse ? 0.28 : 0.16)
-            : (acMa.containsMouse ? Theme.alpha(Theme.text, 0.11) : Theme.alpha(Theme.text, 0.05))
+            ? Theme.alpha(Theme.accentSolid, acMa.containsMouse ? 0.24 : 0.14)
+            : (acMa.containsMouse ? Theme.alpha(Theme.text, 0.10) : Theme.alpha(Theme.text, 0.05))
         border.width: 1
         border.color: accentStyle
-            ? Theme.alpha(Theme.accentSolid, acMa.containsMouse ? 0.9 : 0.55)
-            : (acMa.containsMouse ? Theme.alpha(Theme.text, 0.24) : Theme.alpha(Theme.text, 0.10))
+            ? Theme.alpha(Theme.accentSolid, acMa.containsMouse ? 0.75 : 0.40)
+            : (acMa.containsMouse ? Theme.alpha(Theme.text, 0.20) : Theme.alpha(Theme.text, 0.09))
 
         Row {
             id: acRow
@@ -387,29 +387,25 @@ Item {
             // ---- Active Wallpaper Hero Card ----
             Rectangle {
                 width: contentCol.width
-                height: 142
-                radius: 4
+                height: 146
+                radius: 16
                 color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
-                border.color: Theme.alpha(Theme.accentSolid, 0.24)
-
-                // Top-left tactical bracket accent
-                Rectangle { x: 0; y: 0; width: 20; height: 2; color: Theme.accentSolid }
-                Rectangle { x: 0; y: 0; width: 2; height: 14; color: Theme.accentSolid }
+                border.color: Theme.alpha(Theme.text, 0.08)
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 14
+                    anchors.margins: 16
                     spacing: 16
 
                     // 16:9 Live Preview Thumbnail
                     Rectangle {
                         Layout.preferredWidth: 202
                         Layout.preferredHeight: 114
-                        radius: 4
+                        radius: 12
                         color: Theme.alpha(Theme._bgBase, 0.85)
                         border.width: 1
-                        border.color: Theme.alpha(Theme.accentSolid, 0.35)
+                        border.color: Theme.alpha(Theme.text, 0.12)
                         clip: true
 
                         Image {
@@ -426,9 +422,9 @@ Item {
                             anchors.left: parent.left
                             anchors.bottom: parent.bottom
                             anchors.margins: 6
-                            height: 18
-                            width: kindTxt.implicitWidth + 10
-                            radius: 2
+                            height: 20
+                            width: kindTxt.implicitWidth + 12
+                            radius: 10
                             color: Theme.alpha(Theme._bgBase, 0.84)
                             border.width: 1
                             border.color: page.isLiveCurrent ? Theme.accentSolid : Theme.alpha(Theme.text, 0.2)
@@ -467,9 +463,9 @@ Item {
                             }
 
                             Rectangle {
-                                Layout.preferredHeight: 20
-                                Layout.preferredWidth: engTxt.implicitWidth + 14
-                                radius: 2
+                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: engTxt.implicitWidth + 16
+                                radius: 11
                                 color: Theme.alpha(Theme.accentSolid, 0.14)
                                 border.width: 1
                                 border.color: Theme.alpha(Theme.accentSolid, 0.35)
@@ -533,7 +529,7 @@ Item {
             Rectangle {
                 width: contentCol.width
                 height: 62
-                radius: 4
+                radius: 14
                 color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
                 border.color: Theme.alpha(Theme.text, 0.08)
@@ -574,8 +570,8 @@ Item {
                                 required property var modelData
                                 readonly property bool active: page.timerInterval === modelData.id
                                 width: 46
-                                height: 28
-                                radius: 3
+                                height: 30
+                                radius: 10
                                 color: active
                                     ? Theme.alpha(Theme.accentSolid, 0.22)
                                     : (ivMa.containsMouse ? Theme.alpha(Theme.text, 0.1) : Theme.alpha(Theme.text, 0.05))
@@ -610,8 +606,8 @@ Item {
 
             Rectangle {
                 width: contentCol.width
-                height: transCol.implicitHeight + 28
-                radius: 4
+                height: transCol.implicitHeight + 32
+                radius: 16
                 color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
                 border.color: Theme.alpha(Theme.text, 0.08)
@@ -647,9 +643,9 @@ Item {
                                     id: trChip
                                     required property var modelData
                                     readonly property bool active: page.transition === modelData.id
-                                    height: 28
-                                    width: Math.max(72, trTxt.implicitWidth + 22)
-                                    radius: 3
+                                    height: 30
+                                    width: Math.max(72, trTxt.implicitWidth + 24)
+                                    radius: 10
                                     color: active
                                         ? Theme.alpha(Theme.accentSolid, 0.22)
                                         : (trChipMa.containsMouse ? Theme.alpha(Theme.text, 0.1) : Theme.alpha(Theme.text, 0.04))
@@ -723,8 +719,8 @@ Item {
                                     required property var modelData
                                     readonly property bool active: page.resizeMode === modelData.id
                                     width: Math.floor((parent.width - 24) / 4)
-                                    height: 32
-                                    radius: 3
+                                    height: 34
+                                    radius: 11
                                     color: active
                                         ? Theme.alpha(Theme.accentSolid, 0.22)
                                         : (rzMa.containsMouse ? Theme.alpha(Theme.text, 0.1) : Theme.alpha(Theme.text, 0.04))

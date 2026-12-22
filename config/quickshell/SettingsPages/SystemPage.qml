@@ -451,15 +451,11 @@ Item {
         property bool dual: false
 
         width: parent.width
-        height: 114
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.68)
+        height: 118
+        radius: 16
+        color: Theme.alpha(Theme.bgCard, 0.72)
         border.width: 1
-        border.color: Theme.alpha(Theme.accentSolid, 0.22)
-
-        // Tactical corner bracket pip (top-left)
-        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
-        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
+        border.color: Theme.alpha(Theme.text, 0.08)
 
         onHistoryChanged: graphCanvas.requestPaint()
         onHistory2Changed: graphCanvas.requestPaint()
@@ -510,9 +506,9 @@ Item {
                     Repeater {
                         model: block.badges
                         Rectangle {
-                            height: 20
-                            width: bdgTxt.implicitWidth + 12
-                            radius: 3
+                            height: 22
+                            width: bdgTxt.implicitWidth + 14
+                            radius: 11
                             color: Theme.alpha(Theme.accentSolid, 0.14)
                             Text {
                                 id: bdgTxt
@@ -671,12 +667,12 @@ Process {
                 subtitle: "Host session info, avatar, and live CPU / GPU / RAM / Network telemetry"
 
                 Rectangle {
-                    height: 28
-                    width: clkTxt.implicitWidth + 18
-                    radius: 3
-                    color: Theme.alpha(Theme.text, 0.055)
+                    height: 30
+                    width: clkTxt.implicitWidth + 22
+                    radius: 15
+                    color: Theme.alpha(Theme.text, 0.06)
                     border.width: 1
-                    border.color: Theme.alpha(Theme.text, 0.08)
+                    border.color: Theme.alpha(Theme.text, 0.09)
                     Text {
                         id: clkTxt
                         anchors.centerIn: parent
@@ -691,11 +687,11 @@ Process {
 
             Rectangle {
                 width: parent.width
-                height: 158
-                radius: 4
-                color: Theme.alpha(Theme.bgCard, 0.68)
+                height: 160
+                radius: 16
+                color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
-                border.color: Theme.alpha(Theme.accentSolid, 0.22)
+                border.color: Theme.alpha(Theme.text, 0.08)
 
                 Row {
                     anchors.fill: parent
@@ -819,39 +815,35 @@ Process {
             // ── Online & Privacy Controls ──
             Rectangle {
                 width: parent.width
-                height: privCol.implicitHeight + 28
-                radius: 4
-                color: Theme.alpha(Theme.bgCard, 0.68)
+                height: privCol.implicitHeight + 34
+                radius: 16
+                color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
-                border.color: Theme.alpha(Theme.accentSolid, 0.22)
-
-                Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
-                Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
+                border.color: Theme.alpha(Theme.text, 0.08)
 
                 Column {
                     id: privCol
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 14
-                    spacing: 12
+                    anchors.margins: 17
+                    spacing: 13
 
                     Row {
-                        spacing: 6
+                        spacing: 7
                         LucidIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "shield"
-                            size: 14
+                            size: 15
                             color: Theme.accentSolid
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "ONLINE & PRIVACY"
+                            text: "Online & Privacy"
                             color: Theme.accentSolid
-                            font.family: page.mono
-                            font.pixelSize: 10
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
                             font.bold: true
-                            font.letterSpacing: 1.0
                         }
                     }
 
@@ -961,12 +953,12 @@ Process {
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: 185
-                            Layout.preferredHeight: 30
-                            radius: 3
-                            color: Theme.alpha(Theme._bgBase, 0.8)
+                            Layout.preferredWidth: 192
+                            Layout.preferredHeight: 34
+                            radius: 12
+                            color: Theme.alpha(Theme._bgBase, 0.78)
                             border.width: 1
-                            border.color: cityInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.14)
+                            border.color: cityInput.activeFocus ? Theme.alpha(Theme.accentSolid, 0.75) : Theme.alpha(Theme.text, 0.11)
 
                             TextInput {
                                 id: cityInput
@@ -999,22 +991,22 @@ Process {
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: 64
-                            Layout.preferredHeight: 30
-                            radius: 3
+                            Layout.preferredWidth: 72
+                            Layout.preferredHeight: 34
+                            radius: 12
                             color: page.citySavedFlash
-                                ? Theme.alpha(Theme.ok, 0.22)
-                                : Theme.alpha(Theme.accentSolid, saveCityMa.containsMouse ? 0.28 : 0.16)
+                                ? Theme.alpha(Theme.ok, 0.20)
+                                : Theme.alpha(Theme.accentSolid, saveCityMa.containsMouse ? 0.24 : 0.14)
                             border.width: 1
-                            border.color: page.citySavedFlash ? Theme.ok : Theme.alpha(Theme.accentSolid, 0.55)
+                            border.color: page.citySavedFlash ? Theme.ok : Theme.alpha(Theme.accentSolid, 0.40)
 
                             Text {
                                 anchors.centerIn: parent
-                                text: page.citySavedFlash ? "SAVED" : "APPLY"
+                                text: page.citySavedFlash ? "Saved" : "Apply"
                                 color: page.citySavedFlash ? Theme.ok : Theme.accentSolid
-                                font.family: page.mono
-                                font.pixelSize: 10
-                                font.bold: true
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
                             }
                             MouseArea {
                                 id: saveCityMa

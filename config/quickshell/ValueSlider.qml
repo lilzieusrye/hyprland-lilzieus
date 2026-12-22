@@ -1,11 +1,11 @@
 import QtQuick
 
-// Precision Sci-Fi Telemetry Fader shared across Settings pages.
+// Smooth Rounded Pill Slider shared across Settings pages.
 //
 // Two layouts:
 //   stacked (default)         inline: true  (for use inside a Row, e.g. volume rows)
-//   LABEL ......... [ 0.85 ]  ────[|]──── [ 0.85 ]
-//   ───[|]──────────────────
+//   Label ........... ( 0.85 )  ────●──── ( 0.85 )
+//   ───●────────────────────
 //
 // Preserves full keyboard, undo/redo, and inline numeric edit APIs.
 Item {
@@ -58,7 +58,7 @@ Item {
     property bool _dragPushed: false
 
     width: parent.cellWidth ?? parent.width
-    height: inline ? 30 : 44
+    height: inline ? 30 : 46
     opacity: enabled ? 1.0 : 0.4
     activeFocusOnTab: keyboardAdjust || undoKeys
 
@@ -173,7 +173,7 @@ Item {
     }
 
     // ------------------------------------------------------------------
-    // Technical Label + Monospace Telemetry Readout
+    // Clean Label + Rounded Pill Readout
     // ------------------------------------------------------------------
 
     Text {
@@ -185,10 +185,9 @@ Item {
         elide: Text.ElideRight
         text: sl.label
         color: Theme.textDim
-        font.family: Theme.monoFont
-        font.pixelSize: 10
-        font.weight: Font.DemiBold
-        font.letterSpacing: 0.6
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+        font.weight: Font.Medium
     }
 
     Item {
@@ -196,38 +195,26 @@ Item {
         anchors.right: parent.right
         y: sl.inline ? Math.round((sl.height - height) / 2) : 0
         width: sl.inline ? sl.valueWidth
-                         : Math.max(50, (sl.editing ? Math.max(60, valueText.implicitWidth + 16) : valueText.implicitWidth + 16))
-        height: 21
+                         : Math.max(52, (sl.editing ? Math.max(62, valueText.implicitWidth + 18) : valueText.implicitWidth + 18))
+        height: 22
 
         Rectangle {
             anchors.fill: parent
-            radius: 3
+            radius: 11
             color: sl.editing
-                ? Theme.alpha(sl.accentColor, 0.18)
-                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.12) : Theme.alpha(Theme.text, 0.055))
+                ? Theme.alpha(sl.accentColor, 0.16)
+                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.11) : Theme.alpha(Theme.text, 0.06))
             border.width: 1
             border.color: sl.editing
-                ? sl.accentColor
-                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.55) : Theme.alpha(Theme.text, 0.11))
-            Behavior on color { ColorAnimation { duration: 90 } }
-            Behavior on border.color { ColorAnimation { duration: 90 } }
-
-            // Left micro accent notch
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.margins: 2
-                width: 2
-                radius: 1
-                color: sl.editing || sl._dragging ? sl.accentColor : Theme.alpha(sl.accentColor, 0.5)
-            }
+                ? Theme.alpha(sl.accentColor, 0.75)
+                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.40) : Theme.alpha(Theme.text, 0.09))
+            Behavior on color { ColorAnimation { duration: 110 } }
+            Behavior on border.color { ColorAnimation { duration: 110 } }
         }
 
         Text {
             id: valueText
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: 1
             visible: !sl.editing
             text: sl.displayText !== "" ? sl.displayText
                   : (sl.zeroText !== "" && sl.value === 0)
@@ -236,25 +223,25 @@ Item {
             color: (valueMouse.containsMouse || sl._dragging) ? sl.accentColor : sl.valueColor
             font.family: Theme.monoFont
             font.pixelSize: 10
-            font.bold: true
+            font.weight: Font.DemiBold
         }
 
         TextInput {
             id: valueEdit
             anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 5
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
             visible: sl.editing
             verticalAlignment: TextInput.AlignVCenter
             horizontalAlignment: TextInput.AlignHCenter
             selectByMouse: true
             inputMethodHints: Qt.ImhFormattedNumbersOnly
             color: sl.accentColor
-            selectionColor: Theme.alpha(sl.accentColor, 0.32)
+            selectionColor: Theme.alpha(sl.accentColor, 0.30)
             selectedTextColor: Theme.text
             font.family: Theme.monoFont
             font.pixelSize: 10
-            font.bold: true
+            font.weight: Font.DemiBold
 
             Keys.onReturnPressed: { sl.commitEdit(); sl.editFinished() }
             Keys.onEnterPressed:  { sl.commitEdit(); sl.editFinished() }
@@ -273,7 +260,7 @@ Item {
     }
 
     // ------------------------------------------------------------------
-    // Precision Calibrated Track + Reticle Caliper Thumb
+    // Smooth Rounded Pill Track + Circular Thumb
     // ------------------------------------------------------------------
 
     Item {
@@ -281,72 +268,58 @@ Item {
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
         anchors.rightMargin: sl.inline ? 12 : 0
-        y: sl.inline ? Math.round((sl.height - height) / 2) : 24
+        y: sl.inline ? Math.round((sl.height - height) / 2) : 26
         height: 18
 
-        // Micro calibration ticks (0%, 25%, 50%, 75%, 100%)
-        Repeater {
-            model: 5
-            delegate: Rectangle {
-                required property int index
-                x: Math.round((index / 4) * (trackWrap.width - 1))
-                anchors.bottom: parent.bottom
-                width: 1
-                height: (index === 0 || index === 2 || index === 4) ? 4 : 2
-                color: (index / 4) <= sl.ratio ? Theme.alpha(sl.accentColor, 0.65) : Theme.alpha(Theme.text, 0.16)
-            }
-        }
-
-        // Sharp recessed track channel
+        // Soft rounded track channel
         Rectangle {
             id: track
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -1
-            height: 4
-            radius: 1
+            height: 6
+            radius: 3
             color: Theme.alpha(Theme.text, 0.12)
 
-            // Energy fill bar
+            // Smooth rounded accent fill
             Rectangle {
-                width: Math.max(2, knob.x + knob.width / 2)
+                width: Math.max(6, knob.x + knob.width / 2)
                 height: parent.height
-                radius: 1
+                radius: 3
                 color: sl.accentColor
             }
 
-            // Focus/drag glow halo behind reticle
+            // Soft circular focus/drag halo
             Rectangle {
-                visible: sl._dragging || sl.activeFocus
-                width: knob.width + 8
-                height: knob.height + 6
-                radius: 3
+                visible: sl._dragging || sl.activeFocus || trackMouse.containsMouse
+                width: knob.width + 10
+                height: knob.height + 10
+                radius: width / 2
                 anchors.centerIn: knob
-                color: Theme.alpha(sl.accentColor, sl._dragging ? 0.24 : 0.14)
+                color: Theme.alpha(sl.accentColor, sl._dragging ? 0.24 : 0.12)
             }
 
-            // Tactical vertical caliper thumb
+            // Soft circular thumb
             Rectangle {
                 id: knob
-                width: (sl._dragging || trackMouse.containsMouse) ? 12 : 10
-                height: (sl._dragging || trackMouse.containsMouse) ? 16 : 14
-                radius: 2
+                width: (sl._dragging || trackMouse.containsMouse) ? 17 : 15
+                height: (sl._dragging || trackMouse.containsMouse) ? 17 : 15
+                radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 x: sl.ratio * (track.width - width)
                 color: Theme.bgPanel
-                border.width: 2
+                border.width: 2.5
                 border.color: sl.accentColor
-                Behavior on width { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
-                Behavior on height { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
 
-                // Bright center reticle core slit
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 2
-                    height: parent.height - 6
-                    radius: 1
-                    color: (sl._dragging || trackMouse.containsMouse) ? sl.accentColor : Theme.text
+                    width: 5
+                    height: 5
+                    radius: 2.5
+                    color: sl.accentColor
+                    opacity: (sl._dragging || trackMouse.containsMouse) ? 1.0 : 0.65
                 }
             }
         }
@@ -357,7 +330,7 @@ Item {
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
         anchors.rightMargin: sl.inline ? 12 : 0
-        y: sl.inline ? Math.round((sl.height - 24) / 2) : 20
+        y: sl.inline ? Math.round((sl.height - 24) / 2) : 22
         height: 24
         hoverEnabled: true
         preventStealing: true

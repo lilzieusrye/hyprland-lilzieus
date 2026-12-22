@@ -780,7 +780,7 @@ Item {
         property bool current: false
         property bool buttonEnabled: true
         signal clicked()
-        height: 30; radius: 3
+        height: 30; radius: 10
         opacity: buttonEnabled ? 1.0 : 0.35
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
              : (sbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
@@ -906,14 +906,14 @@ Item {
 
             Rectangle {
                 id: swatch
-                width: 30; height: 30; radius: 3
+                width: 30; height: 30; radius: 10
                 color: page.hexToQt(hx.value)
                 border.width: 1; border.color: Theme.alpha(Theme.text, 0.16)
             }
 
             Rectangle {
                 width: parent.width - swatch.width - parent.spacing
-                height: 30; radius: 3
+                height: 30; radius: 10
                 color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                 border.width: 1
                 border.color: hexField.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
@@ -1311,7 +1311,7 @@ Item {
 
                         Rectangle {
                             width: parent.width - parent.spacing * 2 - useBtn.width - browseBtn.width
-                            height: 30; radius: 3
+                            height: 30; radius: 10
                             color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                             border.width: 1
                             border.color: pathInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)

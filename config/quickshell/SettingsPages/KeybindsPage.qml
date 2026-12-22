@@ -645,10 +645,10 @@ Item {
         font.bold: false
         selectByMouse: true
         background: Rectangle {
-            radius: 3
+            radius: 10
             color: Theme.alpha(Theme._bgBase, 0.72)
             border.width: 1
-            border.color: fld.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
+            border.color: fld.activeFocus ? Theme.alpha(Theme.accentSolid, 0.75) : Theme.alpha(Theme.text, 0.09)
         }
     }
 
@@ -660,12 +660,12 @@ Item {
         property bool current: false
         signal clicked()
 
-        height: 34
-        radius: 3
+        height: 36
+        radius: 11
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
                        : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
+        border.color: current ? Theme.alpha(Theme.accentSolid, 0.48) : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.16) : Theme.alpha(Theme.text, 0.08))
 
         Text {
             anchors.centerIn: parent
@@ -691,9 +691,9 @@ Item {
         property string label: ""
         signal clicked()
 
-        height: 20
-        width: tinyText.implicitWidth + 12
-        radius: 5
+        height: 22
+        width: tinyText.implicitWidth + 14
+        radius: 11
         color: tinyMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.18) : Theme.alpha(Theme.text, 0.06)
         border.width: 1
         border.color: tinyMouse.containsMouse ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
@@ -766,8 +766,8 @@ Item {
     component CodeBlock: Rectangle {
         property alias text: codeText.text
         width: parent.width
-        height: codeText.implicitHeight + 18
-        radius: 3
+        height: codeText.implicitHeight + 20
+        radius: 11
         color: Theme.alpha(Theme._bgBase, 0.65)
         border.width: 1
         border.color: Theme.alpha(Theme.text, 0.075)
@@ -792,19 +792,22 @@ Item {
         readonly property bool fixed: fixedChord !== ""
 
         width: parent.width
-        height: 50
-        radius: 3
+        height: 54
+        radius: 12
 
         color: page.editingId === bindId
                ? Theme.alpha(Theme.accentSolid, 0.16)
                : (rowMouse.containsMouse
-                  ? Theme.alpha(Theme.text, 0.08)
-                  : Theme.alpha(Theme._bgBase, 0.45))
+                  ? Theme.alpha(Theme.text, 0.075)
+                  : Theme.alpha(Theme._bgBase, 0.42))
 
         border.width: 1
         border.color: page.editingId === bindId
-                      ? Theme.accentSolid
-                      : (rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.075))
+                      ? Theme.alpha(Theme.accentSolid, 0.75)
+                      : (rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.15) : Theme.alpha(Theme.text, 0.07))
+
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on border.color { ColorAnimation { duration: 120 } }
 
         Column {
             anchors.fill: parent
@@ -827,12 +830,12 @@ Item {
             }
 
             Rectangle {
-                height: 18
-                width: Math.min(parent.width, chordTxt.implicitWidth + 12)
-                radius: 4
+                height: 20
+                width: Math.min(parent.width, chordTxt.implicitWidth + 14)
+                radius: 10
                 color: page.editingId === row.bindId
-                    ? Theme.alpha(Theme.accentSolid, 0.25)
-                    : Theme.alpha(Theme.text, 0.07)
+                    ? Theme.alpha(Theme.accentSolid, 0.24)
+                    : Theme.alpha(Theme.text, 0.075)
 
                 Text {
                     id: chordTxt
@@ -870,9 +873,9 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            height: 18
-            width: fixedTagText.implicitWidth + 10
-            radius: 5
+            height: 20
+            width: fixedTagText.implicitWidth + 12
+            radius: 10
             color: Theme.alpha(Theme.text, 0.05)
 
             Text {
