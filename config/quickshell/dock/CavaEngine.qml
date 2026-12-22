@@ -195,9 +195,20 @@ Scope {
         }
     }
 
+    Timer {
+        id: retryTimer
+        interval: 1200
+        onTriggered: engine.syncProcess()
+    }
+
     Process {
         id: cavaProc
         running: false
+
+        onExited: {
+            engine.liveBands = 0;
+            if (engine.wantProc && !retryTimer.running) retryTimer.start();
+        }
 
         stdout: SplitParser {
             onRead: line => {

@@ -368,8 +368,10 @@ Scope {
                         }
                         for (let i = 0; i < parsedClients.length; i++) {
                             const c = parsedClients[i];
-                            if (c && c.mapped && !c.hidden && Number(c.fullscreen || 0) > 0
-                                && c.workspace && wsToMon[c.workspace.id]) {
+                            // Hyprland fullscreen bitmask: 1 = maximize (bar visible), 2 = true fullscreen (bar hidden)
+                            if (c && c.mapped && !c.hidden && (Number(c.fullscreen || 0) & 2) !== 0
+                                && c.workspace && c.workspace.id !== undefined && c.workspace.id !== null
+                                && wsToMon[c.workspace.id]) {
                                 const monName = wsToMon[c.workspace.id];
                                 if (!fsMons[monName]) {
                                     fsMons[monName] = true;
@@ -403,7 +405,8 @@ Scope {
             if (n === "openwindow" || n === "closewindow" || n === "activewindow"
                 || n === "activewindowv2" || n === "movewindow" || n === "movewindowv2"
                 || n === "workspace" || n === "workspacev2" || n === "focusedmon"
-                || n === "fullscreen" || n === "changefloatingmode") {
+                || n === "fullscreen" || n === "changefloatingmode"
+                || n === "monitoradded" || n === "monitorremoved") {
                 refreshDebounce.restart();
             }
         }
@@ -440,6 +443,7 @@ Scope {
         Scope {
             id: screenPair
             required property ShellScreen modelData
+            readonly property string screenName: screenPair.modelData ? String(screenPair.modelData.name || "") : ""
 
             AudioWave {
                 id: wave
@@ -447,13 +451,13 @@ Scope {
                 levels: cava.levels
                 frameTick: cava.frameTick
                 waveActive: cava.active
-                waveEnabled: suite.waveEnabled && !suite.gameMode && !Boolean(suite.fullscreenMonitors[screenPair.modelData.name])
+                waveEnabled: suite.waveEnabled && !suite.gameMode && (screenPair.screenName === "" || !Boolean(suite.fullscreenMonitors[screenPair.screenName]))
                 onTop: suite.waveOnTop
                 position: suite.wavePosition
                 topBarFadePx: suite.bar ? suite.bar.topBarFadePx : 0
                 topBarFullWidth: suite.bar ? suite.bar.topBarFullWidth : false
-                topBarSpans: (suite.bar && suite.bar.frameSpans && suite.bar.frameSpans[screenPair.modelData.name])
-                    ? suite.bar.frameSpans[screenPair.modelData.name]
+                topBarSpans: (suite.bar && suite.bar.frameSpans && screenPair.screenName !== "" && suite.bar.frameSpans[screenPair.screenName])
+                    ? suite.bar.frameSpans[screenPair.screenName]
                     : []
                 dockLeft: dock.shellLeft
                 dockRight: dock.shellRight

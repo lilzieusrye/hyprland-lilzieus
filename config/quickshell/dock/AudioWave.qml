@@ -1,6 +1,6 @@
 // ~/.config/quickshell/dock/AudioWave.qml
-// Edge-to-edge bottom audio spectrum bars synced with Theme.qml and parting around the notch dock.
-// Uses GPU-batched QtQuick Rectangles instead of CPU Canvas to keep CPU usage minimal.
+// Edge-to-edge audio spectrum bars synced with Theme.qml and parting around the notch dock.
+// Uses static GPU-batched QtQuick Gradients + imperative height updates (zero per-frame JS binding churn).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -40,9 +40,12 @@ PanelWindow {
     property real dockRight: 0
     property real dockReveal: 0 // 0 = hidden, 1 = fully visible
 
-    readonly property int visualBars: Math.max(80, Math.min(240, Math.round(Math.max(1, width) / 8)))
-    readonly property real slotW: width > 0 ? (width / visualBars) : 8
-    readonly property real barW: Math.max(2, Math.min(3, Math.floor(slotW * 0.38)))
+    readonly property int visualBars: Math.max(64, Math.min(192, Math.round(Math.max(1, width) / 10)))
+    readonly property real slotW: width > 0 ? (width / visualBars) : 10
+    readonly property real barW: Math.max(2, Math.min(3, Math.floor(slotW * 0.34)))
+
+    // Cached bar delegate references to avoid repeated Repeater.itemAt() QObject lookups
+    property var _barCache: []
 
     WlrLayershell.namespace: "audiowave"
     WlrLayershell.layer: waveWin.onTop ? WlrLayer.Top : WlrLayer.Bottom
@@ -62,6 +65,23 @@ PanelWindow {
 
     // 100% click-through at all times
     mask: Region {}
+
+    function ensureCache() {
+        const count = barRepeater.count;
+        if (_barCache.length === count) return _barCache;
+        const next = new Array(count);
+        for (let i = 0; i < count; i++) next[i] = barRepeater.itemAt(i);
+        _barCache = next;
+        return next;
+    }
+
+    function invalidateBars() {
+        const items = ensureCache();
+        for (let i = 0; i < items.length; i++) {
+            if (items[i]) items[i].lastH = -1;
+        }
+        if (waveWin.visible) updateBars();
+    }
 
     function sampleSlice(arr, startIdx, count, u) {
         if (count <= 0) return 0;
@@ -83,10 +103,12 @@ PanelWindow {
         const count = barRepeater.count;
         if (w <= 0 || h <= 0 || count <= 0) return;
 
+        const items = ensureCache();
+
         if (!arr || arr.length === 0) {
             for (let i = 0; i < count; i++) {
-                const it = barRepeater.itemAt(i);
-                if (it) it.barH = 0;
+                const it = items[i];
+                if (it) it.setBarHeight(0);
             }
             return;
         }
@@ -109,7 +131,7 @@ PanelWindow {
         const useStereo = halfN >= 4 && splitL > 4 && (w - splitR) > 4;
 
         for (let i = 0; i < count; i++) {
-            const it = barRepeater.itemAt(i);
+            const it = items[i];
             if (!it) continue;
 
             const bx = Math.round(i * slot + (slot - bw) * 0.5);
@@ -119,7 +141,7 @@ PanelWindow {
             if (hasDockMask && cx >= dL && cx <= dR) {
                 scale = 1.0 - dRev;
                 if (scale <= 0.02) {
-                    it.barH = 0;
+                    it.setBarHeight(0);
                     continue;
                 }
             }
@@ -139,17 +161,18 @@ PanelWindow {
 
             const lv = (rawLv < 0 ? 0 : (rawLv > 1 ? 1 : rawLv)) * scale;
             const bh = Math.max(minBarH * scale, Math.round(lv * maxBarH));
-            it.barH = bh >= 1 ? bh : 0;
+            it.setBarHeight(bh >= 1 ? bh : 0);
         }
     }
 
     onVisibleChanged: if (visible) updateBars()
     onFrameTickChanged: updateBars()
-    onPositionChanged: if (visible) updateBars()
+    onPositionChanged: invalidateBars()
+    onTopBarFadePxChanged: invalidateBars()
     onDockLeftChanged: if (visible) updateBars()
     onDockRightChanged: if (visible) updateBars()
     onDockRevealChanged: if (visible) updateBars()
-    onWidthChanged: if (visible) updateBars()
+    onWidthChanged: invalidateBars()
 
     Item {
         id: waveContainer
@@ -159,10 +182,8 @@ PanelWindow {
         readonly property color cTip: Qt.lighter(Theme.accentSolid, 1.18)
         readonly property color cMid: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.96)
         readonly property color cBase: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.82)
-        // Strongly dimmed (~85-95% faded) where the wave sits behind top bar islands
-        readonly property color cBarTop: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.03)
-        readonly property color cBarEdge: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.06)
-        readonly property color cBarEnd: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.09)
+        // Strongly dimmed (~92% faded) where the wave sits behind top bar islands
+        readonly property color cBarStub: Qt.rgba(Theme.accentSolid.r, Theme.accentSolid.g, Theme.accentSolid.b, 0.08)
 
         opacity: (waveWin.waveEnabled && waveWin.waveActive) ? 1.0 : 0.0
         Behavior on opacity {
@@ -175,50 +196,99 @@ PanelWindow {
         Repeater {
             id: barRepeater
             model: waveWin.visualBars
+            onCountChanged: {
+                waveWin._barCache = [];
+                if (waveWin.visible) waveWin.updateBars();
+            }
 
-            delegate: Rectangle {
-                id: barRect
+            delegate: Item {
+                id: barSlot
                 required property int index
-                property real barH: 0
+                property int lastH: -1
 
                 readonly property real barCx: x + width * 0.5
                 readonly property bool fadeBar: waveWin.isUnderTopBar(barCx)
-                readonly property real hSafe: Math.max(1, height)
-                readonly property bool clearsBar: height > (waveWin.topBarFadePx + 6)
-                readonly property real pCut: clearsBar ? Math.min(0.84, (waveWin.topBarFadePx + 2) / hSafe) : 0.65
-                readonly property real pBloom: clearsBar ? Math.min(0.95, (waveWin.topBarFadePx + 18) / hSafe) : 0.98
 
                 x: Math.round(index * waveWin.slotW + (waveWin.slotW - waveWin.barW) * 0.5)
-                y: waveWin.isTop ? -2 : (waveContainer.height - barH)
+                y: 0
                 width: waveWin.barW
-                // Extend slightly past anchored edge so only the free tip appears rounded
-                height: barH > 0 ? (barH + 2) : 0
-                visible: barH > 0
-                radius: width * 0.5
-                antialiasing: false
+                height: waveContainer.height
+                visible: false
 
-                gradient: Gradient {
-                    GradientStop {
-                        position: 0.0
-                        color: barRect.fadeBar
-                            ? waveContainer.cBarTop
-                            : (waveWin.isTop ? waveContainer.cBase : waveContainer.cTip)
+                function setBarHeight(bh) {
+                    const h = bh | 0;
+                    if (h === lastH) return;
+                    lastH = h;
+                    if (h <= 0) {
+                        visible = false;
+                        return;
                     }
-                    GradientStop {
-                        position: barRect.fadeBar ? barRect.pCut : (waveWin.isTop ? 0.65 : 0.35)
-                        color: barRect.fadeBar ? waveContainer.cBarEdge : waveContainer.cMid
+                    visible = true;
+                    if (fadeBar) {
+                        const fadePx = waveWin.topBarFadePx;
+                        const tailH = h - fadePx;
+                        stubRect.height = (tailH > 0 ? fadePx : h) + 2;
+                        if (tailH > 0) {
+                            tailRect.y = fadePx - 1;
+                            tailRect.height = tailH + 3;
+                            tailRect.opacity = tailH >= 24 ? 1.0 : (tailH / 24.0);
+                            tailRect.visible = true;
+                        } else {
+                            tailRect.visible = false;
+                        }
+                    } else {
+                        fullRect.y = waveWin.isTop ? -2 : (waveContainer.height - h);
+                        fullRect.height = h + 2;
                     }
-                    GradientStop {
-                        position: barRect.fadeBar ? barRect.pBloom : (waveWin.isTop ? 0.85 : 0.70)
-                        color: barRect.fadeBar
-                            ? (barRect.clearsBar ? waveContainer.cMid : waveContainer.cBarEnd)
-                            : (waveWin.isTop ? waveContainer.cMid : waveContainer.cBase)
+                }
+
+                onFadeBarChanged: {
+                    const prev = lastH;
+                    lastH = -1;
+                    if (prev >= 0) setBarHeight(prev);
+                }
+
+                // Normal bar (bottom mode or between top-bar islands): 100% static gradient
+                Rectangle {
+                    id: fullRect
+                    visible: !barSlot.fadeBar
+                    x: 0
+                    width: barSlot.width
+                    radius: width * 0.5
+                    antialiasing: false
+
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: waveWin.isTop ? waveContainer.cBase : waveContainer.cTip }
+                        GradientStop { position: waveWin.isTop ? 0.65 : 0.35; color: waveContainer.cMid }
+                        GradientStop { position: 1.0; color: waveWin.isTop ? waveContainer.cTip : waveContainer.cBase }
                     }
-                    GradientStop {
-                        position: 1.0
-                        color: barRect.fadeBar
-                            ? (barRect.clearsBar ? waveContainer.cTip : waveContainer.cBarEnd)
-                            : (waveWin.isTop ? waveContainer.cTip : waveContainer.cBase)
+                }
+
+                // Behind top-bar island: solid low-alpha stub (single batched GPU draw call)
+                Rectangle {
+                    id: stubRect
+                    visible: barSlot.fadeBar
+                    x: 0
+                    y: -2
+                    width: barSlot.width
+                    radius: tailRect.visible ? 0 : (width * 0.5)
+                    color: waveContainer.cBarStub
+                    antialiasing: false
+                }
+
+                // Emerging vibrant tail below top-bar island: 100% static gradient + smooth opacity bloom
+                Rectangle {
+                    id: tailRect
+                    visible: false
+                    x: 0
+                    width: barSlot.width
+                    radius: width * 0.5
+                    antialiasing: false
+
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: waveContainer.cBarStub }
+                        GradientStop { position: 0.55; color: waveContainer.cMid }
+                        GradientStop { position: 1.0; color: waveContainer.cTip }
                     }
                 }
             }
