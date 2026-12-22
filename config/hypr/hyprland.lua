@@ -23,20 +23,20 @@ end
 ---- AUTOSTART ----
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd PATH DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_IM_MODULE QT_IM_MODULES XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER && systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal'")
+    hl.exec_cmd("dbus-update-activation-environment --systemd PATH DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XDG_CONFIG_HOME DCONF_PROFILE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_IM_MODULE QT_IM_MODULES XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT BROWSER && systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal")
     hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
-    hl.exec_cmd("sh -c 'pkill -x hypridle 2>/dev/null || true; exec env -u LD_LIBRARY_PATH ~/.local/bin/hypridle'")
+    hl.exec_cmd("pkill -x hypridle 2>/dev/null; exec env -u LD_LIBRARY_PATH ~/.local/bin/hypridle")
     hl.exec_cmd("fcitx5 -d --replace")
     -- hl.exec_cmd("dunst") replaced with quickshell
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("python3 ~/.config/lilzieus/bin/bt-agent.py")
+    hl.exec_cmd("exec python3 ~/.config/lilzieus/bin/bt-agent.py")
     -- hl.exec_cmd("nm-applet")
-    hl.exec_cmd('sh -c \'rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db"; setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1; setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1\'')
-    hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("hyprsunset")
+    hl.exec_cmd('rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db"; setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1; setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1')
+    hl.exec_cmd("exec awww-daemon")
+    hl.exec_cmd("exec hyprsunset")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
-    hl.exec_cmd("~/.config/hypr/scripts/live-wallpaper-pause.sh")
-    hl.exec_cmd("QS_ICON_THEME=Papirus qs")
+    hl.exec_cmd("exec ~/.config/hypr/scripts/live-wallpaper-pause.sh --watch-power")
+    hl.exec_cmd("exec env QS_ICON_THEME=Papirus qs")
 end)
 
 ---- ENVIRONMENT VARIABLES ----
@@ -50,11 +50,11 @@ hl.env("XCURSOR_THEME", "Lilzieus-Obsidian")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_THEME", "Lilzieus-Obsidian")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORM", "wayland")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
-hl.env("BROWSER", browser)
+hl.env("BROWSER", os.getenv("HOME") .. "/.config/hypr/scripts/default-browser.py")
 
 ---- INPUT ----
 
@@ -139,6 +139,10 @@ hl.config({
     xwayland = {
         force_zero_scaling = true,
     },
+    cursor = {
+        hide_on_key_press = true,
+        inactive_timeout = 3,
+    },
     debug = {
         vfr = true,
         disable_logs = true,
@@ -183,33 +187,36 @@ do
         if not ok then print("state/border.lua failed: " .. tostring(err)) end
     end
 
-    -- Dynamic cursors plugin (compiled locally for Hyprland 0.57.2)
-    local dc_so = home .. "/.local/opt/hyprland-0.57.2/plugins/dynamic-cursors.so"
-    local dcf = io.open(dc_so, "r")
-    if dcf then
-        dcf:close()
-        pcall(hl.plugin.load, dc_so)
-        if hl.plugin and hl.plugin.dynamic_cursors then
-            hl.config({
-                plugin = {
-                    dynamic_cursors = {
-                        enabled = true,
-                        mode = "rotate",
-                        threshold = 2,
-                        rotate = {
-                            length = 24,
-                            offset = 0.0,
-                        },
-                        shake = {
-                            enabled = true,
-                            threshold = 6.0,
-                            base = 3.5,
-                            speed = 3.5,
-                            timeout = 1500,
-                        },
-                    },
-                },
-            })
+    -- Pause/resume live wallpaper (mpvpaper) natively on Hyprland events (replaces socat loop).
+    -- Zero process forks when static wallpaper is in use (~/.cache/lilzieus/last-live absent).
+    local last_live = home .. "/.cache/lilzieus/last-live"
+    local pause_cmd = home .. "/.config/hypr/scripts/live-wallpaper-pause.sh --once"
+    local lw_timer = nil
+
+    local function schedule_live_wallpaper_check()
+        local fh = io.open(last_live, "r")
+        if not fh then return end
+        fh:close()
+        if lw_timer ~= nil then
+            pcall(function() lw_timer:set_enabled(false) end)
+            lw_timer = nil
         end
+        lw_timer = hl.timer(function()
+            lw_timer = nil
+            hl.exec_cmd(pause_cmd)
+        end, { timeout = 120, type = "oneshot" })
+    end
+
+    for _, ev in ipairs({
+        "window.open",
+        "window.close",
+        "window.fullscreen",
+        "window.move_to_workspace",
+        "workspace.active",
+        "monitor.added",
+        "monitor.removed",
+        "monitor.focused",
+    }) do
+        hl.on(ev, schedule_live_wallpaper_check)
     end
 end

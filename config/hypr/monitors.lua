@@ -37,3 +37,41 @@ hl.on("monitor.removed", function(m)
         hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
     end
 end)
+
+-- 4. Clamshell mode: closing lid while docked disables eDP-1; opening restores it if we disabled it
+--    (or runs recover if no external display is active).
+local lid_disabled_edp = false
+
+local function has_active_external()
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name and not m.name:match("^eDP") and not m.disabled then
+            return true
+        end
+    end
+    return false
+end
+
+local function is_edp_active()
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name == "eDP-1" and not m.disabled then
+            return true
+        end
+    end
+    return false
+end
+
+pcall(hl.bind, "switch:on:Lid Switch", function()
+    if has_active_external() and is_edp_active() then
+        lid_disabled_edp = true
+        hl.monitor({ output = "eDP-1", disabled = true })
+    end
+end, { locked = true })
+
+pcall(hl.bind, "switch:off:Lid Switch", function()
+    if lid_disabled_edp then
+        lid_disabled_edp = false
+        hl.monitor({ output = "eDP-1", mode = "highrr", position = "auto", scale = 1, disabled = false })
+    elseif not has_active_external() then
+        hl.exec_cmd("~/.config/hypr/scripts/display-menu recover")
+    end
+end, { locked = true })

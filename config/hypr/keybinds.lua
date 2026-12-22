@@ -5,7 +5,7 @@
 -- Defaults. Overrides come from state/binds.lua as kb_* (never reuse
 -- terminal/browser — those globals are the program names from hyprland.lua).
 local terminal_key      = "T"
-local launcher_key      = "D"
+local launcher_key      = "A"
 local sidepanel_key     = "S"
 local files_key         = "D"
 local browser_key       = "B"

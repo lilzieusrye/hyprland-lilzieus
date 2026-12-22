@@ -2,12 +2,6 @@
 -- To check class name, open the app and run:
 -- hyprctl clients
 
-hl.layer_rule({
-    match = { namespace = "rofi" },
-    blur = true,
-    ignore_alpha = 0.15,
-})
-
 -- Opacity rules for all windows except fullscreen
 hl.window_rule({
     match = { class = ".*" },
@@ -50,6 +44,20 @@ hl.window_rule({
     match = { class = "^(brave-browser|chromium|google-chrome|firefox)$" },
     no_blur = true,
     no_shadow = true,
+})
+
+-- Games & cloud/remote game streaming: zero compositor overhead, always opaque, block idle/lock while focused
+hl.window_rule({
+    name = "games-and-stream",
+    match = {
+        class = "^(GeForceNOW|steam_app_.*|gamescope|moonlight|com\\.moonlight_stream\\.Moonlight|chiaki|chiaki-ng|retroarch|rpcs3|dolphin-emu|pcsx2-qt|duckstation-qt|cemu|yuzu|ryujinx|hl2_linux|cs2|dota2)$",
+    },
+    content = "game",
+    idle_inhibit = "focus",
+    opacity = "1.0 override",
+    no_blur = true,
+    no_shadow = true,
+    no_anim = true,
 })
 
 hl.window_rule({

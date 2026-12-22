@@ -35,6 +35,15 @@ detect_external() {
             return 0
         fi
     done
+    # Nothing connected: prefer an external monitor already saved in display.json
+    if [[ -f "$state_json" ]] && command -v jq >/dev/null 2>&1; then
+        local saved
+        saved=$(jq -r '.monitors | keys[] | select(test("^(eDP|LVDS|Writeback)-") | not)' "$state_json" 2>/dev/null | head -n1 || true)
+        if [[ -n "$saved" ]]; then
+            printf '%s' "$saved"
+            return 0
+        fi
+    fi
     printf '%s' "${first_any:-HDMI-A-1}"
 }
 
@@ -288,10 +297,15 @@ case "${1:-}" in
     recover)
         laptop="$(detect_laptop)"
         ext="$(detect_external)"
-        if ! connected "$ext" && connected "$laptop" && ! active "$laptop"; then
-            save_state "$laptop" "$ext" false true "$laptop" ""
-            hyprctl eval "$(monitor_lua "$laptop" 0x0 "")" >/dev/null
-            wait_active "$laptop" || true
+        if ! connected "$ext" && connected "$laptop"; then
+            lap_saved_dis="$(get_field "$laptop" disabled false)"
+            if ! active "$laptop" || [[ "$lap_saved_dis" == "true" ]]; then
+                save_state "$laptop" "$ext" false true "$laptop" ""
+                if ! active "$laptop"; then
+                    hyprctl eval "$(monitor_lua "$laptop" 0x0 "")" >/dev/null
+                    wait_active "$laptop" || true
+                fi
+            fi
         fi
         ;;
     laptop|external|extend|mirror)
