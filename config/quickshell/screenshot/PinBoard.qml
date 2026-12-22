@@ -82,12 +82,14 @@ Scope {
         PanelWindow {
             id: pinWin
             required property var modelData
+            readonly property string screenName: pinWin.modelData ? String(pinWin.modelData.name || "") : ""
 
             readonly property int mine: {
                 void board.rev;
+                if (pinWin.screenName === "") return 0;
                 let n = 0;
                 for (let i = 0; i < pins.count; i++) {
-                    if (pins.get(i).screen === pinWin.modelData.name) n++;
+                    if (pins.get(i).screen === pinWin.screenName) n++;
                 }
                 return n;
             }
@@ -126,7 +128,7 @@ Scope {
                     required property real pinOpacity
                     required property int index
 
-                    readonly property bool shown: screen === pinWin.modelData.name
+                    readonly property bool shown: pinWin.screenName !== "" && screen === pinWin.screenName
                     property real curX: px
                     property real curY: py
                     property real curW: pw

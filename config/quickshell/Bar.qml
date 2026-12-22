@@ -21,7 +21,7 @@ Scope {
     function openConnHover(which, item) {
         if (root.gameMode || !root.connPopup || !item) return;
         const win = item.QsWindow ? item.QsWindow.window : null;
-        if (!win || !win.screen) return;
+        if (!win || !win.screen || !win.contentItem) return;
         if (root.sidePanel && root.sidePanel.panelOpen) root.sidePanel.closePanel();
         const c = item.mapToItem(win.contentItem, item.width / 2, item.height / 2);
         const along = Math.round(root.vertical ? c.y : c.x);
@@ -696,7 +696,7 @@ Scope {
     function openSidepanelAt(item, view) {
         const v = (view === "calendar" || view === "weather") ? view : "";
         const win = item && item.QsWindow ? item.QsWindow.window : null;
-        if (!win || !win.screen) {
+        if (!win || !win.screen || !win.contentItem) {
             if (v !== "") Quickshell.execDetached(["qs", "ipc", "call", "sidepanel", "view", v]);
             Quickshell.execDetached(["qs", "ipc", "call", "sidepanel", "toggle"]);
             return;
@@ -1103,10 +1103,10 @@ Scope {
             interval: cfg.tipDelay; running: tp.hot && tp.usable && !tp.shown; onTriggered: tp.shown = true
         }
         LazyLoader {
-            active: tp.shown && tp.usable
+            active: tp.shown && tp.usable && tp.target !== null && tp.target.QsWindow.window !== null
             PopupWindow {
-                readonly property real k: cfg.tooltipScale; readonly property var win: tp.target.QsWindow.window
-                readonly property point p: win.contentItem.mapFromItem(tp.target, 0, 0); anchor.window: win
+                readonly property real k: cfg.tooltipScale; readonly property var win: tp.target ? tp.target.QsWindow.window : null
+                readonly property point p: (win && win.contentItem) ? win.contentItem.mapFromItem(tp.target, 0, 0) : Qt.point(0, 0); anchor.window: win
                 anchor.adjustment: PopupAdjustment.Slide
                 anchor.rect.x: root.vertical
                     ? (cfg.position === "left" ? p.x + tp.target.width + 6 : p.x - implicitWidth - 6)
@@ -2083,11 +2083,11 @@ Component {
         onPrimary: open = !open
 
         LazyLoader {
-            active: arrow.open && SystemTray.items.values.length > 0
+            active: arrow.open && SystemTray.items.values.length > 0 && arrow.QsWindow.window !== null
             PopupWindow {
                 id: pop
                 readonly property var win: arrow.QsWindow.window
-                readonly property point p: win.contentItem.mapFromItem(arrow, 0, 0)
+                readonly property point p: (win && win.contentItem) ? win.contentItem.mapFromItem(arrow, 0, 0) : Qt.point(0, 0)
                 readonly property int gap: 8 + root.effEdge
                 readonly property int count: Math.max(1, SystemTray.items.values.length)
                 anchor.window: win
@@ -2362,8 +2362,8 @@ Component {
                     out.sort((u, v) => u.a - v.a);
                     return out;
                 }
-                onFlipSpansChanged: root.setSpans(bar.modelData.name, flipSpans)
-                Component.onCompleted: root.setSpans(bar.modelData.name, flipSpans)
+                onFlipSpansChanged: if (bar.modelData) root.setSpans(bar.modelData.name, flipSpans)
+                Component.onCompleted: if (bar.modelData) root.setSpans(bar.modelData.name, flipSpans)
                 Item {
                     visible: root.frameOn
                     anchors.centerIn: parent
@@ -2405,7 +2405,7 @@ Component {
                         id: islandHoverTimer
                         interval: 80
                         onTriggered: {
-                            if (root.gameMode || (!clockIslandHover.hovered && !recBadgeHover.hovered) || !root.sidePanel) return;
+                            if (root.gameMode || (!clockIslandHover.hovered && !recBadgeHover.hovered) || !root.sidePanel || !bar.modelData || !bar.contentItem) return;
                             if (root.connPopup && root.connPopup.panelOpen) root.connPopup.closePanel();
                             const c = clockPanel.mapToItem(bar.contentItem, clockPanel.width / 2, clockPanel.height / 2);
                             const along = Math.round(root.vertical ? c.y : c.x);

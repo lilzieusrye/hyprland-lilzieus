@@ -681,8 +681,7 @@ Scope {
         Quickshell.execDetached(["sh", "-c",
             "hyprctl eval 'hl.config({ animations = { enabled = false }, "
             + "decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } }, "
-            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } }); "
-            + "if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = false } } }) end'; "
+            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } })'; "
             + "bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])
     }
     function setGame(on) {
@@ -690,7 +689,7 @@ Scope {
         gameFile.setText(JSON.stringify({ on: on }))
         if (on) applyGame()
         else Quickshell.execDetached(["sh", "-c",
-            "hyprctl reload && bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])   // reloads look.lua + dynamic-cursors + live wallpaper
+            "hyprctl reload && bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])   // reloads look.lua + live wallpaper
     }
     function toggleGame() { setGame(!gameOn) }
 

@@ -10,12 +10,13 @@ DURATION="${WALL_DURATION:-1}"
 [[ -d "$WALL_DIR" ]] || exit 0
 awww query >/dev/null 2>&1 || exit 0
 
-# Skip wallpaper transition while a visible workspace has a fullscreen window (games/video)
+# Skip wallpaper transition while a visible workspace has a true fullscreen window (games/video).
+# Note: Hyprland bitmask fullscreen=1 is maximized (bar visible), fullscreen>=2 is true fullscreen.
 if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
     fs=$(jq -n \
         --argjson mons "$(hyprctl -j monitors 2>/dev/null || echo '[]')" \
-        --argjson wss  "$(hyprctl -j workspaces 2>/dev/null || echo '[]')" \
-        '[$mons[].activeWorkspace.id] as $act | any($wss[]; .hasfullscreen and ([.id] | inside($act)))' \
+        --argjson cls  "$(hyprctl -j clients 2>/dev/null || echo '[]')" \
+        '[$mons[].activeWorkspace.id] as $act | any($cls[]; .mapped and (.hidden | not) and ((.fullscreen // 0) >= 2) and ([.workspace.id] | inside($act)))' \
         2>/dev/null || echo false)
     [[ "$fs" == true ]] && exit 0
 fi

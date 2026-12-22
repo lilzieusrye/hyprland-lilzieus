@@ -482,19 +482,21 @@ Singleton {
 
     Timer {
         interval: 5000
-        running: root.stateLoaded && root.powered && !root.reconnectPaused
+        running: root.stateLoaded && root.powered && !root.reconnectPaused && root.rememberedDevices.length > 0
         repeat: true
         triggeredOnStart: true
         onTriggered: root.reconnectRemembered()
     }
 
     Timer {
-        interval: 2000
-        running: root.stateLoaded
+        interval: 5000
+        running: root.stateLoaded && (root.powered || Object.keys(root.removingDevices).length > 0)
         repeat: true
         onTriggered: {
-            root.pruneRemovingDevices()
-            root.syncConnected()
+            if (Object.keys(root.removingDevices).length > 0)
+                root.pruneRemovingDevices()
+            if (root.powered)
+                root.syncConnected()
         }
     }
 
