@@ -166,7 +166,7 @@ if getent group video >/dev/null 2>&1; then
     sudo usermod -aG video "$USER" >/dev/null 2>&1 || true
 fi
 
-echo "==> [2/7] Cài binary Hyprland 0.57.2, plugin dynamic-cursors, Quickshell và công cụ đi kèm..."
+echo "==> [2/7] Cài binary Hyprland 0.57.2, Quickshell và công cụ đi kèm..."
 mkdir -p "$HOME/.local/bin" "$HOME/.local/opt"
 rm -rf "$HOME/.local/opt/hyprland-0.57.2"
 cp -a "$SCRIPT_DIR/opt/hyprland-0.57.2" "$HOME/.local/opt/hyprland-0.57.2"
@@ -182,11 +182,14 @@ for f in "$HOME/.local/opt/hyprland-0.57.2/lib"/*.so*; do
     fi
 done
 
-for b in awww awww-daemon hypridle hyprsunset matugen mpvpaper mpvpaper-holder hyprland-0.57.2 brave-browser-stable cmatrix; do
+for b in awww awww-daemon hypridle hyprsunset matugen mpvpaper mpvpaper-holder hyprland-0.57.2 cmatrix; do
     if [[ -f "$SCRIPT_DIR/bin/$b" ]]; then
         install -m 0755 "$SCRIPT_DIR/bin/$b" "$HOME/.local/bin/$b"
     fi
 done
+if [[ -x /usr/bin/brave-browser-stable && -f "$SCRIPT_DIR/bin/brave-browser-stable" ]]; then
+    install -m 0755 "$SCRIPT_DIR/bin/brave-browser-stable" "$HOME/.local/bin/brave-browser-stable"
+fi
 if [[ -f "$HOME/.local/bin/hyprsunset" ]] && readelf -h "$HOME/.local/bin/hyprsunset" >/dev/null 2>&1; then
     patchelf --set-rpath '$ORIGIN/../opt/hyprland-0.57.2/lib' "$HOME/.local/bin/hyprsunset"
 fi
@@ -195,7 +198,7 @@ sudo ln -sf /usr/local/bin/quickshell /usr/local/bin/qs
 
 echo "==> [3/7] Kiểm tra thư viện động của Hyprland & Quickshell..."
 missing_libs=0
-for check_bin in "$HOME/.local/opt/hyprland-0.57.2/bin/Hyprland" "$HOME/.local/opt/hyprland-0.57.2/bin/hyprctl" "$HOME/.local/opt/hyprland-0.57.2/plugins/dynamic-cursors.so" /usr/local/bin/quickshell "$HOME/.local/bin/hypridle" "$HOME/.local/bin/hyprsunset"; do
+for check_bin in "$HOME/.local/opt/hyprland-0.57.2/bin/Hyprland" "$HOME/.local/opt/hyprland-0.57.2/bin/hyprctl" /usr/local/bin/quickshell "$HOME/.local/bin/hypridle" "$HOME/.local/bin/hyprsunset"; do
     [[ -e "$check_bin" ]] || continue
     if ldd "$check_bin" 2>/dev/null | grep -q "not found"; then
         echo "Cảnh báo thiếu thư viện cho $check_bin:"
@@ -265,10 +268,15 @@ cp -a "$SCRIPT_DIR/config/systemd/user/hyprpolkitagent.service.d" "$HOME/.config
 cp -a "$SCRIPT_DIR/config/systemd/user/wallpaper-random.service" "$HOME/.config/systemd/user/"
 cp -a "$SCRIPT_DIR/config/systemd/user/wallpaper-random.timer" "$HOME/.config/systemd/user/"
 
-# Auto-detect installed browser for SUPER+B
+# Auto-detect installed browser for SUPER+B (only pick brave-browser-stable if real binary exists)
 detected_browser=""
-for cand in brave-browser-stable brave-browser brave google-chrome chromium chromium-browser firefox; do
-    if command -v "$cand" >/dev/null 2>&1; then
+for cand in /usr/bin/brave-browser-stable brave-browser brave google-chrome chromium chromium-browser firefox; do
+    if [[ "$cand" == /* ]]; then
+        if [[ -x "$cand" ]]; then
+            detected_browser="$(basename "$cand")"
+            break
+        fi
+    elif command -v "$cand" >/dev/null 2>&1; then
         detected_browser="$cand"
         break
     fi
@@ -286,6 +294,18 @@ cp -a "$SCRIPT_DIR/session/config/gtk-4.0/"* "$HOME/.local/share/lilzieus-sessio
 sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=Papirus-Dark/' \
     "$HOME/.local/share/lilzieus-session/config/gtk-3.0/settings.ini" \
     "$HOME/.local/share/lilzieus-session/config/gtk-4.0/settings.ini"
+
+# Link non-GTK ~/.config dirs into isolated session config so theme.py can pre-render before first login
+for item in "$HOME/.config"/* "$HOME/.config"/.[!.]*; do
+    [[ -e "$item" ]] || continue
+    name="$(basename "$item")"
+    case "$name" in
+        gtk-3.0|gtk-4.0) continue ;;
+    esac
+    if [[ ! -e "$HOME/.local/share/lilzieus-session/config/$name" && ! -L "$HOME/.local/share/lilzieus-session/config/$name" ]]; then
+        ln -s "$item" "$HOME/.local/share/lilzieus-session/config/$name"
+    fi
+done
 
 if [[ -d "$SCRIPT_DIR/icons" ]]; then
     mkdir -p "$HOME/.local/share/icons" "$HOME/.icons/default"
@@ -306,14 +326,25 @@ for w in "$SCRIPT_DIR/wallpapers/"*; do
     [[ -e "$HOME/Pictures/Wallpapers/$base" ]] || cp -a "$w" "$HOME/Pictures/Wallpapers/$base"
 done
 
+DEFAULT_WP="$HOME/Pictures/Wallpapers/23.png"
 cat > "$HOME/.local/state/lilzieus/state.json" <<EOF
 {
-  "mode": "preset",
-  "preset": "default",
+  "mode": "wallpaper",
+  "preset": "tokyo-night",
   "mode_appearance": "dark",
-  "wallpaper": "$HOME/Pictures/Wallpapers/23.png"
+  "wallpaper": "$DEFAULT_WP",
+  "colorgen": true
 }
 EOF
+printf '%s\n' "$DEFAULT_WP" > "$HOME/.cache/lilzieus/last-wallpaper"
+ln -sf "$DEFAULT_WP" "$HOME/.cache/lilzieus/current-still.png"
+
+# Pre-generate initial Matugen/Quickshell palette inside isolated session so first login is styled immediately
+if [[ -f "$HOME/.config/lilzieus/bin/theme.py" && -f "$DEFAULT_WP" ]]; then
+    python3 "$HOME/.config/lilzieus/bin/theme.py" wallpaper "$DEFAULT_WP" >/dev/null 2>&1 \
+        || python3 "$HOME/.config/lilzieus/bin/theme.py" apply >/dev/null 2>&1 \
+        || true
+fi
 
 echo "==> [7/7] Đăng ký session Hyprland vào màn hình đăng nhập GDM..."
 tmp_desktop="$(mktemp)"
@@ -344,7 +375,7 @@ echo "    SUPER + D        : Mở quản lý file (nautilus)"
 echo "    SUPER + Q        : Đóng cửa sổ"
 echo "    SUPER + S        : Mở cài đặt giao diện Quickshell"
 echo "    SUPER + N        : Mở Side Panel / Dynamic Island & Live Lyrics"
-echo "    SUPER + SHIFT + L: Đổi layout Dwindle / Scrolling (SUPER + [ / ] chỉnh cột)"
+echo "    SUPER + SHIFT + X: Đổi layout Dwindle / Scrolling (SUPER + [ / ] chỉnh cột)"
 echo "    SUPER + P        : Chuyển chế độ màn hình (laptop/màn rời)"
 echo "    SUPER + L        : Khóa màn hình"
 echo "    ALT + Z          : Chuyển gõ tiếng Việt / tiếng Anh (Fcitx5 + Bamboo)"
