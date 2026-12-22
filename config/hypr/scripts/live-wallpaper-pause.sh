@@ -1,20 +1,26 @@
 #!/usr/bin/env bash
-# Pause mpvpaper (SIGSTOP) when on battery OR when every visible workspace
-# is covered by at least one window (or has a fullscreen window).
+# Pause mpvpaper (SIGSTOP) when on battery, Game Mode is on, or every visible
+# workspace is covered by at least one window (or has a fullscreen window).
+#
+# Modes:
+#   --once         Run a single state check (used by Hyprland Lua hooks & Quickshell)
+#   --watch-power  Watch AC plug/unplug events via udevadm (default when no args)
 export PATH="$HOME/.local/opt/hyprland-0.57.2/bin:$HOME/.local/bin:$PATH"
 
+LAST_LIVE="$HOME/.cache/lilzieus/last-live"
+GAMEMODE_FILE="$HOME/.config/quickshell/state/gamemode.json"
+AC_FILE="/sys/class/power_supply/AC/online"
+
 on_battery() {
-    local ac="/sys/class/power_supply/AC/online"
-    [[ -r "$ac" && "$(<"$ac")" != "1" ]]
+    [[ -r "$AC_FILE" && "$(<"$AC_FILE")" != "1" ]]
 }
 
 game_mode_on() {
-    local gm="$HOME/.config/quickshell/state/gamemode.json"
-    [[ -r "$gm" ]] && grep -Eq '"on"[[:space:]]*:[[:space:]]*true' "$gm"
+    [[ -r "$GAMEMODE_FILE" ]] && grep -Eq '"on"[[:space:]]*:[[:space:]]*true' "$GAMEMODE_FILE"
 }
 
 update() {
-    [[ -f "$HOME/.cache/lilzieus/last-live" ]] || return 0
+    [[ -f "$LAST_LIVE" ]] || return 0
     pgrep -x mpvpaper >/dev/null || return 0
 
     if on_battery || game_mode_on; then
@@ -45,25 +51,18 @@ if [[ "${1:-}" == "--once" ]]; then
     exit 0
 fi
 
+# Single-instance guard for the power_supply watcher
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/live-wallpaper-pause.lock"
+flock -n 9 || exit 0
+
 update
 
-# Watch AC plug/unplug events via udevadm (zero polling)
-if command -v udevadm >/dev/null 2>&1; then
-    (
-        udevadm monitor --udev --subsystem-match=power_supply 2>/dev/null \
-        | while read -r line; do
-            [[ "$line" == *"power_supply"* ]] && update
-        done
-    ) &
-    udev_pid=$!
-    trap 'kill "$udev_pid" 2>/dev/null || true' EXIT
-fi
+# Watch AC plug/unplug events via udevadm (zero polling, no socat, minimal procs)
+command -v udevadm >/dev/null 2>&1 || exit 0
 
-# Watch Hyprland window/workspace events
-sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
-socat -U - "UNIX-CONNECT:$sock" | while read -r line; do
-    case "${line%%>>*}" in
-        fullscreen|workspacev2|focusedmonv2|openwindow|closewindow|movewindow|monitoradded|monitorremoved)
-            update ;;
-    esac
-done
+while IFS= read -r line; do
+    [[ "$line" == *"power_supply"* ]] || continue
+    # Drain rapid burst of udev events from a single plug/unplug transition
+    while IFS= read -r -t 0.15 _; do :; done
+    [[ -f "$LAST_LIVE" ]] && update
+done < <(udevadm monitor --udev --subsystem-match=power_supply 2>/dev/null)

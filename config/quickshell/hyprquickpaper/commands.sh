@@ -48,7 +48,7 @@ case "${img,,}" in
             awww img "$theme_img" --resize "$awww_resize" -t "$transition" --transition-duration "$duration"
             sleep "$duration"
         fi
-        setsid -f mpvpaper -o "no-audio loop hwdec=vaapi profile=fast scale=bilinear dscale=bilinear cscale=bilinear dither=no deband=no no-sub no-osc no-osd-bar no-terminal really-quiet msg-level=all=error $mpv_scale" '*' "$img" \
+        setsid -f mpvpaper -o "no-audio loop hwdec=vaapi gpu-hwdec-interop=vaapi display-fps-override=30 profile=fast scale=bilinear dscale=bilinear cscale=bilinear dither=no deband=no no-sub no-osc no-osd-bar no-terminal really-quiet msg-level=all=error $mpv_scale" '*' "$img" \
             >/dev/null 2>"$HOME/.cache/lilzieus/mpvpaper.log"
         echo "$img" > "$HOME/.cache/lilzieus/last-live"
         if [[ -x "$HOME/.config/hypr/scripts/live-wallpaper-pause.sh" ]]; then
