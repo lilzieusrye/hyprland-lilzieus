@@ -51,7 +51,7 @@ Item {
     // Editable binds (saved to state/binds.lua as kb_<id>)
     readonly property var bindDefs: [
         { id: "terminal",         label: "TERMINAL",                    def: "T" },
-        { id: "scratch_kitty",    label: "SCRATCHPAD TERMINAL",         def: "Z" },
+        { id: "scratch_kitty",    label: "SCRATCHPAD TERMINAL",         def: "R" },
         { id: "scratch_editor",   label: "SCRATCHPAD TEXT EDITOR",      def: "E" },
         { id: "launcher",         label: "LAUNCHER",                    def: "A" },
         { id: "files",            label: "FILE MANAGER",                def: "D" },
@@ -75,7 +75,7 @@ Item {
         { id: "overview",         label: "WORKSPACE OVERVIEW",          def: "G" },
         { id: "layout",           label: "KB LAYOUT / IM BACKUP",       def: "SHIFT + X" },
         { id: "mic",              label: "TOGGLE MIC MUTE",             def: "M" },
-        { id: "game_passthrough", label: "GAME PASSTHROUGH",            def: "F12" },
+        { id: "game_passthrough", label: "GAME PASSTHROUGH",            def: "F1" },
         // noSuper: bound as-is in keybinds.lua, SUPER is not prepended
         { id: "im_toggle",        label: "SWITCH VIETNAMESE / ENGLISH", def: "ALT + Z",           noSuper: true },
         { id: "shot",             label: "SCREENSHOT (FULL)",           def: "ALT + GRAVE",       noSuper: true },
@@ -87,6 +87,8 @@ Item {
         { id: "fx_focus",     label: "FOCUS WINDOW",               chord: "ALT + A / S / W / D" },
         { id: "fx_move",      label: "MOVE TILED WINDOW",          chord: "ALT + SHIFT + A / S / W / D" },
         { id: "fx_resize",    label: "RESIZE WINDOW",              chord: "SUPER + CTRL + H / J / K / L" },
+        { id: "fx_layout_wm", label: "TOGGLE DWINDLE / SCROLLING", chord: "SUPER + SHIFT + L" },
+        { id: "fx_col_width", label: "SCROLLING COLUMN WIDTH",     chord: "SUPER + [ / ]" },
         { id: "fx_ws",        label: "SWITCH WORKSPACE",           chord: "SUPER + 1 - 0" },
         { id: "fx_ws_move",   label: "MOVE WINDOW TO WORKSPACE",   chord: "SUPER + SHIFT + 1 - 0" },
         { id: "fx_ws_prev",   label: "PREVIOUS WORKSPACE",         chord: "ALT + Tab" },
