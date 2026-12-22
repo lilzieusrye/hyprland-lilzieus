@@ -1,8 +1,8 @@
 pragma Singleton
 // ~/.config/quickshell/WeatherState.qml
 // Shared weather provider for Bar.qml, CalendarWeather.qml, and Lock.qml.
-// Reads weatherCity / weatherF from state/bar-state.json, caches forecasts at
-// ~/.cache/lilzieus/weather-panel.json, and avoids ip-api.com whenever weatherCity is set.
+// Reads weatherEnabled / weatherCity / weatherF from state/bar-state.json, caches forecasts at
+// ~/.cache/lilzieus/weather-panel.json, uses HTTPS ipwho.is only when weatherEnabled && weatherCity == "".
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -10,8 +10,8 @@ import Quickshell.Io
 QtObject {
     id: ws
 
-    property string state: "loading"          // loading | ok | error
-    readonly property bool ok: state === "ok"
+    property string state: "loading"          // loading | ok | error | disabled
+    readonly property bool ok: enabled && state === "ok"
     property real tempC: 0
     property real feelsC: 0
     property int humidity: 0
@@ -30,6 +30,7 @@ QtObject {
     property bool ready: false
 
     // Shared preferences from bar-state.json
+    property bool enabled: true
     property bool useF: false
     property string city: ""
 
@@ -98,6 +99,8 @@ QtObject {
     function readBarPrefs() {
         try {
             const j = JSON.parse(barFile.text())
+            const nextEnabled = j.weatherEnabled !== false
+            enabled = nextEnabled
             if (typeof j.weatherF === "boolean") useF = j.weatherF
             if (typeof j.weatherCity === "string") {
                 const next = j.weatherCity.trim()
@@ -105,6 +108,12 @@ QtObject {
                     city = next
                     haveGeo = false
                 }
+            }
+            if (!enabled) {
+                state = "disabled"
+            } else if (state === "disabled") {
+                state = "loading"
+                readCache()
             }
         } catch (e) {}
     }
@@ -172,6 +181,7 @@ QtObject {
     }
 
     function refresh() {
+        if (!enabled) { state = "disabled"; return }
         if (geoProc.running || wxProc.running) return
         if (geoCity !== city) haveGeo = false
         if (haveGeo) wxProc.running = true
@@ -180,6 +190,7 @@ QtObject {
 
     function maybeRefresh(maxAgeMs) {
         if (!ready) return
+        if (!enabled) { state = "disabled"; return }
         const ttl = (maxAgeMs === undefined) ? 600000 : maxAgeMs
         if (geoCity !== city) haveGeo = false
         const fresh = ok && geoCity === city && hourly.length > 0 && (Date.now() - fetchedAt) < ttl
@@ -188,9 +199,10 @@ QtObject {
 
     Component.onCompleted: {
         readBarPrefs()
-        readCache()
+        if (enabled) readCache()
+        else state = "disabled"
         ready = true
-        maybeRefresh(600000)
+        if (enabled) maybeRefresh(600000)
     }
 
     property FileView barFile: FileView {
@@ -213,17 +225,20 @@ QtObject {
 
     property Process geoProc: Process {
         command: ws.city === ""
-            ? ["curl", "-sf", "-m", "10", "http://ip-api.com/json/?fields=status,city,regionName,lat,lon"]
+            ? ["curl", "-sf", "-m", "10", "https://ipwho.is/?fields=success,city,region,latitude,longitude"]
             : ["curl", "-sf", "-m", "10",
                "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(ws.city)]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!ws.enabled) return
                 try {
                     const j = JSON.parse(text)
+                    if (ws.city === "" && j.success === false) throw new Error("ipwho failed")
                     const r = ws.city === "" ? j : j.results[0]
-                    ws.lat = r.lat ?? r.latitude
-                    ws.lon = r.lon ?? r.longitude
-                    ws.loc = ws.city === "" ? (r.city || r.regionName || "") : (r.name || ws.city)
+                    ws.lat = Number(r.latitude ?? r.lat)
+                    ws.lon = Number(r.longitude ?? r.lon)
+                    if (isNaN(ws.lat) || isNaN(ws.lon)) throw new Error("invalid coords")
+                    ws.loc = ws.city === "" ? (r.city || r.region || "") : (r.name || ws.city)
                     ws.geoCity = ws.city
                     ws.haveGeo = true
                     ws.wxProc.running = true
@@ -242,6 +257,7 @@ QtObject {
                   + "&forecast_days=2&timezone=auto"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!ws.enabled) return
                 try {
                     ws.applyForecast(JSON.parse(text))
                     ws.saveCache()

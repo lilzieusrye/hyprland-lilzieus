@@ -541,7 +541,9 @@ Item {
                     visible: !cw.wxOk
                     sz: 11
                     color: Theme.textDim
-                    text: cw.wxState === "error" ? "Weather unavailable" : "Loading weather…"
+                    text: cw.wxState === "disabled"
+                        ? "Weather lookup disabled in Settings"
+                        : (cw.wxState === "error" ? "Weather unavailable" : "Loading weather…")
                 }
 
                 Column {

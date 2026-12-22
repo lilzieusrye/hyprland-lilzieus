@@ -148,6 +148,24 @@ if [[ "$json_ok" -eq 1 ]]; then
     ok "JSON config & manifest files valid"
 fi
 
+# Transaction journal & manifest status check
+TX_FILE="$HOME/.local/state/lilzieus/install-transaction.json"
+if [[ -f "$TX_FILE" ]]; then
+    tx_st="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status",""))' "$TX_FILE" 2>/dev/null || echo "invalid")"
+    if [[ "$tx_st" == "installing" || "$tx_st" == "failed" ]]; then
+        fail "interrupted installation transaction ($TX_FILE, status=$tx_st) — run ./uninstall.sh --recover"
+    fi
+fi
+MANIFEST_FILE="$HOME/.local/state/lilzieus/install-manifest.json"
+if [[ -f "$MANIFEST_FILE" ]]; then
+    m_st="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("status","installed") if int(d.get("schema_version",0))>=3 else "installed")' "$MANIFEST_FILE" 2>/dev/null || echo "invalid")"
+    if [[ "$m_st" == "installed" ]]; then
+        ok "install manifest state (status=installed)"
+    else
+        fail "install manifest status unexpected: $m_st"
+    fi
+fi
+
 # GDM Wayland desktop entry
 DESKTOP_FILE="$SESSION_DIR/hyprland-lilzieus.desktop"
 if [[ -f "$DESKTOP_FILE" ]]; then

@@ -297,19 +297,55 @@ for root, dirs, fns in os.walk(stage):
         if fp.is_file() and not fp.is_symlink():
             files[fp.relative_to(stage).as_posix()] = sha256_file(fp)
 
+def read_os_release():
+    info = {}
+    p = Path("/etc/os-release")
+    if p.is_file():
+        for line in p.read_text(errors="replace").splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                if k in ("ID", "VERSION_ID", "VERSION_CODENAME", "PRETTY_NAME"):
+                    info[k] = v.strip().strip('"')
+    return info
+
+def read_build_packages():
+    pkgs = {}
+    try:
+        out = subprocess.check_output(
+            ["dpkg-query", "-W", "-f=${Package}\t${Version}\n"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        prefixes = ("gcc", "g++", "cmake", "meson", "ninja-build", "rustc", "cargo",
+                    "patchelf", "wayland-protocols", "qt6-", "libqt6", "libwayland",
+                    "libdrm", "libgbm", "libmpv", "libpipewire", "libpam", "libjemalloc",
+                    "libxkbcommon", "libinput", "libseat", "libdisplay-info")
+        for line in out.splitlines():
+            if "\t" not in line:
+                continue
+            name, ver = line.split("\t", 1)
+            if name.endswith("-dev") or name.startswith(prefixes):
+                pkgs[name] = ver
+    except Exception:
+        pass
+    return dict(sorted(pkgs.items()))
+
 manifest = {
     "archive": archive_name,
     "archive_sha256": sha256_file(out_dir / archive_name),
     "source_date_epoch": int(os.environ.get("SOURCE_DATE_EPOCH", "0")),
     "arch": platform.machine(),
+    "os_release": read_os_release(),
     "toolchains": {
         "gcc": cmd_first_line(["gcc", "--version"]),
         "g++": cmd_first_line(["g++", "--version"]),
         "cmake": cmd_first_line(["cmake", "--version"]),
         "meson": cmd_first_line(["meson", "--version"]),
+        "ninja": cmd_first_line(["ninja", "--version"]),
         "rustc": cmd_first_line(["rustc", "--version"]),
         "cargo": cmd_first_line(["cargo", "--version"]),
     },
+    "build_env_packages": read_build_packages(),
     "pins": pins,
     "staged_files_sha256": files,
 }

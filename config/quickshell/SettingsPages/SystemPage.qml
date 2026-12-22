@@ -56,6 +56,7 @@ Item {
     property var sidepanelObj: ({})
     property bool onlineLyrics: true
     property var barObj: ({})
+    property bool onlineWeather: true
     property string weatherCity: ""
     property bool citySavedFlash: false
 
@@ -65,6 +66,14 @@ Item {
         obj.onlineLyrics = on
         page.sidepanelObj = obj
         sidepanelStateFile.setText(JSON.stringify(obj))
+    }
+
+    function setOnlineWeather(on) {
+        page.onlineWeather = on
+        const obj = Object.assign({}, page.barObj)
+        obj.weatherEnabled = on
+        page.barObj = obj
+        barStateFile.setText(JSON.stringify(obj, null, 2))
     }
 
     function saveWeatherCity(city) {
@@ -113,6 +122,7 @@ Item {
                 const s = JSON.parse(text())
                 if (s && typeof s === "object") {
                     page.barObj = s
+                    page.onlineWeather = s.weatherEnabled !== false
                     if (typeof s.weatherCity === "string") {
                         page.weatherCity = s.weatherCity
                         if (!cityInput.activeFocus) cityInput.text = s.weatherCity
@@ -883,10 +893,50 @@ Process {
                         color: Theme.alpha(Theme.text, 0.08)
                     }
 
-                    // Weather City (manual city disables ip-api.com IP lookup)
+                    // Toggle: Online Weather Lookup (Open-Meteo + optional HTTPS ipwho.is)
+                    RowLayout {
+                        width: parent.width
+                        spacing: 14
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                text: "Online Weather Lookup"
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            Text {
+                                text: "Fetches forecast over HTTPS from api.open-meteo.com (disable for 100% offline weather)"
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        SSwitch {
+                            checked: page.onlineWeather
+                            interactive: true
+                            onToggled: v => page.setOnlineWeather(v)
+                        }
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theme.alpha(Theme.text, 0.08)
+                    }
+
+                    // Weather City (manual city disables HTTPS ipwho.is IP lookup)
                     RowLayout {
                         width: parent.width
                         spacing: 10
+                        enabled: page.onlineWeather
+                        opacity: page.onlineWeather ? 1.0 : 0.45
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -900,8 +950,8 @@ Process {
                             }
                             Text {
                                 text: page.weatherCity === ""
-                                    ? "Blank = auto-detect location via ip-api.com · Set a city (e.g. Hanoi) to query Open-Meteo directly"
-                                    : ("Manual city active (" + page.weatherCity + ") · ip-api.com IP lookup disabled")
+                                    ? "Blank = auto-detect location over HTTPS via ipwho.is · Set a city (e.g. Hanoi) to query Open-Meteo directly"
+                                    : ("Manual city active (" + page.weatherCity + ") · IP geolocation disabled")
                                 color: Theme.textDim
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 10

@@ -182,9 +182,18 @@ if '"Trusted"' in bt_py or "'Trusted'" in bt_py:
 uninst = (root / "uninstall.sh").read_text()
 if re.search(r'^\s*(source|\.)\s+["\']?\$MANIFEST', uninst, re.M):
     print("uninstall.sh still sources manifest via bash!", file=sys.stderr); sys.exit(1)
+
+inst = (root / "install.sh").read_text()
+for sig in ("ERR", "INT", "TERM"):
+    if not re.search(rf"trap\s+.*?\b{sig}\b", inst):
+        print(f"install.sh missing rollback trap for {sig}!", file=sys.stderr); sys.exit(1)
+
+wx_qml = (root / "config/quickshell/WeatherState.qml").read_text()
+if "http://" in wx_qml:
+    print("WeatherState.qml still uses plaintext http:// endpoint!", file=sys.stderr); sys.exit(1)
 PYEOF
 then
-    pass "security invariants verified (Lock IPC, bt-agent, pure-data uninstall manifest)"
+    pass "security invariants verified (Lock IPC, bt-agent, pure-data manifest, ERR/INT/TERM traps, HTTPS weather)"
 else
     fail "security invariant check failed"
 fi
