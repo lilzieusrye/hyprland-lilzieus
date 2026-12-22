@@ -527,8 +527,8 @@ Item {
                             }
 
                             Rectangle {
-                                height: 20
-                                width: engTxt.implicitWidth + 12
+                                Layout.preferredHeight: 20
+                                Layout.preferredWidth: engTxt.implicitWidth + 14
                                 radius: 2
                                 color: Theme.alpha(Theme.accentSolid, 0.14)
                                 border.width: 1
