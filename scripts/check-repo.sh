@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# Unified quality-gate script for hyprland-lilzieus (run locally and in GitHub Actions CI).
+set -euo pipefail
+
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+REQUIRE_SHELLCHECK="${REQUIRE_SHELLCHECK:-0}"
+FAILS=0
+
+pass() { printf '  [PASS] %s\n' "$1"; }
+warn() { printf '  [WARN] %s\n' "$1"; }
+fail() { printf '  [FAIL] %s\n' "$1" >&2; FAILS=$((FAILS + 1)); }
+
+echo "==> [1/9] Bash syntax check (bash -n)..."
+SH_FILES=()
+while IFS= read -r -d '' f; do
+    SH_FILES+=("$f")
+done < <(find "$REPO_ROOT" \
+    -not -path "$REPO_ROOT/.git/*" \
+    -type f \( -name '*.sh' -o -path "$REPO_ROOT/bin/*" \) -print0 | sort -z)
+
+bash_bad=0
+for f in "${SH_FILES[@]}"; do
+    # Skip non-shell files under bin/ if any
+    if head -n1 "$f" | grep -qE '^#!.*(ba)?sh'; then
+        if ! bash -n "$f"; then
+            fail "bash -n failed: ${f#"$REPO_ROOT"/}"
+            bash_bad=1
+        fi
+    fi
+done
+[[ "$bash_bad" -eq 0 ]] && pass "bash -n passed on ${#SH_FILES[@]} shell scripts"
+
+echo "==> [2/9] ShellCheck static analysis..."
+if command -v shellcheck >/dev/null 2>&1; then
+    sc_targets=()
+    for f in "${SH_FILES[@]}"; do
+        if head -n1 "$f" | grep -qE '^#!.*(ba)?sh'; then
+            sc_targets+=("$f")
+        fi
+    done
+    # Check installer, uninstaller, build, doctor, CI scripts strictly at warning level
+    if shellcheck -S warning \
+        "$REPO_ROOT/install.sh" \
+        "$REPO_ROOT/uninstall.sh" \
+        "$REPO_ROOT/scripts/build-binaries.sh" \
+        "$REPO_ROOT/scripts/doctor.sh" \
+        "$REPO_ROOT/scripts/check-repo.sh" \
+        "$REPO_ROOT/tests/test-install-uninstall.sh" \
+        "$REPO_ROOT/bin/hyprland-0.57.2" \
+        "$REPO_ROOT/config/hypr/scripts/power-lib.sh"; then
+        pass "shellcheck passed on core scripts"
+    else
+        fail "shellcheck reported warnings/errors on core scripts"
+    fi
+    # Check remaining shell scripts at error level
+    if shellcheck -S error "${sc_targets[@]}"; then
+        pass "shellcheck (error level) passed on all ${#sc_targets[@]} scripts"
+    else
+        fail "shellcheck reported errors on repo scripts"
+    fi
+elif [[ "$REQUIRE_SHELLCHECK" -eq 1 ]]; then
+    fail "shellcheck not installed (REQUIRE_SHELLCHECK=1)"
+else
+    warn "shellcheck not installed locally (enforced strictly in GitHub Actions CI)"
+fi
+
+echo "==> [3/9] Python syntax check (ast.parse — no .pyc side effects)..."
+py_bad=0
+py_count=0
+while IFS= read -r -d '' pyf; do
+    py_count=$((py_count + 1))
+    if ! python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], "rb").read(), filename=sys.argv[1])' "$pyf"; then
+        fail "Python syntax error: ${pyf#"$REPO_ROOT"/}"
+        py_bad=1
+    fi
+done < <(find "$REPO_ROOT" -not -path "$REPO_ROOT/.git/*" -type f -name '*.py' -print0 | sort -z)
+[[ "$py_bad" -eq 0 ]] && pass "Python syntax check passed on ${py_count} files"
+
+echo "==> [4/9] JSON validation..."
+json_bad=0
+json_count=0
+while IFS= read -r -d '' jf; do
+    # Skip matugen/theme templates containing {{ placeholders
+    if [[ "$jf" == *"/templates/"* ]]; then
+        continue
+    fi
+    json_count=$((json_count + 1))
+    if ! python3 -m json.tool "$jf" >/dev/null 2>&1; then
+        fail "invalid JSON: ${jf#"$REPO_ROOT"/}"
+        json_bad=1
+    fi
+done < <(find "$REPO_ROOT" -not -path "$REPO_ROOT/.git/*" -type f -name '*.json' -print0 | sort -z)
+[[ "$json_bad" -eq 0 ]] && pass "valid JSON on ${json_count} files"
+
+echo "==> [5/9] Hardcoded /home/lilzieus path leak check..."
+if grep -rnI --exclude-dir=__pycache__ "/home/lilzieus" \
+    "$REPO_ROOT/install.sh" \
+    "$REPO_ROOT/uninstall.sh" \
+    "$REPO_ROOT/bin" \
+    "$REPO_ROOT/config" \
+    "$REPO_ROOT/session" \
+    "$REPO_ROOT/wayland-sessions" \
+    "$REPO_ROOT/scripts/build-binaries.sh" \
+    "$REPO_ROOT/scripts/doctor.sh" 2>/dev/null; then
+    fail "found hardcoded /home/lilzieus path in shippable files"
+else
+    pass "zero /home/lilzieus leaks in shippable files"
+fi
+
+echo "==> [6/9] 3-way Keybind default sync check..."
+if python3 - "$REPO_ROOT" <<'PYEOF'
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+kb_lua = (root / "config/hypr/keybinds.lua").read_text()
+binds_lua = (root / "config/quickshell/state/binds.lua").read_text()
+kb_qml = (root / "config/quickshell/SettingsPages/KeybindsPage.qml").read_text()
+
+keys = [
+    "terminal", "scratch_kitty", "scratch_editor", "launcher", "overview",
+    "sidepanel", "lock", "power", "settings", "wallpapers", "colorpicker",
+    "todo", "bar", "clipboard", "browser", "files", "display", "layout",
+    "shot", "shot_area", "game_passthrough",
+]
+
+def parse_lua(text, pattern):
+    return {m.group(1): m.group(2) for m in re.finditer(pattern, text, re.MULTILINE)}
+
+a = parse_lua(kb_lua, r'^\s*local\s+(\w+)_key\s*=\s*"([^"]+)"')
+b = parse_lua(binds_lua, r'^\s*kb_(\w+)\s*=\s*"([^"]+)"')
+c = parse_lua(kb_qml, r'id:\s*"(\w+)"[^}\n]*?def:\s*"([^"]+)"')
+
+mismatches = []
+for k in keys:
+    va, vb, vc = a.get(k), b.get(k), c.get(k)
+    if not (va and vb and vc and va == vb == vc):
+        mismatches.append(f"{k}: keybinds.lua={va!r}, state/binds.lua={vb!r}, KeybindsPage.qml={vc!r}")
+
+if mismatches:
+    print("Keybind default drift detected:", file=sys.stderr)
+    for m in mismatches:
+        print("  " + m, file=sys.stderr)
+    sys.exit(1)
+PYEOF
+then
+    pass "3-way keybind defaults match 100% (keybinds.lua == state/binds.lua == KeybindsPage.qml)"
+else
+    fail "keybind default mismatch across Lua/QML files"
+fi
+
+echo "==> [7/9] Build reproducibility pin & --locked verification..."
+if bash "$REPO_ROOT/scripts/build-binaries.sh" --check-pins >/dev/null; then
+    pass "all 16 upstream repos have valid 40-char commit SHAs in scripts/versions.env"
+else
+    fail "invalid or missing upstream commit SHA pins"
+fi
+if grep -q "cargo build .*--locked" "$REPO_ROOT/scripts/build-binaries.sh" \
+   && ! grep -E "cargo build " "$REPO_ROOT/scripts/build-binaries.sh" | grep -vq -- "--locked"; then
+    pass "all cargo builds in scripts/build-binaries.sh enforce --locked"
+else
+    fail "cargo build without --locked found in scripts/build-binaries.sh"
+fi
+
+echo "==> [8/9] Security invariants (Lock IPC, bt-agent, uninstall manifest)..."
+if python3 - "$REPO_ROOT" <<'PYEOF'
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+lock_qml = (root / "config/quickshell/Lock.qml").read_text()
+m = re.search(r'IpcHandler\s*\{[^}]*target:\s*"lock"[^}]*\}', lock_qml, re.S)
+if not m:
+    print("Missing Lock IpcHandler", file=sys.stderr); sys.exit(1)
+if re.search(r'\bfunction\s+(unlock|toggle)\s*\(', m.group(0)):
+    print("Lock IpcHandler exposes unlock/toggle!", file=sys.stderr); sys.exit(1)
+
+bt_py = (root / "config/lilzieus/bin/bt-agent.py").read_text()
+if '"Trusted"' in bt_py or "'Trusted'" in bt_py:
+    print("bt-agent.py still sets Trusted automatically!", file=sys.stderr); sys.exit(1)
+
+uninst = (root / "uninstall.sh").read_text()
+if re.search(r'^\s*(source|\.)\s+["\']?\$MANIFEST', uninst, re.M):
+    print("uninstall.sh still sources manifest via bash!", file=sys.stderr); sys.exit(1)
+PYEOF
+then
+    pass "security invariants verified (Lock IPC, bt-agent, pure-data uninstall manifest)"
+else
+    fail "security invariant check failed"
+fi
+
+echo "==> [9/9] Install/Uninstall/Rollback integration test suite..."
+if bash "$REPO_ROOT/tests/test-install-uninstall.sh"; then
+    pass "integration tests passed"
+else
+    fail "integration tests failed"
+fi
+
+echo ""
+if [[ "$FAILS" -eq 0 ]]; then
+    echo "==> ALL CHECKS PASSED!"
+    exit 0
+else
+    echo "==> FAILED: ${FAILS} check(s) failed." >&2
+    exit 1
+fi

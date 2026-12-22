@@ -99,60 +99,6 @@ Item {
         }
     }
 
-    component ToggleRow: Rectangle {
-        id: rowRoot
-        property string title: ""
-        property string desc: ""
-        property bool checked: false
-        signal toggled(bool nextVal)
-
-        width: contentCol.width
-        height: 60
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.72)
-        border.width: 1
-        border.color: rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.16) : Theme.alpha(Theme.text, 0.08)
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
-            spacing: 14
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Text {
-                    text: rowRoot.title
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: true
-                }
-                Text {
-                    text: rowRoot.desc
-                    color: Theme.textDim
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-            }
-
-            SSwitch {
-                checked: rowRoot.checked
-            }
-        }
-
-        MouseArea {
-            id: rowMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: rowRoot.toggled(!rowRoot.checked)
-        }
-    }
-
     Flickable {
         anchors.fill: parent
         contentWidth: width
@@ -171,23 +117,21 @@ Item {
             }
 
             // ---- Dock controls ----
-            Text {
+            SSectionTitle {
                 text: "NOTCH DOCK"
-                color: Theme.textFaint
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                font.bold: true
                 topPadding: 2
             }
 
-            ToggleRow {
+            SToggleRow {
+                width: contentCol.width
                 title: "Enable Bottom Dock"
                 desc: "Show the centered notch dock with launcher button and running app indicators"
                 checked: page.dockEnabled
                 onToggled: v => { page.dockEnabled = v; page.saveConfig() }
             }
 
-            ToggleRow {
+            SToggleRow {
+                width: contentCol.width
                 title: "Always Auto-Hide"
                 desc: "Keep dock tucked away and slide up smoothly when hovering the bottom-center edge"
                 checked: page.autoHide
@@ -195,16 +139,13 @@ Item {
             }
 
             // ---- Audio Wave controls ----
-            Text {
+            SSectionTitle {
                 text: "STEREO AUDIO WAVE"
-                color: Theme.textFaint
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                font.bold: true
                 topPadding: 10
             }
 
-            ToggleRow {
+            SToggleRow {
+                width: contentCol.width
                 title: "Enable Audio Visualizer"
                 desc: "Edge-to-edge stereo cava spectrum bars synced to theme accent (0% idle CPU)"
                 checked: page.waveEnabled
@@ -291,7 +232,8 @@ Item {
                 }
             }
 
-            ToggleRow {
+            SToggleRow {
+                width: contentCol.width
                 title: "Render Wave Above Windows"
                 desc: "OFF = sits behind windows on wallpaper (recommended); ON = stays above normal windows"
                 checked: page.waveOnTop
@@ -336,12 +278,8 @@ Item {
             }
 
             // ---- Pinned Apps reorder/remove ----
-            Text {
+            SSectionTitle {
                 text: "PINNED APPS (" + page.pinnedIds.length + ")"
-                color: Theme.textFaint
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                font.bold: true
                 topPadding: 10
             }
             Text {

@@ -421,134 +421,20 @@ Scope {
     Component.onCompleted: refreshKb()
 
     // ======================================================================
-    // weather (Open-Meteo). City + unit come from bar-state.json like the side
-    // panel; its cache gives an instant first paint. Refreshed when you lock.
+    // weather (delegated to shared WeatherState.qml singleton)
     // ======================================================================
-    property bool wxOk: false
-    property real wxTemp: 0
-    property int wxCode: 0
-    property bool wxDay: true
-    property string wxLoc: ""
-    property real wxLat: 0
-    property real wxLon: 0
-    property bool wxHaveGeo: false
-    property string wxGeoCity: ""
-    property real wxAt: 0
-    property bool wxF: false
-    property string wxCity: ""
+    readonly property bool wxOk: WeatherState.ok
+    readonly property int wxCode: WeatherState.code
+    readonly property bool wxDay: WeatherState.isDay
 
-    readonly property var wxNames: ({
-        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-        45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-        56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
-        66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow",
-        77: "Snow grains", 80: "Rain showers", 81: "Rain showers", 82: "Heavy showers",
-        85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
-    })
-    function wxCond(c, day) {
-        if (c === 0) return day ? "Sunny" : "Clear"
-        if (c === 1) return day ? "Mostly sunny" : "Mostly clear"
-        if (c === 3) return "Cloudy"
-        return wxNames[c] ?? ""
-    }
-    function wxGlyph(c, day) {
-        if (c === 0 || c === 1) return day ? "󰖙" : "󰖔"
-        if (c === 2) return day ? "󰖕" : "󰼱"
-        if (c === 3) return "󰖐"
-        if (c === 45 || c === 48) return "󰖑"
-        if (c >= 95) return "󰙾"
-        if (c === 56 || c === 57 || c === 66 || c === 67) return "󰙿"
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "󰖘"
-        if (c === 65 || c === 82) return "󰖖"
-        return "󰖗"
-    }
+    function wxGlyph(c, day) { return WeatherState.nerdGlyphFor(c, day) }
     readonly property string wxLine: {
-        let out = Math.round(wxF ? wxTemp * 9 / 5 + 32 : wxTemp) + "°"
-        if (cfg.showWeatherCond) out += "  " + wxCond(wxCode, wxDay)
-        if (cfg.showWeatherCity && wxLoc !== "") out += "  ·  " + wxLoc
+        let out = WeatherState.fmtTemp(WeatherState.tempC)
+        if (cfg.showWeatherCond) out += "  " + WeatherState.condText
+        if (cfg.showWeatherCity && WeatherState.loc !== "") out += "  ·  " + WeatherState.loc
         return out
     }
-
-    function refreshWeather() {
-        if (geoProc.running || wxProc.running) return
-        if (wxGeoCity !== wxCity) wxHaveGeo = false
-        const fresh = wxOk && wxGeoCity === wxCity && Date.now() - wxAt < 600000
-        if (fresh) return
-        if (wxHaveGeo) wxProc.running = true
-        else geoProc.running = true
-    }
-
-    FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/state/bar-state.json"
-        printErrors: false
-        onLoaded: {
-            try {
-                const j = JSON.parse(text())
-                if (typeof j.weatherF === "boolean") root.wxF = j.weatherF
-                if (typeof j.weatherCity === "string") root.wxCity = j.weatherCity
-            } catch (e) {}
-        }
-    }
-    FileView {
-        path: Quickshell.env("HOME") + "/.cache/lilzieus/weather-panel.json"
-        printErrors: false
-        onLoaded: {
-            try {
-                const o = JSON.parse(text())
-                if (!o || typeof o.at !== "number" || Date.now() - o.at > 6 * 3600 * 1000) return
-                if (root.wxOk) return
-                root.wxAt = o.at
-                root.wxGeoCity = String(o.city ?? "")
-                root.wxHaveGeo = typeof o.lat === "number" && typeof o.lon === "number"
-                root.wxLat = o.lat ?? 0
-                root.wxLon = o.lon ?? 0
-                root.wxLoc = String(o.loc ?? "")
-                root.wxTemp = o.tempC
-                root.wxCode = o.code
-                root.wxDay = o.isDay === true
-                root.wxOk = true
-            } catch (e) {}
-        }
-    }
-    Process {
-        id: geoProc
-        command: root.wxCity === ""
-            ? ["curl", "-sf", "-m", "10", "http://ip-api.com/json/?fields=status,city,regionName,lat,lon"]
-            : ["curl", "-sf", "-m", "10",
-               "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(root.wxCity)]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const j = JSON.parse(text)
-                    const r = root.wxCity === "" ? j : j.results[0]
-                    root.wxLat = r.lat ?? r.latitude
-                    root.wxLon = r.lon ?? r.longitude
-                    root.wxLoc = root.wxCity === "" ? (r.city || r.regionName || "") : (r.name || root.wxCity)
-                    root.wxGeoCity = root.wxCity
-                    root.wxHaveGeo = true
-                    wxProc.running = true
-                } catch (e) {}
-            }
-        }
-    }
-    Process {
-        id: wxProc
-        command: ["curl", "-sf", "-m", "15",
-                  "https://api.open-meteo.com/v1/forecast?latitude=" + root.wxLat + "&longitude=" + root.wxLon
-                  + "&current=temperature_2m,weather_code,is_day&timezone=auto"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const c = JSON.parse(text).current
-                    root.wxTemp = c.temperature_2m
-                    root.wxCode = c.weather_code
-                    root.wxDay = c.is_day === 1
-                    root.wxAt = Date.now()
-                    root.wxOk = true
-                } catch (e) {}
-            }
-        }
-    }
+    function refreshWeather() { WeatherState.maybeRefresh(600000) }
 
     // ======================================================================
     // lock / preview lifecycle

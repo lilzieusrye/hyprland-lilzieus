@@ -61,198 +61,36 @@ Item {
         return reminders.filter(r => r.ts >= dayTs && r.ts < e).sort((a, b) => a.ts - b.ts)
     }
 
-    // ───────────────────────── weather state ─────────────────────────
-    property string wxState: "loading"        // loading | ok | error
-    readonly property bool wxOk: wxState === "ok"
-    property real tempC: 0
-    property real feelsC: 0
-    property int humidity: 0
-    property real windKmh: 0
-    property int rainPct: 0
-    property int code: 0
-    property bool isDay: true
-    property var hourly: []                   // [{ h, t, code, day }] (8 entries, 2 hours apart, first = current hour)
-    property real lat: 0
-    property real lon: 0
-    property string loc: ""
-    property bool haveGeo: false
-    property string geoCity: ""               // the weatherCity the stored lat/lon belong to
-    property real fetchedAt: 0
-    property bool ready: false
+    // ───────────────────────── weather state (shared WeatherState singleton) ─────────────────────────
+    readonly property string wxState: WeatherState.state
+    readonly property bool wxOk: WeatherState.ok
+    readonly property real tempC: WeatherState.tempC
+    readonly property real feelsC: WeatherState.feelsC
+    readonly property int humidity: WeatherState.humidity
+    readonly property real windKmh: WeatherState.windKmh
+    readonly property int rainPct: WeatherState.rainPct
+    readonly property int code: WeatherState.code
+    readonly property bool isDay: WeatherState.isDay
+    readonly property var hourly: WeatherState.hourly
+    readonly property string loc: WeatherState.loc
+    readonly property bool useF: WeatherState.useF
+    readonly property string city: WeatherState.city
+    readonly property string condText: WeatherState.condText
+    readonly property string windText: WeatherState.windText
 
-    // from bar-state.json (same settings as the bar's weather module)
-    property bool useF: false
-    property string city: ""
-
-    readonly property var wxNames: ({
-        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-        45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-        56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
-        66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow",
-        77: "Snow grains", 80: "Rain showers", 81: "Rain showers", 82: "Heavy showers",
-        85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
-    })
-    readonly property string condText: {
-    if (code === 0) return isDay ? "Sunny" : "Clear"
-    if (code === 1) return isDay ? "Mostly sunny" : "Mostly clear"
-    if (code === 3) return "Cloudy"
-    return wxNames[code] ?? ""
-}
-    readonly property string windText: Math.round(useF ? windKmh * 0.621371 : windKmh) + (useF ? " mph" : " km/h")
-
-    function glyphFor(c, day) {
-        if (c === 0 || c === 1) return day ? "clear_day" : "clear_night"
-        if (c === 2) return day ? "partly_cloudy_day" : "partly_cloudy_night"
-        if (c === 3) return "cloud"
-        if (c === 45 || c === 48) return "foggy"
-        if (c >= 95) return "thunderstorm"
-        if (c === 56 || c === 57 || c === 66 || c === 67) return "weather_snowy"
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "weather_snowy"
-        return "rainy"
-    }
-    function fmtT(c) { return Math.round(useF ? c * 9 / 5 + 32 : c) + "°" }
+    function glyphFor(c, day) { return WeatherState.glyphFor(c, day) }
+    function fmtT(c) { return WeatherState.fmtTemp(c) }
     function hourLabel(h) {
         return clock24 ? pad2(h) : ((h % 12 || 12) + (h >= 12 ? "p" : "a"))
     }
-
-    function readBar() {
-        try {
-            const j = JSON.parse(barFile.text())
-            if (typeof j.weatherF === "boolean") useF = j.weatherF
-            if (typeof j.weatherCity === "string") city = j.weatherCity
-        } catch (e) {}
-    }
-    function readCache() {
-        try {
-            const o = JSON.parse(cacheFile.text())
-            if (!o || typeof o.at !== "number" || !Array.isArray(o.hourly) || o.hourly.length === 0) return
-            if (Date.now() - o.at > 6 * 3600 * 1000) return
-            fetchedAt = o.at
-            geoCity = String(o.city ?? "")
-            haveGeo = typeof o.lat === "number" && typeof o.lon === "number"
-            lat = o.lat ?? 0
-            lon = o.lon ?? 0
-            loc = String(o.loc ?? "")
-            tempC = o.tempC
-            feelsC = o.feelsC
-            humidity = o.humidity
-            windKmh = o.windKmh
-            rainPct = o.rainPct
-            code = o.code
-            isDay = o.isDay === true
-            hourly = o.hourly
-            wxState = "ok"
-        } catch (e) {}
-    }
-    function saveCache() {
-        try {
-            cacheFile.setText(JSON.stringify({
-                at: fetchedAt, city: geoCity, lat: lat, lon: lon, loc: loc,
-                tempC: tempC, feelsC: feelsC, humidity: humidity, windKmh: windKmh,
-                rainPct: rainPct, code: code, isDay: isDay, hourly: hourly
-            }))
-        } catch (e) {}
-    }
-    function applyForecast(j) {
-        const c = j.current, h = j.hourly
-        const key = String(c.time).slice(0, 13)
-        let i0 = 0
-        for (let i = 0; i < h.time.length; i++) {
-            if (String(h.time[i]).slice(0, 13) >= key) { i0 = i; break }
-        }
-        const out = []
-        for (let i = i0; i < h.time.length && out.length < 8; i += 2)
-            out.push({
-                h: parseInt(String(h.time[i]).slice(11, 13)),
-                t: h.temperature_2m[i],
-                code: h.weather_code[i],
-                day: h.is_day[i] === 1
-            })
-        tempC = c.temperature_2m
-        feelsC = c.apparent_temperature
-        humidity = Math.round(c.relative_humidity_2m)
-        windKmh = c.wind_speed_10m
-        code = c.weather_code
-        isDay = c.is_day === 1
-        rainPct = Math.round(h.precipitation_probability[i0] ?? 0)
-        hourly = out
-        fetchedAt = Date.now()
-        wxState = "ok"
-    }
-    function fetchForecast() { if (!wxProc.running) wxProc.running = true }
-    function refresh() {
-        if (geoProc.running || wxProc.running) return
-        if (haveGeo) fetchForecast()
-        else geoProc.running = true
-    }
-    // refreshes only while the panel is open and the data is older than 10 minutes
+    function refresh() { WeatherState.refresh() }
     function maybeRefresh() {
-        if (!ready || !active) return
-        if (geoCity !== city) haveGeo = false
-        const fresh = wxOk && geoCity === city && Date.now() - fetchedAt < 600000
-        if (!fresh) refresh()
+        if (active) WeatherState.maybeRefresh(600000)
     }
 
     onActiveChanged: if (active) maybeRefresh()
-    Component.onCompleted: { readBar(); readCache(); ready = true; maybeRefresh() }
+    Component.onCompleted: maybeRefresh()
 
-    FileView {
-        id: barFile
-        path: Quickshell.env("HOME") + "/.config/quickshell/state/bar-state.json"
-        blockLoading: true
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: { cw.readBar(); cw.maybeRefresh() }
-    }
-    FileView {
-        id: cacheFile
-        path: Quickshell.env("HOME") + "/.cache/lilzieus/weather-panel.json"
-        blockLoading: true
-        printErrors: false
-    }
-
-    Process {
-        id: geoProc
-        command: cw.city === ""
-            ? ["curl", "-sf", "-m", "10", "http://ip-api.com/json/?fields=status,city,regionName,lat,lon"]
-            : ["curl", "-sf", "-m", "10",
-               "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(cw.city)]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const j = JSON.parse(text)
-                    const r = cw.city === "" ? j : j.results[0]
-                    cw.lat = r.lat ?? r.latitude
-                    cw.lon = r.lon ?? r.longitude
-                    cw.loc = cw.city === "" ? (r.city || r.regionName || "") : (r.name || cw.city)
-                    cw.geoCity = cw.city
-                    cw.haveGeo = true
-                    cw.fetchForecast()
-                } catch (e) {
-                    if (!cw.wxOk) cw.wxState = "error"
-                }
-            }
-        }
-    }
-    Process {
-        id: wxProc
-        command: ["curl", "-sf", "-m", "15",
-                  "https://api.open-meteo.com/v1/forecast?latitude=" + cw.lat + "&longitude=" + cw.lon
-                  + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
-                  + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
-                  + "&forecast_days=2&timezone=auto"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    cw.applyForecast(JSON.parse(text))
-                    cw.saveCache()
-                } catch (e) {
-                    if (!cw.wxOk) cw.wxState = "error"
-                }
-            }
-        }
-    }
     Timer { interval: 600000; repeat: true; running: cw.active; onTriggered: cw.maybeRefresh() }
 
     // ───────────────────────── scroll = switch view ─────────────────────────

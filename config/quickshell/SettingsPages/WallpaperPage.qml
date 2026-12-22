@@ -309,15 +309,9 @@ Item {
         }
     }
 
-    // ---- Shared sci-fi subcomponents ----
-    component SectionLabel: Text {
-        color: Theme.textFaint
-        font.family: Theme.monoFont
-        font.pixelSize: 10
-        font.bold: true
-        font.letterSpacing: 1.0
-        topPadding: 4
-    }
+    // ---- Page-specific action chip (shared SSectionTitle & SToggleRow come from SettingsPages/) ----
+    component SectionLabel: SSectionTitle { topPadding: 4 }
+    component ToggleRow: SToggleRow { width: contentCol.width }
 
     component ActionChip: Rectangle {
         id: ac
@@ -368,60 +362,6 @@ Item {
             enabled: !ac.busy
             cursorShape: Qt.PointingHandCursor
             onClicked: ac.clicked()
-        }
-    }
-
-    component ToggleRow: Rectangle {
-        id: tr
-        property string title: ""
-        property string desc: ""
-        property bool checked: false
-        signal toggled(bool nextVal)
-
-        width: contentCol.width
-        height: 60
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.72)
-        border.width: 1
-        border.color: trMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.35) : Theme.alpha(Theme.text, 0.08)
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
-            spacing: 14
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Text {
-                    text: tr.title
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: true
-                }
-                Text {
-                    text: tr.desc
-                    color: Theme.textDim
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-            }
-
-            SSwitch {
-                checked: tr.checked
-            }
-        }
-
-        MouseArea {
-            id: trMa
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: tr.toggled(!tr.checked)
         }
     }
 

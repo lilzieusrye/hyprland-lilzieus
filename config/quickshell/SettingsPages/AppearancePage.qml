@@ -751,9 +751,8 @@ Item {
         rowSpacing: 10
     }
 
-    component SectionTitle: Text {
-        color: Theme.textFaint
-        font.family: Theme.monoFont; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.4
+    component SectionTitle: SSectionTitle {
+        font.pixelSize: 11; font.letterSpacing: 1.4
     }
 
     component GroupLabel: Text {
@@ -773,26 +772,7 @@ Item {
         color: Theme.alpha(Theme.text, 0.07)
     }
 
-    component Card: Rectangle {
-        id: card
-        readonly property bool isCard: true
-        default property alias contentData: cardColumn.data
-        width: parent.width
-        height: cardColumn.implicitHeight + 32
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
-
-        // Tactical corner bracket pip (top-left)
-        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
-        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
-
-        Column {
-            id: cardColumn
-            x: 16; y: 16
-            width: parent.width - 32
-            spacing: 13
-        }
-    }
+    component Card: SCard {}
 
     component SmallButton: Rectangle {
         id: sb
@@ -846,52 +826,8 @@ Item {
         onClicked: page.jumpTo(target)
     }
 
-    // Crisp card-row toggle with animated pill switch
-    component ToggleRow: Rectangle {
-        id: tg
-        property string label: ""
-        property bool checked: false
-        signal toggled(bool v)
-
-        width: parent.cellWidth ?? parent.width
-        height: 40
-        radius: 3
-        opacity: enabled ? 1.0 : 0.4
-        color: tgMouse.containsMouse ? Theme.alpha(Theme.text, 0.065) : Theme.alpha(Theme.text, 0.03)
-        border.width: 1
-        border.color: tg.checked ? Theme.alpha(Theme.accentSolid, 0.42) : Theme.alpha(Theme.text, 0.075)
-        Behavior on color { ColorAnimation { duration: 110 } }
-        Behavior on border.color { ColorAnimation { duration: 110 } }
-
-        Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 12
-            anchors.right: tgSw.left
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
-            text: tg.label
-            color: tg.checked ? Theme.text : Theme.textDim
-            font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.3
-        }
-
-        SSwitch {
-            id: tgSw
-            anchors.right: parent.right
-            anchors.rightMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-            checked: tg.checked
-        }
-
-        MouseArea {
-            id: tgMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: tg.enabled
-            cursorShape: Qt.PointingHandCursor
-            onClicked: tg.toggled(!tg.checked)
-        }
-    }
+    // Crisp card-row toggle with animated pill switch (shared SToggleRow in compact mode)
+    component ToggleRow: SToggleRow { compact: true }
     component BarSlider: ValueSlider {
         onEditFinished: page.searchFocusReleased()
         onEscapePressed: page.closeRequested()

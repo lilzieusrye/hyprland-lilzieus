@@ -103,35 +103,14 @@ Item {
     // Reusable inline components
     // ------------------------------------------------------------------
 
-    component SectionTitle: Text {
-        color: Theme.textFaint
-        font.family: Theme.monoFont; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2
-    }
+    component SectionTitle: SSectionTitle {}
 
     component GroupLabel: Text {
         color: Theme.textDim
         font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
     }
 
-    component Card: Rectangle {
-        id: card
-        default property alias contentData: cardColumn.data
-        width: parent.width
-        height: cardColumn.implicitHeight + 32
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
-
-        // Tactical corner bracket pip (top-left)
-        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
-        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
-
-        Column {
-            id: cardColumn
-            x: 16; y: 16
-            width: parent.width - 32
-            spacing: 14
-        }
-    }
+    component Card: SCard { spacing: 14 }
 
     // 30x30 mute toggle (speaker / mic icon), turns danger when muted
     component MuteButton: Rectangle {

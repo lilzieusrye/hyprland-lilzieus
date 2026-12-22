@@ -763,44 +763,14 @@ Scope {
     function tempTip(name, v) {
         return name + " temperature: " + (v >= 0 ? v + "°C" : "no sensor detected");
     }
-    property bool wxOk: false; property real wxTempC: 0; property int wxCode: 0; property bool wxDay: true
-    property bool wxHave: false; property real wxLat: 0; property real wxLon: 0
-    property string wxReal: ""
-    readonly property var wxNames: ({
-        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
-        45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-        56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
-        66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow",
-        77: "Snow grains", 80: "Rain showers", 81: "Rain showers", 82: "Heavy showers",
-        85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm"
-    })
-    readonly property string wxDesc: {
-    if (wxCode === 0) return wxDay ? "Sunny" : "Clear"
-    if (wxCode === 1) return wxDay ? "Mostly sunny" : "Mostly clear"
-    if (wxCode === 3) return "Cloudy"
-    return wxNames[wxCode] ?? ""
-}
-    function wxGlyph(c) {
-        if (c === 0 || c === 1) return wxDay ? "\uDB81\uDD99" : "\uDB81\uDD94";
-        if (c === 2) return wxDay ? "\uDB81\uDD95" : "\uDB83\uDF31";
-        if (c === 3) return "\uDB81\uDD90";
-        if (c === 45 || c === 48) return "\uDB81\uDD91";
-        if (c >= 95) return "\uDB81\uDE7E";
-        if (c === 56 || c === 57 || c === 66 || c === 67) return "\uDB81\uDE7F";
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "\uDB81\uDD98";
-        if (c === 65 || c === 82) return "\uDB81\uDD96";
-        return "\uDB81\uDD97";
-    }
-    function wxSym(c) {
-        if (c === 0 || c === 1) return wxDay ? "clear_day" : "clear_night";
-        if (c === 2) return wxDay ? "partly_cloudy_day" : "partly_cloudy_night";
-        if (c === 3) return "cloud";
-        if (c === 45 || c === 48) return "foggy";
-        if (c >= 95) return "thunderstorm";
-        if (c === 56 || c === 57 || c === 66 || c === 67) return "weather_snowy";
-        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "weather_snowy";
-        return "rainy";
-    }
+    // Weather state delegated to shared WeatherState.qml singleton (single HTTP client for Bar, Dynamic Island, Lock)
+    readonly property bool wxOk: WeatherState.ok
+    readonly property real wxTempC: WeatherState.tempC
+    readonly property int wxCode: WeatherState.code
+    readonly property bool wxDay: WeatherState.isDay
+    readonly property string wxDesc: WeatherState.condText
+    function wxGlyph(c) { return WeatherState.nerdGlyphFor(c, wxDay); }
+    function wxSym(c) { return WeatherState.glyphFor(c, wxDay); }
     readonly property string wxTemp: !cfg.weatherNumber ? ""
         : wxOk
         ? Math.round(cfg.weatherF ? wxTempC * 9 / 5 + 32 : wxTempC) + (cfg.weatherSymbol ? "°" : "") : "–"
@@ -809,63 +779,16 @@ Scope {
     function wxDeg(c) { return Math.round(cfg.weatherF ? c * 9 / 5 + 32 : c) + "°" + (cfg.weatherF ? "F" : "C"); }
     readonly property string wxTip: wxOk ? wxDesc + " · " + wxDeg(wxTempC)
                                          : "Weather: unavailable"
-    function fetchWx() {
-        if (!wxProc.running) wxProc.running = true;
-        if (!wxRealProc.running) wxRealProc.running = true;
-    }
-    function refreshWeather() {
-        if (wxHave) fetchWx();
-        else if (!geoProc.running) geoProc.running = true;
-    }
-    Process {
-        id: geoProc
-        command: cfg.weatherCity === ""
-            ? ["curl", "-sf", "-m", "10", "http://ip-api.com/json/?fields=status,lat,lon"]
-            : ["curl", "-sf", "-m", "10",
-               "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(cfg.weatherCity)]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const j = JSON.parse(text);
-                    const r = cfg.weatherCity === "" ? j : j.results[0];
-                    root.wxLat = r.lat ?? r.latitude; root.wxLon = r.lon ?? r.longitude;
-                    root.wxHave = true;
-                    root.fetchWx();
-                } catch (e) {}
-            }
-        }
-    }
-    Process {
-        id: wxProc
-        command: ["curl", "-sf", "-m", "15",
-                  "https://api.open-meteo.com/v1/forecast?latitude=" + root.wxLat + "&longitude=" + root.wxLon
-                  + "&current=temperature_2m,weather_code,is_day&timezone=auto"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const c = JSON.parse(text).current;
-                    root.wxTempC = c.temperature_2m; root.wxCode = c.weather_code;
-                    root.wxDay = c.is_day === 1; root.wxOk = true;
-                } catch (e) {}
-            }
-        }
-    }
-    Process {
-        id: wxRealProc
-        command: ["curl", "-sf", "-m", "15", "https://wttr.in/" + root.wxLat + "," + root.wxLon + "?format=%25C"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const t = text.trim();
-                if (t !== "" && t.length < 40 && t.indexOf("<") < 0) root.wxReal = t;
-            }
-        }
-    }
+    function refreshWeather() { WeatherState.refresh(); }
     Timer {
         interval: 900000; repeat: true; triggeredOnStart: true
-        running: root.barVisible && root.isOn("weather"); onTriggered: root.refreshWeather()
+        running: root.barVisible && root.isOn("weather"); onTriggered: WeatherState.maybeRefresh(900000)
     }
-    Timer { id: wxRecheck; interval: 800; onTriggered: root.refreshWeather() }
-    Connections { target: cfg; function onWeatherCityChanged() { root.wxHave = false; wxRecheck.restart(); } }
+    Connections {
+        target: cfg
+        function onWeatherCityChanged() { WeatherState.syncPrefs(cfg.weatherCity, cfg.weatherF); }
+        function onWeatherFChanged() { WeatherState.syncPrefs(cfg.weatherCity, cfg.weatherF); }
+    }
     property string netState: "disconnected"; property string netName: ""; property bool wifiOn: true
     readonly property bool netOff: !wifiOn && netState === "disconnected"
     readonly property string netGlyph: netState === "wifi" ? "\uDB81\uDDA9"

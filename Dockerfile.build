@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.7
+# Reproducible Ubuntu 26.04 x86_64 builder for hyprland-lilzieus binaries.
+# Usage:
+#   docker build --output type=local,dest=./dist -f Dockerfile.build .
+#
+# Exports ./dist/hyprland-lilzieus-binaries-ubuntu2604-x86_64.tar.gz,
+# ./dist/SHA256SUMS.txt, and ./dist/BUILD_MANIFEST.json.
+
+FROM ubuntu:26.04 AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=UTC \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    build-essential cmake ninja-build meson pkg-config git curl patchelf \
+    cargo rustc scdoc python3 \
+    wayland-protocols libwayland-dev libdrm-dev libgbm-dev libegl-dev libgles-dev \
+    libvulkan-dev glslang-tools spirv-tools \
+    libxkbcommon-dev libinput-dev libseat-dev libudev-dev libdisplay-info-dev \
+    libpixman-1-dev libcairo2-dev libpango1.0-dev libpugixml-dev \
+    libtomlplusplus-dev liblua5.5-dev libmuparser-dev libzip-dev librsvg2-dev \
+    libmagic-dev libspng-dev libwebp-dev libjpeg-dev libjxl-dev \
+    libxcb1-dev libxcb-composite0-dev libxcb-ewmh-dev libxcb-icccm4-dev \
+    libxcb-render-util0-dev libxcb-res0-dev libxcb-xfixes0-dev libxcb-xinput-dev \
+    libxcb-errors-dev libxcb-dri3-dev libxcb-present-dev libxcb-shm0-dev \
+    libxcursor-dev libxfixes-dev libei-dev libliftoff-dev \
+    libsdbus-c++-dev libpam0g-dev libpipewire-0.3-dev libjemalloc-dev \
+    libpolkit-gobject-1-dev libpolkit-agent-1-dev libmpv-dev liblz4-dev \
+    qt6-base-dev qt6-declarative-dev qt6-declarative-private-dev \
+    qt6-wayland-dev qt6-wayland-private-dev qt6-shadertools-dev \
+    qt6-svg-dev libcli11-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY scripts/versions.env scripts/build-binaries.sh /build/scripts/
+
+ARG SOURCE_DATE_EPOCH=1766380800
+ENV SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}
+
+RUN bash /build/scripts/build-binaries.sh --skip-apt --out-dir /out --work-dir /tmp/work \
+    && rm -rf /tmp/work
+
+FROM scratch AS export
+COPY --from=builder /out/ /

@@ -46,18 +46,35 @@ Log out → ở màn hình đăng nhập GDM bấm bánh răng góc dưới ph�
 
 | Lệnh | Mô tả |
 | --- | --- |
-| `./install.sh` | Tải gói binary từ GitHub Releases (có xác thực `SHA256SUMS.txt` trước khi cài) và hỏi tải thêm bộ 74 hình nền (~250 MB) từ [`hyprland-lilzieus-wallpapers`](https://github.com/lilzieusrye/hyprland-lilzieus-wallpapers). |
-| `./install.sh --build` | Tự biên dịch toàn bộ binary từ mã nguồn upstream bằng [`scripts/build-binaries.sh`](scripts/build-binaries.sh) (không dùng binary dựng sẵn). |
+| `./install.sh` | Tải gói binary từ GitHub Releases (có xác thực `SHA256SUMS.txt`), cài toàn bộ binary vào `~/.local/` (chỉ cần `sudo` cho `apt` và GDM `.desktop`), backup config cũ, tự rollback nếu lỗi giữa chừng, và hỏi tải bộ 74 hình nền (~250 MB) từ [`hyprland-lilzieus-wallpapers`](https://github.com/lilzieusrye/hyprland-lilzieus-wallpapers). |
+| `./install.sh --dry-run` | Xem trước toàn bộ gói, đường dẫn backup và file sẽ cài (không sửa máy, không gọi `sudo`). |
+| `./install.sh --yes` | Chạy tự động không hỏi xác nhận (mặc định bỏ qua gói 250 MB hình nền trừ khi kèm `--with-wallpapers`). |
+| `./install.sh --keep-shell` | Giữ nguyên cấu hình shell/CLI hiện có (`.zshrc`, `kitty`, `starship`, `btop`, `cava`, `fastfetch`, `brave-flags`). |
+| `./install.sh --no-vietnamese` | Bỏ qua bộ gõ tiếng Việt (`fcitx5`, `fcitx5-bamboo`, `fcitx5-unikey` và `~/.config/fcitx5`). |
+| `./install.sh --build` | Tự biên dịch toàn bộ binary từ mã nguồn upstream (pin 100% commit SHA trong [`scripts/versions.env`](scripts/versions.env) + `cargo --locked`). |
 | `./install.sh --skip-wallpapers` | Chỉ cài hình nền mặc định (`23.png`), bỏ qua bộ hình nền mở rộng. |
 | `./install.sh --with-wallpapers` | Tự động tải trọn bộ 74 hình nền (55 ảnh + 19 live MP4) không cần hỏi. |
+
+### Kiểm tra sức khỏe & Build tái lập (Reproducible Build)
+
+- **Kiểm tra sau cài đặt / runtime:** `bash scripts/doctor.sh` kiểm tra binary, `ldd` shared libraries, tính hợp lệ JSON, quyền file, nhóm `video`/`i2c`, `hyprctl configerrors` và bảo mật Lock IPC.
+- **Tự build sạch trong container Ubuntu 26.04:**
+  ```bash
+  docker build --output type=local,dest=./dist -f Dockerfile.build .
+  ```
+- **Xác thực SLSA Provenance cho binary trên GitHub Releases:** các bản release dựng tự động qua [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) đều đính kèm `BUILD_MANIFEST.json`, `SHA256SUMS.txt` và chứng thực `actions/attest-build-provenance` (kiểm chứng bằng `gh attestation verify`).
+- **Chạy bộ test & lint toàn repo:** `bash scripts/check-repo.sh` (chạy `bash -n`, `shellcheck`, `py_compile`, JSON check, đồng bộ phím tắt 3 chiều, kiểm tra bảo mật và 42 bài test `install -> edit -> upgrade -> rollback -> uninstall` trong fake `$HOME`).
 
 ### Gỡ cài đặt
 
 ```bash
-./uninstall.sh
+./uninstall.sh             # Gỡ & tự khôi phục toàn bộ config gốc đã backup
+./uninstall.sh --dry-run   # Xem trước file sẽ gỡ/khôi phục và danh sách file bạn đã tự chỉnh (SHA-256)
+./uninstall.sh --keep-shared # Chỉ gỡ phần Hyprland/Quickshell, giữ lại .zshrc, kitty, starship, fcitx5...
+./uninstall.sh --purge     # Gỡ sạch kèm xóa luôn thư mục ~/.local/share/lilzieus-backups/
 ```
 
-`uninstall.sh` kiểm tra xác nhận máy đã cài gói này mới chạy, lưu dự phòng config hiện tại vào `~/.local/share/lilzieus-backups/`, tự động khôi phục toàn bộ config gốc trước khi cài (`.zshrc`, `kitty`, `btop`, `fcitx5`, `xdg-desktop-portal`, `~/.icons/default/index.theme`, ...), và gỡ con trỏ `Lilzieus-Obsidian` sạch sẽ nếu trước đó chưa có theme con trỏ mặc định.
+`uninstall.sh` đọc manifest JSON thuần (`~/.local/state/lilzieus/install-manifest.json`, không `source` shell), kiểm tra xác nhận máy đã cài gói này mới chạy, đối chiếu SHA-256 để báo trước các file bạn đã tự chỉnh sau khi cài, lưu dự phòng vào `~/.local/share/lilzieus-backups/pre-uninstall-*`, tự động khôi phục toàn bộ config gốc (`.zshrc`, `kitty`, `btop`, `fcitx5`, `xdg-desktop-portal`, `systemd/user`, `~/.icons/default/index.theme`, ...), và gỡ con trỏ `Lilzieus-Obsidian` sạch sẽ nếu trước đó chưa có theme con trỏ mặc định.
 
 ## Tách biệt với GNOME & những gì dùng chung
 
@@ -71,9 +88,9 @@ Log out → ở màn hình đăng nhập GDM bấm bánh răng góc dưới ph�
 
 Shell chạy gần như hoàn toàn cục bộ, ngoại trừ 2 tính năng có gọi mạng:
 
-1. **Thời tiết (`Bar.qml`, `CalendarWeather.qml`, `Lock.qml`):**
-   - Nếu để trống tên thành phố (`weatherCity`), shell gọi `http://ip-api.com` để tự nhận tọa độ từ IP rồi lấy thời tiết từ `api.open-meteo.com` và `wttr.in`.
-   - **Cách tắt tra IP:** mở **Settings (`SUPER + S`) → `SYSTEM` → `ONLINE & PRIVACY` → `Weather City`**, nhập tên thành phố thủ công (ví dụ `Hanoi`) rồi bấm **APPLY**. Khi đã đặt thành phố, shell chỉ gọi `geocoding-api.open-meteo.com` qua HTTPS và không gọi `ip-api.com` nữa.
+1. **Thời tiết (`WeatherState.qml` — dùng chung cho `Bar.qml`, `CalendarWeather.qml`, `Lock.qml`):**
+   - Nếu để trống tên thành phố (`weatherCity`), shell gọi `http://ip-api.com` để tự nhận tọa độ từ IP rồi lấy thời tiết từ `api.open-meteo.com`.
+   - **Cách tắt tra IP:** mở **Settings (`SUPER + S`) → `SYSTEM` → `ONLINE & PRIVACY` → `Weather City`**, nhập tên thành phố thủ công (ví dụ `Hanoi`) rồi bấm **APPLY**. Khi đã đặt thành phố, shell chỉ gọi `geocoding-api.open-meteo.com` và `api.open-meteo.com` qua HTTPS và không gọi `ip-api.com` nữa.
 2. **Live Lyrics (`config/quickshell/scripts/lyrics.py`):**
    - Khi mở Dynamic Island (`SUPER + N`) lúc đang phát nhạc, script gửi tên bài hát + ca sĩ tới `lrclib.net` (và nếu video dài hơn bản audio > 3.5 giây sẽ tìm video ID trên `youtube.com` rồi hỏi `sponsor.ajay.app` để tự bù đoạn intro MV). Kết quả được cache cục bộ tại `~/.cache/lilzieus/lyrics/`.
    - **Cách tắt:** bấm nút biểu tượng lyrics ở góc phải khung lời bài hát trong Dynamic Island, hoặc tắt **`Online Lyrics Lookup`** trong **Settings (`SUPER + S`) → `SYSTEM` → `ONLINE & PRIVACY`**.

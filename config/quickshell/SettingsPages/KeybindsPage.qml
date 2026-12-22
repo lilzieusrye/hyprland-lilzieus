@@ -633,13 +633,7 @@ Item {
     // Components
     // ------------------------------------------------------------------
 
-    component SectionTitle: Text {
-        color: Theme.textFaint
-        font.family: Theme.fontFamily
-        font.pixelSize: 10
-        font.bold: true
-        font.letterSpacing: 0.8
-    }
+    component SectionTitle: SSectionTitle {}
 
     component InputField: TextField {
         id: fld
@@ -658,27 +652,7 @@ Item {
         }
     }
 
-    component Card: Rectangle {
-        id: card
-        default property alias contentData: cardColumn.data
-        width: parent.width
-        height: cardColumn.implicitHeight + 32
-        radius: 4
-        color: Theme.alpha(Theme.bgCard, 0.68)
-        border.width: 1
-        border.color: Theme.alpha(Theme.accentSolid, 0.22)
-
-        // Tactical corner bracket pip (top-left)
-        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
-        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
-
-        Column {
-            id: cardColumn
-            x: 16; y: 16
-            width: parent.width - 32
-            spacing: 13
-        }
-    }
+    component Card: SCard {}
 
     component ChoiceButton: Rectangle {
         id: choice
