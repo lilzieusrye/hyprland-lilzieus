@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pause mpvpaper (SIGSTOP) when on battery, Game Mode is on, or every visible
-# workspace is covered by at least one window (or has a fullscreen window).
+# Pause mpvpaper (SIGSTOP) when on battery, Game Mode is on, or any visible
+# workspace has a window (keeps Intel iGPU cool even in multi-monitor setups).
 #
 # Modes:
 #   --once         Run a single state check (used by Hyprland Lua hooks & Quickshell)
@@ -33,11 +33,8 @@ update() {
         --argjson mons "$(hyprctl -j monitors 2>/dev/null || echo '[]')" \
         --argjson wss  "$(hyprctl -j workspaces 2>/dev/null || echo '[]')" '
         [$mons[].activeWorkspace.id] as $act
-        | ($act | length) > 0 and (
-            any($wss[]; .hasfullscreen and ([.id] | inside($act)))
-            or
-            all($act[]; . as $id | any($wss[]; .id == $id and .windows > 0))
-        )' 2>/dev/null || echo false)
+        | ($act | length) > 0 and any($wss[]; ([.id] | inside($act)) and (.hasfullscreen or .windows > 0))' \
+        2>/dev/null || echo false)
 
     if [[ "$should_pause" == true ]]; then
         pkill -STOP -x mpvpaper 2>/dev/null || true
