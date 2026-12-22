@@ -1,7 +1,6 @@
 // ~/.config/quickshell/display/DisplaySwitcher.qml
-// Fast, native Quickshell display mode switcher (SUPER + P).
-// Matches Google Sans Flex + LucidIcon aesthetic with visual monitor diagrams,
-// instant 1-4 hotkeys, arrow-key grid navigation, active badge, and zero-lag IPC.
+// Minimal, modern horizontal visual display mode switcher (SUPER + P).
+// Instant 1-4 hotkeys, arrow/Tab navigation, crisp vector monitor previews, zero-lag IPC.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -40,30 +39,42 @@ Scope {
 
     readonly property string scriptPath: Quickshell.env("HOME") + "/.config/hypr/scripts/display-menu"
 
+    // Cohesive corner radius scale matching Launcher
+    readonly property int rShell: Theme.radius === 0 ? 0 : Math.min(20, Math.max(14, Math.round(Theme.radius * 0.58)))
+    readonly property int rCard:  rShell === 0 ? 0 : 13
+    readonly property int rPill:  rShell === 0 ? 0 : 8
+
+    function compactSpec(name, modeStr) {
+        if (!modeStr) return name;
+        const hzMatch = String(modeStr).match(/(\d+(?:\.\d+)?)\s*Hz\b|@(\d+(?:\.\d+)?)/i);
+        if (hzMatch) return name + " · " + Math.round(parseFloat(hzMatch[1] || hzMatch[2])) + "Hz";
+        return name + " · " + modeStr;
+    }
+
     readonly property var modes: [
         {
             id: "laptop",
             key: "1",
             title: "Chỉ laptop",
-            desc: root.laptopName + (root.laptopMode !== "" ? "  ·  " + root.laptopMode : ""),
+            desc: root.compactSpec(root.laptopName, root.laptopMode),
             needsExternal: false
         },
         {
             id: "extend",
             key: "2",
-            title: "Mở rộng (2 màn)",
+            title: "Mở rộng",
             desc: root.externalConnected
-                ? (root.laptopName + "  +  " + root.externalName)
-                : "Chưa cắm màn hình ngoài",
+                ? (root.laptopName + " + " + root.externalName)
+                : "Chưa kết nối",
             needsExternal: true
         },
         {
             id: "mirror",
             key: "3",
-            title: "Nhân bản (Mirror)",
+            title: "Nhân bản",
             desc: root.externalConnected
-                ? "Hiển thị giống nhau trên cả 2 màn"
-                : "Chưa cắm màn hình ngoài",
+                ? "Đồng bộ 2 màn"
+                : "Chưa kết nối",
             needsExternal: true
         },
         {
@@ -71,8 +82,8 @@ Scope {
             key: "4",
             title: "Chỉ màn ngoài",
             desc: root.externalConnected
-                ? (root.externalName + (root.externalMode !== "" ? "  ·  " + root.externalMode : ""))
-                : "Chưa cắm màn hình ngoài",
+                ? root.compactSpec(root.externalName, root.externalMode)
+                : "Chưa kết nối",
             needsExternal: true
         }
     ]
@@ -124,28 +135,6 @@ Scope {
     function toggleOverlay() {
         if (root.open) root.closeOverlay();
         else root.openOverlay();
-    }
-
-    function moveSelection(dx, dy) {
-        // 2x2 grid navigation: col = idx % 2, row = Math.floor(idx / 2)
-        let col = root.selectedIdx % 2;
-        let row = Math.floor(root.selectedIdx / 2);
-        if (dx !== 0) col = (col + dx + 2) % 2;
-        if (dy !== 0) row = (row + dy + 2) % 2;
-        const next = row * 2 + col;
-        if (root.modeEnabled(next)) {
-            root.selectedIdx = next;
-            return;
-        }
-        // Fallback linear scan for next enabled mode
-        const step = (dx + dy) >= 0 ? 1 : -1;
-        for (let k = 1; k <= 4; k++) {
-            const cand = (root.selectedIdx + k * step + 4) % 4;
-            if (root.modeEnabled(cand)) {
-                root.selectedIdx = cand;
-                return;
-            }
-        }
     }
 
     function stepSelection(delta) {
@@ -226,7 +215,6 @@ Scope {
         }
     }
 
-    // Keep cached status fresh on startup & hotplug so opening SUPER+P is instant with zero flash
     Component.onCompleted: root.refreshStatus()
 
     Timer {
@@ -251,199 +239,242 @@ Scope {
         function set(mode: string): void { root.applyMode(mode, mode); }
     }
 
-    // ---- Custom crisp vector mini-monitor diagrams for each mode ----
+    // Minimal reusable keycap hint
+    component KeyHint: Row {
+        property string keys: ""
+        property string label: ""
+        spacing: 5
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            height: 19
+            width: Math.max(20, khTxt.implicitWidth + 10)
+            radius: 5
+            color: Theme.alpha(Theme.text, 0.065)
+            border.width: 1
+            border.color: Theme.alpha(Theme.text, 0.08)
+            Text {
+                id: khTxt
+                anchors.centerIn: parent
+                text: keys
+                color: Theme.textDim
+                font.family: Theme.monoFont
+                font.pixelSize: 10
+                font.bold: true
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: label
+            color: Theme.textFaint
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+        }
+    }
+
+    // ---- Crisp minimalist vector monitor diagrams ----
     component ModeGlyph: Item {
         id: mg
         property string modeId: "laptop"
         property bool highlighted: false
         property bool activeMode: false
 
-        readonly property color screenFill: highlighted || activeMode
-            ? Theme.alpha(Theme.accentSolid, 0.24)
-            : Theme.alpha(Theme.text, 0.07)
-        readonly property color screenBorder: highlighted || activeMode
+        readonly property bool lit: highlighted || activeMode
+        readonly property color screenFill: lit
+            ? Theme.alpha(Theme.accentSolid, 0.22)
+            : Theme.alpha(Theme.text, 0.055)
+        readonly property color screenBorder: lit
             ? Theme.accentSolid
-            : Theme.alpha(Theme.text, 0.55)
-        readonly property color mutedBorder: Theme.alpha(Theme.text, 0.25)
+            : Theme.alpha(Theme.text, 0.45)
+        readonly property color accentBar: lit
+            ? Theme.accentSolid
+            : Theme.alpha(Theme.text, 0.28)
 
-        width: 58
-        height: 44
+        width: 84
+        height: 52
 
         // 1. Laptop only
         Item {
             visible: mg.modeId === "laptop"
             anchors.centerIn: parent
-            width: 44
-            height: 30
+            width: 58
+            height: 38
 
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 1
-                width: 34
-                height: 22
-                radius: 3.5
+                y: 2
+                width: 46
+                height: 29
+                radius: 5
                 color: mg.screenFill
                 border.width: 1.6
                 border.color: mg.screenBorder
 
+                // Subtle miniature top bar + window card inside screen
                 Rectangle {
-                    anchors.centerIn: parent
-                    width: 12
-                    height: 3
-                    radius: 1.5
-                    color: mg.screenBorder
-                    opacity: 0.85
+                    x: 6; y: 6
+                    width: 16; height: 3; radius: 1.5
+                    color: mg.accentBar
+                }
+                Rectangle {
+                    x: 6; y: 12
+                    width: 34; height: 11; radius: 2.5
+                    color: Theme.alpha(mg.accentBar, 0.28)
                 }
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 25
-                width: 44
+                y: 33
+                width: 58
                 height: 3.5
                 radius: 1.8
                 color: mg.screenBorder
             }
         }
 
-        // 2. Extend (two side-by-side screens)
+        // 2. Extend (laptop + external monitor side-by-side)
         Item {
             visible: mg.modeId === "extend"
             anchors.centerIn: parent
-            width: 54
-            height: 30
+            width: 78
+            height: 40
 
-            // Left laptop screen
+            // Left: Laptop
             Rectangle {
-                x: 0
-                y: 5
-                width: 22
-                height: 16
-                radius: 3
+                x: 2; y: 10
+                width: 28; height: 20
+                radius: 4
                 color: mg.screenFill
                 border.width: 1.5
                 border.color: mg.screenBorder
+
+                Rectangle {
+                    x: 4; y: 5; width: 12; height: 2.5; radius: 1.2
+                    color: mg.accentBar
+                }
+                Rectangle {
+                    x: 4; y: 10; width: 20; height: 6; radius: 2
+                    color: Theme.alpha(mg.accentBar, 0.26)
+                }
             }
             Rectangle {
-                x: -2
-                y: 23
-                width: 26
-                height: 2.5
-                radius: 1.2
+                x: 0; y: 32
+                width: 32; height: 2.8
+                radius: 1.4
                 color: mg.screenBorder
             }
 
-            // Right external display
+            // Right: External Monitor
             Rectangle {
-                x: 27
-                y: 1
-                width: 27
-                height: 20
-                radius: 3
+                x: 36; y: 2
+                width: 40; height: 28
+                radius: 4.5
                 color: mg.screenFill
                 border.width: 1.6
                 border.color: mg.screenBorder
+
+                Rectangle {
+                    x: 5; y: 5; width: 15; height: 3; radius: 1.5
+                    color: mg.accentBar
+                }
+                Rectangle {
+                    x: 5; y: 11; width: 30; height: 11; radius: 2.5
+                    color: Theme.alpha(mg.accentBar, 0.28)
+                }
             }
             Rectangle {
-                x: 37
-                y: 21
-                width: 7
-                height: 3.5
+                x: 53; y: 30
+                width: 6; height: 4.5
                 color: mg.screenBorder
             }
             Rectangle {
-                x: 33
-                y: 24.5
-                width: 15
-                height: 2.5
-                radius: 1.2
+                x: 46; y: 34.5
+                width: 20; height: 2.8
+                radius: 1.4
                 color: mg.screenBorder
             }
         }
 
-        // 3. Mirror (overlapping synced screens)
+        // 3. Mirror (layered synchronized displays)
         Item {
             visible: mg.modeId === "mirror"
             anchors.centerIn: parent
-            width: 48
-            height: 32
+            width: 64
+            height: 42
 
             // Back screen
             Rectangle {
-                x: 14
-                y: 1
-                width: 30
-                height: 21
-                radius: 3.5
-                color: Theme.alpha(mg.screenBorder, 0.1)
+                x: 20; y: 2
+                width: 40; height: 27
+                radius: 5
+                color: Theme.alpha(mg.screenBorder, 0.08)
                 border.width: 1.4
-                border.color: Theme.alpha(mg.screenBorder, 0.55)
+                border.color: Theme.alpha(mg.screenBorder, 0.5)
             }
             // Front screen
             Rectangle {
-                x: 4
-                y: 8
-                width: 30
-                height: 21
-                radius: 3.5
+                x: 4; y: 11
+                width: 40; height: 27
+                radius: 5
                 color: Theme._bgBase
                 border.width: 1.6
                 border.color: mg.screenBorder
 
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 1.5
-                    radius: 2
+                    anchors.margins: 1.6
+                    radius: 3.4
                     color: mg.screenFill
                 }
-                // Synced "=" mark
                 Column {
                     anchors.centerIn: parent
-                    spacing: 3
-                    Rectangle { width: 11; height: 2; radius: 1; color: mg.screenBorder }
-                    Rectangle { width: 11; height: 2; radius: 1; color: mg.screenBorder }
+                    spacing: 3.5
+                    Rectangle { width: 14; height: 2.2; radius: 1.1; color: mg.screenBorder }
+                    Rectangle { width: 14; height: 2.2; radius: 1.1; color: mg.screenBorder }
                 }
             }
         }
 
-        // 4. External only
+        // 4. External monitor only
         Item {
             visible: mg.modeId === "external"
             anchors.centerIn: parent
-            width: 44
-            height: 32
+            width: 58
+            height: 42
 
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 1
-                width: 40
-                height: 24
-                radius: 3.5
+                y: 2
+                width: 52
+                height: 31
+                radius: 5
                 color: mg.screenFill
                 border.width: 1.6
                 border.color: mg.screenBorder
 
                 Rectangle {
-                    anchors.centerIn: parent
-                    width: 14
-                    height: 3
-                    radius: 1.5
-                    color: mg.screenBorder
-                    opacity: 0.85
+                    x: 7; y: 6
+                    width: 18; height: 3; radius: 1.5
+                    color: mg.accentBar
+                }
+                Rectangle {
+                    x: 7; y: 12
+                    width: 38; height: 13; radius: 2.5
+                    color: Theme.alpha(mg.accentBar, 0.28)
                 }
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 25
+                y: 33
                 width: 7
-                height: 4
+                height: 5
                 color: mg.screenBorder
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 29
-                width: 20
-                height: 2.8
-                radius: 1.4
+                y: 38
+                width: 24
+                height: 3
+                radius: 1.5
                 color: mg.screenBorder
             }
         }
@@ -462,18 +493,13 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
 
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
+            anchors { top: true; bottom: true; left: true; right: true }
 
-            // Soft backdrop — click outside to dismiss
+            // Soft backdrop — click outside dismisses
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, root.open ? 0.44 : 0.0)
-                Behavior on color { ColorAnimation { duration: 160 } }
+                color: Qt.rgba(0, 0, 0, root.open ? 0.38 : 0.0)
+                Behavior on color { ColorAnimation { duration: 150 } }
 
                 MouseArea {
                     anchors.fill: parent
@@ -481,7 +507,7 @@ Scope {
                 }
             }
 
-            // Keyboard focus container
+            // Keyboard focus handler
             Item {
                 id: keyHandler
                 anchors.fill: parent
@@ -511,17 +537,11 @@ Scope {
                     } else if (event.key === Qt.Key_4) {
                         root.applyByIndex(3);
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
-                        root.moveSelection(-1, 0);
+                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H || event.key === Qt.Key_Up || event.key === Qt.Key_K) {
+                        root.stepSelection(-1);
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-                        root.moveSelection(1, 0);
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
-                        root.moveSelection(0, -1);
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
-                        root.moveSelection(0, 1);
+                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L || event.key === Qt.Key_Down || event.key === Qt.Key_J) {
+                        root.stepSelection(1);
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Tab) {
                         root.stepSelection((event.modifiers & Qt.ShiftModifier) ? -1 : 1);
@@ -536,25 +556,37 @@ Scope {
                 }
             }
 
-            // Main Floating Card
+            // Main Floating Surface
             Rectangle {
                 id: card
-                width: Math.min(680, parent.width - 48)
-                height: cardCol.implicitHeight + 36
+                width: Math.min(688, parent.width - 48)
+                height: cardCol.implicitHeight
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: root.open ? 0 : 12
-                radius: 16
-                color: Theme.alpha(Theme._bgBase, 0.94)
+                anchors.verticalCenterOffset: root.open ? -12 : 4
+                radius: root.rShell
+                color: Theme.alpha(Theme._bgBase, Math.max(0.94, Theme.bgAlpha))
                 border.width: 1
-                border.color: Theme.alpha(Theme.accentSolid, 0.48)
+                border.color: Theme.alpha(Theme.text, 0.13)
+                clip: true
                 opacity: root.open ? 1.0 : 0.0
-                scale: root.open ? 1.0 : 0.94
+                scale: root.open ? 1.0 : 0.96
 
-                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
-                // Absorb clicks inside card
+                // Subtle top edge specular highlight
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.leftMargin: root.rShell
+                    anchors.rightMargin: root.rShell
+                    height: 1
+                    color: Theme.alpha(Theme.text, 0.09)
+                    z: 2
+                }
+
                 MouseArea { anchors.fill: parent }
 
                 ColumnLayout {
@@ -562,137 +594,145 @@ Scope {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 20
-                    spacing: 16
+                    spacing: 0
 
-                    // ---- Header ----
-                    RowLayout {
+                    // ---- Minimal Header ----
+                    Item {
                         Layout.fillWidth: true
-                        spacing: 12
+                        Layout.preferredHeight: 54
 
-                        Rectangle {
-                            Layout.preferredWidth: 36
-                            Layout.preferredHeight: 36
-                            radius: 10
-                            color: Theme.alpha(Theme.accentSolid, 0.14)
-                            border.width: 1
-                            border.color: Theme.alpha(Theme.accentSolid, 0.35)
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 20
+                            anchors.rightMargin: 14
+                            spacing: 10
 
                             LucidIcon {
-                                anchors.centerIn: parent
                                 name: "monitor"
                                 fill: 1
-                                size: 19
+                                size: 18
                                 color: Theme.accentSolid
+                                Layout.alignment: Qt.AlignVCenter
                             }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
 
                             Text {
-                                text: "CHỌN CHẾ ĐỘ MÀN HÌNH"
+                                text: "Màn hình"
                                 color: Theme.text
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: 15
                                 font.bold: true
-                                font.letterSpacing: 0.4
+                                Layout.alignment: Qt.AlignVCenter
                             }
 
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                color: Theme.textDim
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                                text: root.externalConnected
-                                    ? (root.laptopName + " (Laptop)  ·  " + root.externalName + " (" + root.externalDesc + ")")
-                                    : (root.laptopName + " (Laptop)  ·  Chưa kết nối màn ngoài")
+                            // Quiet connection status chip
+                            Rectangle {
+                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: connRow.implicitWidth + 14
+                                radius: 11
+                                color: Theme.alpha(Theme.text, 0.055)
+                                Layout.alignment: Qt.AlignVCenter
+
+                                Row {
+                                    id: connRow
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Rectangle {
+                                        width: 6; height: 6; radius: 3
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: root.externalConnected ? Theme.ok : Theme.textFaint
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: root.externalConnected
+                                            ? (root.laptopName + " · " + root.externalName)
+                                            : (root.laptopName + " · 1 màn")
+                                        color: Theme.textDim
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                    }
+                                }
                             }
-                        }
 
-                        // Quick link to full Display Settings
-                        Rectangle {
-                            Layout.preferredHeight: 28
-                            Layout.preferredWidth: settingsRow.implicitWidth + 18
-                            radius: 8
-                            color: settingsMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
-                            border.width: 1
-                            border.color: settingsMa.containsMouse ? Theme.accentSolid : Theme.border
-                            Behavior on color { ColorAnimation { duration: 110 } }
+                            Item { Layout.fillWidth: true }
 
-                            Row {
-                                id: settingsRow
-                                anchors.centerIn: parent
-                                spacing: 5
+                            // Ghost Settings link
+                            Rectangle {
+                                Layout.preferredHeight: 28
+                                Layout.preferredWidth: settingsRow.implicitWidth + 16
+                                radius: root.rPill
+                                color: settingsMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : "transparent"
+                                Behavior on color { ColorAnimation { duration: 100 } }
+
+                                Row {
+                                    id: settingsRow
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    LucidIcon {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: "tune"
+                                        size: 14
+                                        color: settingsMa.containsMouse ? Theme.text : Theme.textDim
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "Cài đặt"
+                                        color: settingsMa.containsMouse ? Theme.text : Theme.textDim
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: settingsMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        root.closeOverlay();
+                                        Quickshell.execDetached(["qs", "ipc", "call", "settings", "display"]);
+                                    }
+                                }
+                            }
+
+                            // Minimal close button
+                            Rectangle {
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 28
+                                radius: root.rPill
+                                color: closeMa.containsMouse ? Theme.alpha(Theme.danger, 0.18) : "transparent"
+                                Behavior on color { ColorAnimation { duration: 100 } }
+
                                 LucidIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: "tune"
-                                    size: 13
-                                    color: settingsMa.containsMouse ? Theme.accentSolid : Theme.textDim
+                                    anchors.centerIn: parent
+                                    name: "close"
+                                    size: 16
+                                    color: closeMa.containsMouse ? Theme.danger : Theme.textFaint
                                 }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "Cài đặt"
-                                    color: settingsMa.containsMouse ? Theme.accentSolid : Theme.textDim
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 11
-                                    font.bold: true
-                                }
-                            }
 
-                            MouseArea {
-                                id: settingsMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.closeOverlay();
-                                    Quickshell.execDetached(["qs", "ipc", "call", "settings", "display"]);
+                                MouseArea {
+                                    id: closeMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.closeOverlay()
                                 }
                             }
                         }
 
-                        // Close button
                         Rectangle {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            radius: 8
-                            color: closeMa.containsMouse ? Theme.alpha(Theme.danger, 0.2) : "transparent"
-                            border.width: 1
-                            border.color: closeMa.containsMouse ? Theme.alpha(Theme.danger, 0.5) : "transparent"
-
-                            LucidIcon {
-                                anchors.centerIn: parent
-                                name: "close"
-                                size: 16
-                                color: closeMa.containsMouse ? Theme.danger : Theme.textDim
-                            }
-
-                            MouseArea {
-                                id: closeMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.closeOverlay()
-                            }
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: 1
+                            color: Theme.alpha(Theme.text, 0.07)
                         }
                     }
 
-                    // Hairline divider
-                    Rectangle {
+                    // ---- 4-Column Horizontal Visual Mode Strip ----
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 1
-                        color: Theme.border
-                    }
-
-                    // ---- 2x2 Visual Mode Grid ----
-                    GridLayout {
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 12
-                        rowSpacing: 12
+                        Layout.margins: 16
+                        spacing: 10
 
                         Repeater {
                             model: root.modes
@@ -708,128 +748,98 @@ Scope {
                                 readonly property bool hot: enabledCard && (isSelected || cardMa.containsMouse)
 
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 106
-                                radius: 12
-                                opacity: enabledCard ? 1.0 : 0.36
+                                Layout.preferredWidth: 1
+                                Layout.preferredHeight: 162
+                                radius: root.rCard
+                                opacity: enabledCard ? 1.0 : 0.34
                                 color: hot
                                     ? Theme.alpha(Theme.accentSolid, 0.14)
-                                    : (isActive ? Theme.alpha(Theme.accentSolid, 0.08) : Theme.bgCard)
-                                border.width: (hot || isActive) ? 1.5 : 1
+                                    : (isActive ? Theme.alpha(Theme.accentSolid, 0.07) : Theme.alpha(Theme.bgCard, 0.72))
+                                border.width: hot ? 1.5 : 1
                                 border.color: hot
                                     ? Theme.accentSolid
-                                    : (isActive ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.border)
+                                    : (isActive ? Theme.alpha(Theme.accentSolid, 0.42) : Theme.alpha(Theme.text, 0.07))
+                                scale: hot ? 1.015 : 1.0
 
                                 Behavior on color { ColorAnimation { duration: 120 } }
                                 Behavior on border.color { ColorAnimation { duration: 120 } }
+                                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
-                                // Top-right pills: Active indicator + Keycap [1..4]
-                                Row {
+                                // Top-left subtle keycap [1..4]
+                                Rectangle {
+                                    anchors.top: parent.top
+                                    anchors.left: parent.left
+                                    anchors.topMargin: 10
+                                    anchors.leftMargin: 10
+                                    width: 20
+                                    height: 18
+                                    radius: 5
+                                    color: modeCard.hot
+                                        ? Theme.alpha(Theme.accentSolid, 0.22)
+                                        : Theme.alpha(Theme.text, 0.065)
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modeCard.modelData.key
+                                        color: modeCard.hot ? Theme.accentSolid : Theme.textFaint
+                                        font.family: Theme.monoFont
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+                                }
+
+                                // Top-right active checkmark
+                                LucidIcon {
+                                    visible: modeCard.isActive
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.topMargin: 10
                                     anchors.rightMargin: 10
-                                    spacing: 6
-
-                                    Rectangle {
-                                        visible: modeCard.isActive
-                                        height: 18
-                                        width: activeLbl.implicitWidth + 14
-                                        radius: 9
-                                        color: Theme.alpha(Theme.accentSolid, 0.22)
-                                        border.width: 1
-                                        border.color: Theme.alpha(Theme.accentSolid, 0.55)
-
-                                        Row {
-                                            anchors.centerIn: parent
-                                            spacing: 4
-                                            Rectangle {
-                                                width: 5; height: 5; radius: 3
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                color: Theme.accentSolid
-                                            }
-                                            Text {
-                                                id: activeLbl
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                text: "ĐANG DÙNG"
-                                                color: Theme.accentSolid
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 9
-                                                font.bold: true
-                                            }
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        width: 20
-                                        height: 18
-                                        radius: 5
-                                        color: modeCard.hot
-                                            ? Theme.alpha(Theme.accentSolid, 0.24)
-                                            : Theme.alpha(Theme.text, 0.07)
-                                        border.width: 1
-                                        border.color: modeCard.hot
-                                            ? Theme.alpha(Theme.accentSolid, 0.5)
-                                            : Theme.border
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: modeCard.modelData.key
-                                            color: modeCard.hot ? Theme.accentSolid : Theme.textDim
-                                            font.family: Theme.monoFont
-                                            font.pixelSize: 10
-                                            font.bold: true
-                                        }
-                                    }
+                                    name: "check_circle"
+                                    fill: 1
+                                    size: 17
+                                    color: Theme.accentSolid
                                 }
 
-                                // Card body: Vector Diagram + Title/Description
-                                RowLayout {
+                                // Vertical centerpiece: Vector diagram + title + spec
+                                ColumnLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 16
-                                    anchors.rightMargin: 14
-                                    anchors.topMargin: 18
-                                    anchors.bottomMargin: 12
-                                    spacing: 14
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    anchors.topMargin: 32
+                                    anchors.bottomMargin: 14
+                                    spacing: 8
 
-                                    Rectangle {
-                                        Layout.preferredWidth: 66
-                                        Layout.preferredHeight: 54
-                                        radius: 10
-                                        color: modeCard.hot || modeCard.isActive
-                                            ? Theme.alpha(Theme.accentSolid, 0.1)
-                                            : Theme.alpha(Theme.text, 0.04)
-                                        border.width: 1
-                                        border.color: modeCard.hot || modeCard.isActive
-                                            ? Theme.alpha(Theme.accentSolid, 0.28)
-                                            : Theme.border
-
-                                        ModeGlyph {
-                                            anchors.centerIn: parent
-                                            modeId: modeCard.modelData.id
-                                            highlighted: modeCard.hot
-                                            activeMode: modeCard.isActive
-                                        }
+                                    ModeGlyph {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        modeId: modeCard.modelData.id
+                                        highlighted: modeCard.hot
+                                        activeMode: modeCard.isActive
                                     }
+
+                                    Item { Layout.fillHeight: true }
 
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: 4
+                                        spacing: 2
 
                                         Text {
                                             Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
                                             elide: Text.ElideRight
                                             text: modeCard.modelData.title
-                                            color: modeCard.hot || modeCard.isActive ? Theme.text : Theme.text
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 14
+                                            font.pixelSize: 13
                                             font.bold: true
                                         }
 
                                         Text {
                                             Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
                                             elide: Text.ElideRight
                                             text: modeCard.modelData.desc
-                                            color: modeCard.hot ? Theme.text : Theme.textDim
+                                            color: modeCard.hot ? Theme.textDim : Theme.textFaint
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 11
                                         }
@@ -850,37 +860,57 @@ Scope {
                         }
                     }
 
-                    // ---- Footer bar ----
-                    RowLayout {
+                    // ---- Minimal Footer Bar ----
+                    Item {
                         Layout.fillWidth: true
-                        spacing: 10
+                        Layout.preferredHeight: 36
 
-                        Text {
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            color: root.switching ? Theme.accentSolid : Theme.textFaint
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            font.bold: root.switching
-                            text: root.switching
-                                ? ("Đang chuyển sang " + root.switchingLabel + "…")
-                                : "Phím 1–4 chọn nhanh  ·  Mũi tên di chuyển  ·  Enter áp dụng  ·  Esc đóng"
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            height: 1
+                            color: Theme.alpha(Theme.text, 0.07)
                         }
 
-                        Row {
-                            spacing: 6
-                            Rectangle {
-                                width: 6; height: 6; radius: 3
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: root.externalConnected ? Theme.ok : Theme.textFaint
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 18
+                            anchors.rightMargin: 18
+                            spacing: 14
+
+                            // Switching state
+                            Row {
+                                visible: root.switching
+                                spacing: 7
+                                Layout.fillWidth: true
+                                LucidIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "sync"
+                                    size: 14
+                                    color: Theme.accentSolid
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Đang chuyển sang " + root.switchingLabel + "…"
+                                    color: Theme.accentSolid
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
                             }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: Theme.textDim
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                                text: root.externalConnected ? "2 màn hình sẵn sàng" : "1 màn hình"
+
+                            // Normal key hints
+                            Row {
+                                visible: !root.switching
+                                spacing: 14
+                                KeyHint { keys: "1–4"; label: "Chọn nhanh" }
+                                KeyHint { keys: "←→";  label: "Di chuyển" }
+                                KeyHint { keys: "↵";   label: "Áp dụng" }
+                                KeyHint { keys: "Esc"; label: "Đóng" }
                             }
+
+                            Item { visible: !root.switching; Layout.fillWidth: true }
                         }
                     }
                 }
