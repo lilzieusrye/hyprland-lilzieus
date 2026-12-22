@@ -27,7 +27,7 @@ Scope {
     }
 
     readonly property var navItems: [
-        // 01-03 VISUAL
+        // 01-04 VISUAL
         {
             code: "01", group: "VISUAL", key: "appearance", name: "Appearance", shortName: "APPEAR",
             icon: "palette", page: "AppearancePage",
@@ -36,49 +36,54 @@ Scope {
         {
             code: "02", group: "VISUAL", key: "themes", name: "Themes", shortName: "THEMES",
             icon: "style", page: "ThemesPage",
-            keywords: "color palette preset matugen wallpaper dark light profile scheme"
+            keywords: "color palette preset matugen dark light profile scheme"
         },
         {
-            code: "03", group: "VISUAL", key: "dock", name: "Dock & Wave", shortName: "DOCK",
+            code: "03", group: "VISUAL", key: "wallpapers", name: "Wallpaper", shortName: "WALLS",
+            icon: "wallpaper", page: "WallpaperPage",
+            keywords: "wallpaper background live mp4 mpvpaper awww transition rotate timer random battery scaling"
+        },
+        {
+            code: "04", group: "VISUAL", key: "dock", name: "Dock & Wave", shortName: "DOCK",
             icon: "dock_to_bottom", page: "DockPage",
             keywords: "notch bottom pins autohide visualizer cava spectrum audio wave"
         },
-        // 04-08 HARDWARE & LINK
+        // 05-09 HARDWARE & LINK
         {
-            code: "04", group: "I/O LINK", key: "display", name: "Display", shortName: "DISPLAY",
+            code: "05", group: "I/O LINK", key: "display", name: "Display", shortName: "DISPLAY",
             icon: "monitor", page: "DisplayPage",
             keywords: "screen monitor resolution refresh rate hz scale rotation transform main external hdmi"
         },
         {
-            code: "05", group: "I/O LINK", key: "sound", name: "Audio", shortName: "AUDIO",
+            code: "06", group: "I/O LINK", key: "sound", name: "Audio", shortName: "AUDIO",
             icon: "volume_up", page: "AudioPage",
             keywords: "sound volume pipewire output input microphone mic speaker headphones port mute"
         },
         {
-            code: "06", group: "I/O LINK", key: "input", name: "Input", shortName: "INPUT",
+            code: "07", group: "I/O LINK", key: "input", name: "Input", shortName: "INPUT",
             icon: "mouse", page: "InputPage",
             keywords: "mouse pointer sensitivity acceleration touchpad natural scroll tap keyboard layout xkb"
         },
         {
-            code: "07", group: "I/O LINK", key: "network", name: "Network", shortName: "NET",
+            code: "08", group: "I/O LINK", key: "network", name: "Network", shortName: "NET",
             icon: "wifi", page: "NetworkPage",
             keywords: "wifi wireless ethernet lan internet ssid password connection"
         },
         {
-            code: "08", group: "I/O LINK", key: "bluetooth", name: "Bluetooth", shortName: "BT",
+            code: "09", group: "I/O LINK", key: "bluetooth", name: "Bluetooth", shortName: "BT",
             icon: "bluetooth", page: "BluetoothPage",
             keywords: "bt pair connect headphones speaker wireless devices"
         },
-        // 09-10 CORE
+        // 10-11 CORE
         {
-            code: "09", group: "CORE", key: "keybinds", name: "Keybinds", shortName: "KEYS",
+            code: "10", group: "CORE", key: "keybinds", name: "Keybinds", shortName: "KEYS",
             icon: "keyboard_command_key", page: "KeybindsPage",
             keywords: "shortcut hotkey bind custom browser screenshot super key"
         },
         {
-            code: "10", group: "CORE", key: "system", name: "System", shortName: "SYSTEM",
+            code: "11", group: "CORE", key: "system", name: "System", shortName: "SYSTEM",
             icon: "computer", page: "SystemPage",
-            keywords: "cpu gpu ram memory network telemetry uptime os host avatar info"
+            keywords: "cpu gpu ram memory network telemetry uptime os host avatar info privacy lyrics weather ip"
         }
     ]
 
@@ -146,6 +151,8 @@ Scope {
         function sound(): void      { root.openByKey("sound") }
         function appearance(): void { root.openByKey("appearance") }
         function themes(): void     { root.openByKey("themes") }
+        function wallpapers(): void { root.openByKey("wallpapers") }
+        function wallpaper(): void  { root.openByKey("wallpapers") }
         function bar(): void        { root.show() }
         function dock(): void       { root.openByKey("dock") }
         function sidepanel(): void  { root.show() }
@@ -365,7 +372,7 @@ Scope {
                                 Text {
                                     id: idxBadge
                                     anchors.centerIn: parent
-                                    text: root.currentItem.code + " / 10 · " + root.currentItem.group
+                                    text: root.currentItem.code + " / " + root.navItems.length + " · " + root.currentItem.group
                                     color: Theme.accentSolid
                                     font.family: Theme.monoFont
                                     font.pixelSize: 9
@@ -704,7 +711,7 @@ Scope {
                         strokeWidth: 1
                     }
 
-                    // Equal-width 10-pad tactical rail with angled cluster dividers
+                    // Equal-width tactical rail with angled cluster dividers
                     Item {
                         id: deckRail
                         anchors.fill: parent
@@ -714,8 +721,8 @@ Scope {
                         anchors.bottomMargin: 8
 
                         readonly property int padSpacing: 6
-                        readonly property int sepExtra: 18
-                        readonly property int padW: Math.max(54, Math.floor((width - 9 * padSpacing - 2 * sepExtra) / 10))
+                        readonly property int sepExtra: 16
+                        readonly property int padW: Math.max(48, Math.floor((width - (root.navItems.length - 1) * padSpacing - 2 * sepExtra) / root.navItems.length))
 
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -731,7 +738,7 @@ Scope {
                                     required property int index
                                     readonly property bool isSelected: root.selectedIndex === index
                                     readonly property bool isMatch: root.matchesQuery(modelData)
-                                    readonly property bool showGroupGap: index === 3 || index === 8
+                                    readonly property bool showGroupGap: index === 4 || index === 9
 
                                     width: deckRail.padW + (showGroupGap ? deckRail.sepExtra : 0)
                                     height: deckRail.height

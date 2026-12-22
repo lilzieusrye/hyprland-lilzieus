@@ -45,7 +45,8 @@ Scope {
         syncOpacity: false,
         scrollSwitch: true,
         showCity: true,
-        notifTitleUpper: false
+        notifTitleUpper: false,
+        onlineLyrics: true
     })
     readonly property var boolKeys: Object.keys(boolDefaults)
 
@@ -77,6 +78,7 @@ Scope {
     property bool scrollSwitch: boolDefaults.scrollSwitch
     property bool showCity: boolDefaults.showCity
     property bool notifTitleUpper: boolDefaults.notifTitleUpper
+    property bool onlineLyrics: boolDefaults.onlineLyrics
     property bool toastSet: false
     property real toastFx: 0.5
     property real toastY: 0
@@ -1326,7 +1328,11 @@ Scope {
                             property real lifeLeft: 1      // invisible countdown = toast lifetime
                             readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
                             readonly property bool persistent: modelData.expireTimeout === 0
-                            readonly property int lifetime: persistent ? 0 : (critical ? root.toastShowMs * 2 : root.toastShowMs)
+                            readonly property int baseLifetime: critical ? root.toastShowMs * 2 : root.toastShowMs
+                            readonly property int lifetime: persistent ? 0
+                                : (modelData.actions.length > 0 && modelData.expireTimeout > 0
+                                    ? Math.min(60000, Math.max(baseLifetime, modelData.expireTimeout))
+                                    : baseLifetime)
                             function restartLifetime() {
                                 if (persistent) progAnim.stop()
                                 else if (!leaving && !notificationClosed) progAnim.restart()
@@ -1439,20 +1445,37 @@ Scope {
                                         Row {
                                             visible: wrapper.modelData.actions.length > 0
                                             spacing: root.px(6)
+                                            topPadding: root.px(2)
                                             Repeater {
                                                 model: wrapper.modelData.actions
                                                 delegate: Rectangle {
                                                     id: actBtn
                                                     required property var modelData
-                                                    height: root.px(20)
-                                                    width: actLabel.implicitWidth + root.px(14)
+                                                    required property int index
+                                                    readonly property bool isAccept: index === 0 && wrapper.modelData.actions.length >= 2
+                                                    height: root.px(24)
+                                                    width: actLabel.implicitWidth + root.px(16)
                                                     radius: root.px(7)
-                                                    color: Theme.alpha(Theme.text, actArea.containsMouse ? 0.22 : 0.1)
-                                                    Lbl { id: actLabel; anchors.centerIn: parent; sz: 9; text: actBtn.modelData.text }
+                                                    color: isAccept
+                                                        ? Theme.alpha(root.cAccent, actArea.containsMouse ? 0.36 : 0.22)
+                                                        : Theme.alpha(Theme.text, actArea.containsMouse ? 0.22 : 0.1)
+                                                    border.width: 1
+                                                    border.color: isAccept
+                                                        ? Theme.alpha(root.cAccent, actArea.containsMouse ? 0.85 : 0.5)
+                                                        : Theme.alpha(Theme.text, 0.14)
+                                                    Lbl {
+                                                        id: actLabel
+                                                        anchors.centerIn: parent
+                                                        sz: 9
+                                                        font.bold: actBtn.isAccept
+                                                        color: actBtn.isAccept ? root.cAccent : Theme.text
+                                                        text: actBtn.modelData.text
+                                                    }
                                                     MouseArea {
                                                         id: actArea
                                                         anchors.fill: parent
                                                         hoverEnabled: true
+                                                        cursorShape: Qt.PointingHandCursor
                                                         onClicked: { actBtn.modelData.invoke(); wrapper.close(false) }
                                                     }
                                                 }
@@ -2200,6 +2223,8 @@ Scope {
                             tx: root.tx
                             accent: root.cAccent
                             active: root.panelOpen
+                            onlineEnabled: root.onlineLyrics
+                            onOnlineToggled: nextVal => { root.onlineLyrics = nextVal; root.saveState() }
                             onActiveChanged: if (!active) expanded = false
                         }
                         }

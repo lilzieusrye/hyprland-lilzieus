@@ -1,0 +1,5 @@
+{
+  "includeLiveInRandom": true,
+  "pauseOnWindow": true,
+  "pauseOnBattery": true
+}

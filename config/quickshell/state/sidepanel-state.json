@@ -34,5 +34,6 @@
   "scrollSwitch": true,
   "showCity": true,
   "notifTitleUpper": false,
+  "onlineLyrics": true,
   "collapsed": []
 }

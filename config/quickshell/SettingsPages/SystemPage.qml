@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
@@ -7,6 +8,7 @@ import "../icons"
 
 Item {
     id: page
+    signal searchFocusReleased()
 
     // ── Config ────────────────────────────────────────────────
     readonly property string mono: Theme.monoFont
@@ -48,7 +50,77 @@ Item {
         id: pfpSaveTimer
         interval: 400
         onTriggered: pfpState.setText(JSON.stringify({ opacity: page.avatarOpacity }))
-    } 
+    }
+
+    // ── Online & Privacy preferences (synced with sidepanel-state.json & bar-state.json) ──
+    property var sidepanelObj: ({})
+    property bool onlineLyrics: true
+    property var barObj: ({})
+    property string weatherCity: ""
+    property bool citySavedFlash: false
+
+    function setOnlineLyrics(on) {
+        page.onlineLyrics = on
+        const obj = Object.assign({}, page.sidepanelObj)
+        obj.onlineLyrics = on
+        page.sidepanelObj = obj
+        sidepanelStateFile.setText(JSON.stringify(obj))
+    }
+
+    function saveWeatherCity(city) {
+        const trimmed = String(city || "").trim()
+        page.weatherCity = trimmed
+        const obj = Object.assign({}, page.barObj)
+        obj.weatherCity = trimmed
+        page.barObj = obj
+        barStateFile.setText(JSON.stringify(obj, null, 2))
+        page.citySavedFlash = true
+        citySavedTimer.restart()
+        page.searchFocusReleased()
+    }
+
+    Timer {
+        id: citySavedTimer
+        interval: 1400
+        onTriggered: page.citySavedFlash = false
+    }
+
+    FileView {
+        id: sidepanelStateFile
+        path: page.stateDir + "/sidepanel-state.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const s = JSON.parse(text())
+                if (s && typeof s === "object") {
+                    page.sidepanelObj = s
+                    page.onlineLyrics = s.onlineLyrics !== false
+                }
+            } catch (e) {}
+        }
+    }
+
+    FileView {
+        id: barStateFile
+        path: page.stateDir + "/bar-state.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const s = JSON.parse(text())
+                if (s && typeof s === "object") {
+                    page.barObj = s
+                    if (typeof s.weatherCity === "string") {
+                        page.weatherCity = s.weatherCity
+                        if (!cityInput.activeFocus) cityInput.text = s.weatherCity
+                    }
+                }
+            } catch (e) {}
+        }
+    }
 
     // ── State ─────────────────────────────────────────────────
     // CPU / GPU / memory / network / temperatures come from the shared
@@ -730,6 +802,178 @@ Process {
                         InfoRow { sym: "computer"; label: "OS"; value: page.os }
                         InfoRow { sym: "window"; label: "WM"; value: page.wm }
                         InfoRow { sym: "schedule"; label: "UPTIME"; value: page.uptime }
+                    }
+                }
+            }
+
+            // ── Online & Privacy Controls ──
+            Rectangle {
+                width: parent.width
+                height: privCol.implicitHeight + 28
+                radius: 4
+                color: Theme.alpha(Theme.bgCard, 0.68)
+                border.width: 1
+                border.color: Theme.alpha(Theme.accentSolid, 0.22)
+
+                Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
+                Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
+
+                Column {
+                    id: privCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 14
+                    spacing: 12
+
+                    Row {
+                        spacing: 6
+                        LucidIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "shield"
+                            size: 14
+                            color: Theme.accentSolid
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "ONLINE & PRIVACY"
+                            color: Theme.accentSolid
+                            font.family: page.mono
+                            font.pixelSize: 10
+                            font.bold: true
+                            font.letterSpacing: 1.0
+                        }
+                    }
+
+                    // Toggle: Online Lyrics (lrclib.net / YouTube / SponsorBlock)
+                    RowLayout {
+                        width: parent.width
+                        spacing: 14
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                text: "Online Lyrics Lookup"
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            Text {
+                                text: "Sends current track title/artist to lrclib.net (and YouTube / sponsor.ajay.app for MV intro offset)"
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        SSwitch {
+                            checked: page.onlineLyrics
+                            interactive: true
+                            onToggled: v => page.setOnlineLyrics(v)
+                        }
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: Theme.alpha(Theme.text, 0.08)
+                    }
+
+                    // Weather City (manual city disables ip-api.com IP lookup)
+                    RowLayout {
+                        width: parent.width
+                        spacing: 10
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text {
+                                text: "Weather City (Disables IP Lookup)"
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            Text {
+                                text: page.weatherCity === ""
+                                    ? "Blank = auto-detect location via ip-api.com · Set a city (e.g. Hanoi) to query Open-Meteo directly"
+                                    : ("Manual city active (" + page.weatherCity + ") · ip-api.com IP lookup disabled")
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 185
+                            Layout.preferredHeight: 30
+                            radius: 3
+                            color: Theme.alpha(Theme._bgBase, 0.8)
+                            border.width: 1
+                            border.color: cityInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.14)
+
+                            TextInput {
+                                id: cityInput
+                                anchors.fill: parent
+                                anchors.leftMargin: 9
+                                anchors.rightMargin: 9
+                                verticalAlignment: Text.AlignVCenter
+                                clip: true
+                                color: Theme.text
+                                selectionColor: Theme.alpha(Theme.accentSolid, 0.32)
+                                selectedTextColor: Theme.text
+                                font.family: page.mono
+                                font.pixelSize: 11
+                                selectByMouse: true
+                                text: page.weatherCity
+                                onAccepted: page.saveWeatherCity(text)
+                                Keys.onEscapePressed: {
+                                    text = page.weatherCity
+                                    focus = false
+                                    page.searchFocusReleased()
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Auto (IP) / e.g. Hanoi"
+                                    font: parent.font
+                                    color: Theme.textFaint
+                                    visible: parent.text === "" && !parent.activeFocus
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 64
+                            Layout.preferredHeight: 30
+                            radius: 3
+                            color: page.citySavedFlash
+                                ? Theme.alpha(Theme.ok, 0.22)
+                                : Theme.alpha(Theme.accentSolid, saveCityMa.containsMouse ? 0.28 : 0.16)
+                            border.width: 1
+                            border.color: page.citySavedFlash ? Theme.ok : Theme.alpha(Theme.accentSolid, 0.55)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: page.citySavedFlash ? "SAVED" : "APPLY"
+                                color: page.citySavedFlash ? Theme.ok : Theme.accentSolid
+                                font.family: page.mono
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
+                            MouseArea {
+                                id: saveCityMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.saveWeatherCity(cityInput.text)
+                            }
+                        }
                     }
                 }
             }

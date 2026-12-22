@@ -17,6 +17,8 @@ Rectangle {
     property color accent: Theme.accent
     property bool active: false
     property bool expanded: false
+    property bool onlineEnabled: true
+    signal onlineToggled(bool nextVal)
 
     function px(n) { return Math.round(n * ui) }
     function fs(n) { return Math.round(n * ui * Math.min(tx, 1.15)) }
@@ -94,7 +96,8 @@ Rectangle {
     }
 
     function requestLyrics(force) {
-        if (!hasMedia) {
+        if (!hasMedia || !onlineEnabled) {
+            fetchProc.running = false
             loading = false
             found = false
             synced = false
@@ -134,10 +137,25 @@ Rectangle {
         if (active && hasMedia) refreshPosition()
     }
 
+    onOnlineEnabledChanged: {
+        if (!onlineEnabled) {
+            fetchProc.running = false
+            loading = false
+            found = false
+            synced = false
+            instrumental = false
+            lines = []
+            fetchedKey = ""
+            expanded = false
+        } else if (active && hasMedia) {
+            requestLyrics(true)
+        }
+    }
+
     onActiveChanged: {
         if (active && hasMedia) {
             refreshPosition()
-            if (fetchedKey !== trackKey) requestLyrics(false)
+            if (onlineEnabled && fetchedKey !== trackKey) requestLyrics(false)
             Qt.callLater(() => scrollToLine(currentIdx >= 0 ? currentIdx : 0, false))
         } else {
             userScrolling = false
@@ -448,7 +466,7 @@ Rectangle {
             height: parent.height
             clip: true
 
-            // Top-right expand/collapse + refresh controls
+            // Top-right online toggle + expand/collapse + refresh controls
             Row {
                 anchors.top: parent.top
                 anchors.right: parent.right
@@ -456,7 +474,26 @@ Rectangle {
                 z: 10
 
                 Rectangle {
-                    visible: !box.found && !box.loading
+                    width: box.px(22); height: box.px(22); radius: box.px(6)
+                    color: onlineMa.containsMouse
+                        ? Theme.alpha(box.accent, 0.20)
+                        : (box.onlineEnabled ? "transparent" : Theme.alpha(Theme.text, 0.08))
+                    LucidIcon {
+                        anchors.centerIn: parent
+                        name: box.onlineEnabled ? "lyrics" : "visibility_off"
+                        size: box.px(13)
+                        color: box.onlineEnabled
+                            ? (onlineMa.containsMouse ? box.accent : Theme.textDim)
+                            : Theme.textFaint
+                    }
+                    MouseArea {
+                        id: onlineMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: box.onlineToggled(!box.onlineEnabled)
+                    }
+                }
+
+                Rectangle {
+                    visible: box.onlineEnabled && !box.found && !box.loading
                     width: box.px(22); height: box.px(22); radius: box.px(6)
                     color: refMa.containsMouse ? Theme.alpha(Theme.text, 0.12) : "transparent"
                     LucidIcon {
@@ -470,7 +507,7 @@ Rectangle {
                 }
 
                 Rectangle {
-                    visible: box.found && box.lines.length > 0
+                    visible: box.onlineEnabled && box.found && box.lines.length > 0
                     width: box.px(22); height: box.px(22); radius: box.px(6)
                     color: expMa.containsMouse ? Theme.alpha(box.accent, 0.20) : Theme.alpha(Theme.text, 0.06)
                     LucidIcon {
@@ -489,13 +526,15 @@ Rectangle {
                 }
             }
 
-            // Status placeholders (loading / instrumental / not found)
+            // Status placeholders (disabled / loading / instrumental / not found)
             Text {
                 anchors.centerIn: parent
-                visible: box.loading || !box.found || box.instrumental || box.lines.length === 0
-                text: box.loading
-                    ? "Đang tìm lyrics..."
-                    : (box.instrumental ? "♫ Nhạc không lời" : "Chưa có lyrics cho bài này")
+                visible: !box.onlineEnabled || box.loading || !box.found || box.instrumental || box.lines.length === 0
+                text: !box.onlineEnabled
+                    ? "Online lyrics đã tắt (bấm biểu tượng góc phải để bật)"
+                    : (box.loading
+                        ? "Đang tìm lyrics..."
+                        : (box.instrumental ? "♫ Nhạc không lời" : "Chưa có lyrics cho bài này"))
                 color: Theme.textDim
                 font.family: Theme.fontFamily
                 font.pixelSize: box.fs(11)
