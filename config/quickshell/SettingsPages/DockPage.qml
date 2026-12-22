@@ -107,11 +107,11 @@ Item {
         signal toggled(bool nextVal)
 
         width: contentCol.width
-        height: 58
-        radius: 10
-        color: Theme.bgCard
+        height: 60
+        radius: 4
+        color: Theme.alpha(Theme.bgCard, 0.72)
         border.width: 1
-        border.color: rowMouse.containsMouse ? Theme.borderAccent : Theme.border
+        border.color: rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.16) : Theme.alpha(Theme.text, 0.08)
 
         RowLayout {
             anchors.fill: parent
@@ -214,11 +214,11 @@ Item {
             // Wave screen edge selector (Bottom / Top)
             Rectangle {
                 width: contentCol.width
-                height: 58
-                radius: 10
-                color: Theme.bgCard
+                height: 60
+                radius: 4
+                color: Theme.alpha(Theme.bgCard, 0.68)
                 border.width: 1
-                border.color: Theme.border
+                border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
                 RowLayout {
                     anchors.fill: parent
@@ -258,12 +258,12 @@ Item {
                                 readonly property bool active: page.wavePosition === modelData.id
                                 width: 74
                                 height: 30
-                                radius: 8
+                                radius: 3
                                 color: active
-                                    ? Theme.alpha(Theme.accentSolid, 0.24)
-                                    : (posBtnMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgPanel)
+                                    ? Theme.alpha(Theme.accentSolid, 0.18)
+                                    : (posBtnMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                 border.width: 1
-                                border.color: active ? Theme.accentSolid : Theme.border
+                                border.color: active ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
 
                                 Text {
                                     anchors.centerIn: parent
@@ -301,11 +301,11 @@ Item {
             // Quick test button for Wave preview
             Rectangle {
                 width: contentCol.width
-                height: 44
-                radius: 10
-                color: demoMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                height: 46
+                radius: 4
+                color: demoMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.14) : Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
-                border.color: demoMouse.containsMouse ? Theme.accentSolid : Theme.border
+                border.color: demoMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.alpha(Theme.text, 0.08)
 
                 RowLayout {
                     anchors.fill: parent
@@ -359,11 +359,11 @@ Item {
                     required property int index
 
                     width: contentCol.width
-                    height: 46
-                    radius: 9
-                    color: Theme.bgCard
+                    height: 48
+                    radius: 3
+                    color: Theme.alpha(Theme.bgCard, 0.72)
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.alpha(Theme.text, 0.08)
 
                     RowLayout {
                         anchors.fill: parent
@@ -405,7 +405,7 @@ Item {
 
                         // Move up
                         Rectangle {
-                            width: 28; height: 26; radius: 6
+                            width: 28; height: 26; radius: 3
                             visible: index > 0
                             color: upMa.containsMouse ? Theme.alpha(Theme.text, 0.12) : "transparent"
                             LucidIcon {
@@ -420,7 +420,7 @@ Item {
 
                         // Move down
                         Rectangle {
-                            width: 28; height: 26; radius: 6
+                            width: 28; height: 26; radius: 3
                             visible: index < page.pinnedIds.length - 1
                             color: dnMa.containsMouse ? Theme.alpha(Theme.text, 0.12) : "transparent"
                             LucidIcon {
@@ -435,7 +435,7 @@ Item {
 
                         // Remove
                         Rectangle {
-                            width: 28; height: 26; radius: 6
+                            width: 28; height: 26; radius: 3
                             color: rmMa.containsMouse ? Theme.alpha(Theme.danger, 0.22) : "transparent"
                             LucidIcon {
                                 anchors.centerIn: parent; name: "close"; size: 15

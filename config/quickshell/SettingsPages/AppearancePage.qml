@@ -753,12 +753,12 @@ Item {
 
     component SectionTitle: Text {
         color: Theme.textFaint
-        font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.8
+        font.family: Theme.monoFont; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.4
     }
 
     component GroupLabel: Text {
         color: Theme.textFaint
-        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.7
+        font.family: Theme.monoFont; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.1
     }
 
     component Note: Text {
@@ -770,7 +770,7 @@ Item {
 
     component Divider: Rectangle {
         width: parent.width; height: 1
-        color: Theme.border
+        color: Theme.alpha(Theme.text, 0.07)
     }
 
     component Card: Rectangle {
@@ -778,15 +778,19 @@ Item {
         readonly property bool isCard: true
         default property alias contentData: cardColumn.data
         width: parent.width
-        height: cardColumn.implicitHeight + 28
-        radius: 10
-        color: Theme.bgCard; border.width: 1; border.color: Theme.border
+        height: cardColumn.implicitHeight + 32
+        radius: 4
+        color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
+
+        // Tactical corner bracket pip (top-left)
+        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
+        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
 
         Column {
             id: cardColumn
-            x: 14; y: 14
-            width: parent.width - 28
-            spacing: 12
+            x: 16; y: 16
+            width: parent.width - 32
+            spacing: 13
         }
     }
 
@@ -796,12 +800,12 @@ Item {
         property bool current: false
         property bool buttonEnabled: true
         signal clicked()
-        height: 30; radius: 8
+        height: 30; radius: 3
         opacity: buttonEnabled ? 1.0 : 0.35
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
              : (sbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current ? Theme.accentSolid : (sbMouse.containsMouse ? Theme.borderAccent : Theme.border)
+        border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (sbMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
         Behavior on color { ColorAnimation { duration: 110 } }
         Behavior on border.color { ColorAnimation { duration: 110 } }
 
@@ -850,12 +854,12 @@ Item {
         signal toggled(bool v)
 
         width: parent.cellWidth ?? parent.width
-        height: 38
-        radius: 8
+        height: 40
+        radius: 3
         opacity: enabled ? 1.0 : 0.4
-        color: tgMouse.containsMouse ? Theme.alpha(Theme.text, 0.06) : Theme.alpha(Theme.text, 0.03)
+        color: tgMouse.containsMouse ? Theme.alpha(Theme.text, 0.065) : Theme.alpha(Theme.text, 0.03)
         border.width: 1
-        border.color: tg.checked ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.border
+        border.color: tg.checked ? Theme.alpha(Theme.accentSolid, 0.42) : Theme.alpha(Theme.text, 0.075)
         Behavior on color { ColorAnimation { duration: 110 } }
         Behavior on border.color { ColorAnimation { duration: 110 } }
 
@@ -966,17 +970,17 @@ Item {
 
             Rectangle {
                 id: swatch
-                width: 30; height: 30; radius: 8
+                width: 30; height: 30; radius: 3
                 color: page.hexToQt(hx.value)
-                border.width: 1; border.color: Theme.borderAccent
+                border.width: 1; border.color: Theme.alpha(Theme.text, 0.16)
             }
 
             Rectangle {
                 width: parent.width - swatch.width - parent.spacing
-                height: 30; radius: 8
+                height: 30; radius: 3
                 color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                 border.width: 1
-                border.color: hexField.activeFocus ? Theme.accentSolid : Theme.border
+                border.color: hexField.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                 TextInput {
                     id: hexField
@@ -1071,12 +1075,12 @@ Item {
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
             policy: ScrollBar.AsNeeded
-            implicitWidth: 6
+            implicitWidth: 5
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                implicitWidth: 4
+                implicitWidth: 3
                 radius: 2
-                color: Theme.alpha(Theme.accentSolid, 0.35)
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
         Column {
@@ -1371,10 +1375,10 @@ Item {
 
                         Rectangle {
                             width: parent.width - parent.spacing * 2 - useBtn.width - browseBtn.width
-                            height: 30; radius: 8
+                            height: 30; radius: 3
                             color: Theme.alpha(Theme._bgBase, 0.72); clip: true
                             border.width: 1
-                            border.color: pathInput.activeFocus ? Theme.accentSolid : Theme.border
+                            border.color: pathInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                             TextInput {
                                 id: pathInput

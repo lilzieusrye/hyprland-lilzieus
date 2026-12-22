@@ -110,10 +110,10 @@ Item {
     component Frame: Rectangle {
         property bool active: false
         anchors.fill: parent
-        radius: 10
-        color: active ? Theme.alpha(Theme.accentSolid, 0.08) : Theme.bgCard
+        radius: 4
+        color: active ? Theme.alpha(Theme.accentSolid, 0.09) : Theme.alpha(Theme.bgCard, 0.72)
         border.width: 1
-        border.color: active ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.border
+        border.color: active ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.alpha(Theme.text, 0.08)
     }
 
     // Crisp action pill button
@@ -127,7 +127,7 @@ Item {
 
         implicitWidth: label.implicitWidth + 20
         implicitHeight: 28
-        radius: 7
+        radius: 3
         opacity: clickable ? 1.0 : 0.45
         color: area.containsMouse && clickable
             ? Theme.alpha(btn.hoverColor, 0.22)
@@ -202,7 +202,7 @@ Item {
                 Rectangle {
                     height: 20
                     width: bTxt.implicitWidth + 12
-                    radius: 6
+                    radius: 3
                     color: Theme.alpha(Theme.text, 0.06)
                     Text {
                         id: bTxt
@@ -584,10 +584,10 @@ Item {
 
                 Rectangle {
                     id: rescanBtn
-                    width: 82; height: 28; radius: 8
-                    color: rescanMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                    width: 82; height: 30; radius: 3
+                    color: rescanMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
-                    border.color: (rescanMouse.containsMouse || pRescan.running) ? Theme.accentSolid : Theme.border
+                    border.color: (rescanMouse.containsMouse || pRescan.running) ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
                     opacity: page.wifiEnabled ? 1.0 : 0.35
 
                     Row {
@@ -624,11 +624,11 @@ Item {
             Rectangle {
                 id: wifiToggle
                 width: parent.width
-                height: 58
-                radius: 10
-                color: Theme.bgCard
+                height: 60
+                radius: 4
+                color: Theme.alpha(Theme.bgCard, 0.72)
                 border.width: 1
-                border.color: toggleMouse.containsMouse ? Theme.borderAccent : Theme.border
+                border.color: toggleMouse.containsMouse ? Theme.alpha(Theme.text, 0.16) : Theme.alpha(Theme.text, 0.08)
 
                 Row {
                     anchors.left: parent.left
@@ -816,7 +816,7 @@ Item {
                                 color: Theme.alpha(Theme._bgBase, 0.72)
                                 border.color: Theme.accentSolid
                                 border.width: 1
-                                radius: 8
+                                radius: 3
 
                                 TextInput {
                                     id: pwField

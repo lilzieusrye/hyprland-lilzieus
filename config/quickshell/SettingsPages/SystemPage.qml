@@ -369,11 +369,15 @@ Item {
         property bool dual: false
 
         width: parent.width
-        height: 112
-        radius: 10
-        color: Theme.bgCard
+        height: 114
+        radius: 4
+        color: Theme.alpha(Theme.bgCard, 0.68)
         border.width: 1
-        border.color: Theme.border
+        border.color: Theme.alpha(Theme.accentSolid, 0.22)
+
+        // Tactical corner bracket pip (top-left)
+        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
+        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
 
         onHistoryChanged: graphCanvas.requestPaint()
         onHistory2Changed: graphCanvas.requestPaint()
@@ -426,7 +430,7 @@ Item {
                         Rectangle {
                             height: 20
                             width: bdgTxt.implicitWidth + 12
-                            radius: 6
+                            radius: 3
                             color: Theme.alpha(Theme.accentSolid, 0.14)
                             Text {
                                 id: bdgTxt
@@ -445,10 +449,10 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 58
-                radius: 7
+                radius: 3
                 color: Theme.alpha(Theme._bgBase, 0.55)
                 border.width: 1
-                border.color: Theme.border
+                border.color: Theme.alpha(Theme.text, 0.07)
 
                 Canvas {
                     id: graphCanvas
@@ -585,18 +589,18 @@ Process {
                 subtitle: "Host session info, avatar, and live CPU / GPU / RAM / Network telemetry"
 
                 Rectangle {
-                    height: 26
-                    width: clkTxt.implicitWidth + 16
-                    radius: 7
-                    color: Theme.bgCard
+                    height: 28
+                    width: clkTxt.implicitWidth + 18
+                    radius: 3
+                    color: Theme.alpha(Theme.text, 0.055)
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.alpha(Theme.text, 0.08)
                     Text {
                         id: clkTxt
                         anchors.centerIn: parent
                         text: page.currentTime
                         color: Theme.accentSolid
-                        font.family: Theme.fontFamily
+                        font.family: Theme.monoFont
                         font.pixelSize: 12
                         font.bold: true
                     }
@@ -605,11 +609,11 @@ Process {
 
             Rectangle {
                 width: parent.width
-                height: 156
-                radius: 12
-                color: Theme.bgCard
+                height: 158
+                radius: 4
+                color: Theme.alpha(Theme.bgCard, 0.68)
                 border.width: 1
-                border.color: Theme.border
+                border.color: Theme.alpha(Theme.accentSolid, 0.22)
 
                 Row {
                     anchors.fill: parent

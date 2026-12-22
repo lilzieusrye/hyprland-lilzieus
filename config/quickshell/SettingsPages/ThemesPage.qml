@@ -172,6 +172,11 @@ Item {
         }
     }
 
+    Connections {
+        target: Theme
+        function onPaletteChanged() { stateView.reload() }
+    }
+
     // Current wallpaper path, written by commands.sh on every wallpaper change
     FileView {
         id: lastWallpaperView
@@ -856,12 +861,12 @@ function parseTheme(text) {
         signal toggled()
 
         width: parent.width
-        height: 44
-        radius: 10
+        height: 46
+        radius: 3
         color: tbRoot.checked ? Theme.alpha(Theme.accentSolid, 0.14)
-             : (hover.containsMouse ? Theme.alpha(Theme.text, 0.07) : Theme.bgCard)
+             : (hover.containsMouse ? Theme.alpha(Theme.text, 0.07) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: 1
-        border.color: tbRoot.checked ? Theme.accentSolid : (hover.containsMouse ? Theme.borderAccent : Theme.border)
+        border.color: tbRoot.checked ? Theme.alpha(Theme.accentSolid, 0.6) : (hover.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -910,12 +915,12 @@ function parseTheme(text) {
         property bool primary: false
         signal clicked()
 
-        height: 44
-        radius: 10
+        height: 46
+        radius: 3
         color: primary ? Theme.alpha(Theme.accentSolid, ma.containsMouse ? 0.28 : 0.18)
-                       : (ma.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.bgCard)
+                       : (ma.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: 1
-        border.color: (primary || ma.containsMouse) ? Theme.accentSolid : Theme.border
+        border.color: (primary || ma.containsMouse) ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
 
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -955,23 +960,27 @@ function parseTheme(text) {
         property string pid: command.indexOf("preset ") === 0 ? command.substring(7) : "default"
 
         readonly property var p: page.pal(pid)
-        readonly property bool active: page.activeId === pid
+        readonly property bool active: !page.usingGenerated && page.activeId === pid
         readonly property bool hovered: mouse.containsMouse
 
         width: parent && parent.columns
         ? (parent.width - (parent.columns - 1) * parent.spacing) / parent.columns
         : 0
-        height: 84
-        radius: 10
+        height: 86
+        radius: 4
         color: btn.active ? Theme.alpha(Theme.accentSolid, 0.12)
-             : (btn.hovered ? Theme.alpha(Theme.text, 0.07) : Theme.bgCard)
+             : (btn.hovered ? Theme.alpha(Theme.text, 0.07) : Theme.alpha(Theme.bgCard, 0.72))
         border.width: btn.active ? 1.5 : 1
-        border.color: (btn.active || btn.hovered) ? Theme.accentSolid : Theme.border
+        border.color: (btn.active || btn.hovered) ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
         scale: btn.hovered ? 1.015 : 1.0
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
+
+        // Top-left active accent laser pip
+        Rectangle { visible: btn.active; x: 0; y: 0; width: 20; height: 2; color: Theme.accentSolid }
+        Rectangle { visible: btn.active; x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
 
         Column {
             anchors.fill: parent
@@ -982,7 +991,7 @@ function parseTheme(text) {
             Rectangle {
                 width: parent.width
                 height: 36
-                radius: 6
+                radius: 3
                 color: btn.p.bg
                 border.width: 1
                 border.color: Theme.alpha(btn.p.muted, 0.45)
@@ -991,8 +1000,8 @@ function parseTheme(text) {
                     x: 0; y: 0
                     width: parent.width
                     height: 9
-                    topLeftRadius: 6
-                    topRightRadius: 6
+                    topLeftRadius: 2
+                    topRightRadius: 2
                     color: btn.p.surface
                 }
                 Row {
@@ -1078,6 +1087,7 @@ function parseTheme(text) {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
+                page.stateMode = "preset"
                 page.activeId = btn.pid
                 page.runTheme(btn.command)
             }
@@ -1095,12 +1105,12 @@ function parseTheme(text) {
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
             policy: ScrollBar.AsNeeded
-            implicitWidth: 6
+            implicitWidth: 5
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                implicitWidth: 4
+                implicitWidth: 3
                 radius: 2
-                color: Theme.alpha(Theme.accentSolid, 0.35)
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 
@@ -1186,10 +1196,10 @@ function parseTheme(text) {
                         Rectangle {
                             width: nameRow.width - 2 * (topRow.cellW + nameRow.spacing)
                             height: 44
-                            radius: 9
+                            radius: 3
                             color: Theme.alpha(Theme._bgBase, 0.72)
                             border.width: 1
-                            border.color: nameInput.activeFocus ? Theme.accentSolid : Theme.border
+                            border.color: nameInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                             TextInput {
                                 id: nameInput
@@ -1290,7 +1300,7 @@ function parseTheme(text) {
                                 anchors.top: parent.top
                                 anchors.right: parent.right
                                 anchors.margins: 4
-                                radius: 10
+                                radius: 3
                                 color: delMa.containsMouse ? Theme.alpha(Theme.accent, 0.25) : "#00000000"
                                 LucidIcon {
                                     anchors.centerIn: parent
@@ -1340,10 +1350,10 @@ function parseTheme(text) {
                     Rectangle {
                         width: profNameRow.width - 2 * (topRow.cellW + profNameRow.spacing)
                         height: 44
-                        radius: 9
+                        radius: 3
                         color: Theme.alpha(Theme._bgBase, 0.72)
                         border.width: 1
-                        border.color: profileNameInput.activeFocus ? Theme.accentSolid : Theme.border
+                        border.color: profileNameInput.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                         TextInput {
                             id: profileNameInput
@@ -1576,10 +1586,10 @@ function parseTheme(text) {
                             Rectangle {
                                 visible: !row.hdr
                                 anchors.fill: parent
-                                radius: Theme.radius
-                                color: rowHover.containsMouse ? Theme.alpha(Theme.accent, 0.08) : "#00000000"
+                                radius: 3
+                                color: rowHover.containsMouse ? Theme.alpha(Theme.accentSolid, 0.08) : Theme.alpha(Theme.bgCard, 0.55)
                                 border.width: 1
-                                border.color: rowHover.containsMouse ? Theme.accent : Theme.border
+                                border.color: rowHover.containsMouse ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.alpha(Theme.text, 0.08)
 
                                 MouseArea {
                                     id: rowHover
@@ -1636,8 +1646,8 @@ function parseTheme(text) {
                                     color: "#00000000"
                                     border.width: 1
                                     border.color: hexInput.activeFocus
-                                                  ? Theme.accent
-                                                  : (page.isHex(hexInput.text) ? Theme.border : "#ff5555")
+                                                  ? Theme.accentSolid
+                                                  : (page.isHex(hexInput.text) ? Theme.alpha(Theme.text, 0.08) : Theme.danger)
 
                                     TextInput {
                                         id: hexInput

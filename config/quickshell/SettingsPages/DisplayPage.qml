@@ -656,12 +656,12 @@ Item {
 
         ScrollBar.vertical: ScrollBar {
             policy: ScrollBar.AsNeeded
-            implicitWidth: 6
+            implicitWidth: 5
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                implicitWidth: 4
+                implicitWidth: 3
                 radius: 2
-                color: Theme.alpha(Theme.accentSolid, 0.35)
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 
@@ -675,10 +675,10 @@ Item {
                 subtitle: "Monitor resolution, refresh rate, scale, rotation, and arrangement"
 
                 Rectangle {
-                    width: 82; height: 28; radius: 8
-                    color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.bgCard
+                    width: 82; height: 30; radius: 3
+                    color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                     border.width: 1
-                    border.color: resetMouse.containsMouse ? Theme.accentSolid : Theme.border
+                    border.color: resetMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.6) : Theme.alpha(Theme.text, 0.08)
                     Text {
                         anchors.centerIn: parent; text: "RESET"; color: resetMouse.containsMouse ? Theme.accentSolid : Theme.textDim
                         font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.6
@@ -707,17 +707,17 @@ Item {
                         readonly property var others: page.activeMonitors.filter(m => m.name !== modelData.name)
                         readonly property var refMon: others.find(m => m.name === refName) || others[0]
                         width: parent.width
-                        height: cardColumn.implicitHeight + 28
-                        radius: 10
-                        color: Theme.bgCard; border.width: 1
-                        border.color: modelData.focused && !off ? Theme.alpha(Theme.accentSolid, 0.55) : Theme.border
+                        height: cardColumn.implicitHeight + 32
+                        radius: 4
+                        color: Theme.alpha(Theme.bgCard, 0.72); border.width: 1
+                        border.color: modelData.focused && !off ? Theme.alpha(Theme.accentSolid, 0.45) : Theme.alpha(Theme.text, 0.08)
 
                         Column {
                             id: cardColumn
                             anchors.left: parent.left; anchors.right: parent.right
                             anchors.top: parent.top
-                            anchors.margins: 14
-                            spacing: 10
+                            anchors.margins: 16
+                            spacing: 11
 
                             Item {
                                 width: parent.width; height: 28
@@ -742,7 +742,7 @@ Item {
 
                                     Rectangle {
                                         visible: !card.off
-                                        height: 20; width: specTxt.implicitWidth + 14; radius: 6
+                                        height: 20; width: specTxt.implicitWidth + 14; radius: 3
                                         color: Theme.alpha(Theme.text, 0.06)
                                         anchors.verticalCenter: parent.verticalCenter
                                         Text {
@@ -761,10 +761,10 @@ Item {
 
                                     Rectangle {
                                         visible: !card.off && page.activeMonitors.length > 1
-                                        width: 78; height: 26; radius: 7
+                                        width: 78; height: 26; radius: 3
                                         color: card.main ? Theme.alpha(Theme.accentSolid, 0.16) : (mainMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                         border.width: 1
-                                        border.color: card.main ? Theme.accentSolid : (mainMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                        border.color: card.main ? Theme.alpha(Theme.accentSolid, 0.6) : (mainMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
                                         Text {
                                             anchors.centerIn: parent
@@ -784,10 +784,10 @@ Item {
 
                                     Rectangle {
                                         visible: card.off || page.activeMonitors.length > 1
-                                        width: 74; height: 26; radius: 7
+                                        width: 74; height: 26; radius: 3
                                         color: toggleMouse.containsMouse ? Theme.alpha(card.off ? Theme.ok : Theme.danger, 0.18) : Theme.alpha(Theme.text, 0.04)
                                         border.width: 1
-                                        border.color: toggleMouse.containsMouse ? (card.off ? Theme.ok : Theme.danger) : Theme.border
+                                        border.color: toggleMouse.containsMouse ? (card.off ? Theme.ok : Theme.danger) : Theme.alpha(Theme.text, 0.08)
 
                                         Text {
                                             anchors.centerIn: parent
@@ -808,7 +808,7 @@ Item {
 
                             Rectangle {
                                 visible: !card.off
-                                width: parent.width; height: 1; color: Theme.border
+                                width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07)
                             }
 
                             Row {
@@ -856,10 +856,10 @@ Item {
                                             id: resButton
                                             required property string modelData
                                             property bool current: modelData === card.modelData.width + "x" + card.modelData.height
-                                            width: 92; height: 28; radius: 7
+                                            width: 92; height: 28; radius: 3
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (resMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current ? Theme.accentSolid : (resMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                            border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (resMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: resButton.modelData
@@ -898,10 +898,10 @@ Item {
                                             id: rateButton
                                             required property var modelData
                                             property bool current: Math.abs(modelData - card.modelData.refreshRate) < 0.05
-                                            width: 78; height: 28; radius: 7
+                                            width: 78; height: 28; radius: 3
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rateMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current ? Theme.accentSolid : (rateMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                            border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (rateMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: rateButton.modelData.toFixed(2)
@@ -942,10 +942,10 @@ Item {
                                             id: rotButton
                                             required property var modelData
                                             property bool current: (card.modelData.transform || 0) === modelData.value
-                                            width: 78; height: 28; radius: 7
+                                            width: 78; height: 28; radius: 3
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (rotMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current ? Theme.accentSolid : (rotMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                            border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (rotMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: rotButton.modelData.label
@@ -981,10 +981,10 @@ Item {
                                             id: refButton
                                             required property string modelData
                                             property bool current: card.refMon !== undefined && card.refMon.name === modelData
-                                            width: 92; height: 28; radius: 7
+                                            width: 92; height: 28; radius: 3
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (refMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current ? Theme.accentSolid : (refMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                            border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (refMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: refButton.modelData
@@ -1021,10 +1021,10 @@ Item {
                                             required property string modelData
                                             property string side: modelData.toLowerCase()
                                             property bool current: card.refMon !== undefined && page.relation(card.modelData, card.refMon) === side
-                                            width: 78; height: 28; radius: 7
+                                            width: 78; height: 28; radius: 3
                                             color: current ? Theme.alpha(Theme.accentSolid, 0.16) : (posMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                                             border.width: 1
-                                            border.color: current ? Theme.accentSolid : (posMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                                            border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (posMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: posButton.modelData

@@ -1,27 +1,13 @@
 import QtQuick
 
-// Reusable slider extracted from BarPage's BarSlider.
+// Precision Sci-Fi Telemetry Fader shared across Settings pages.
 //
 // Two layouts:
 //   stacked (default)         inline: true  (for use inside a Row, e.g. volume rows)
-//   LABEL ........ value      ───────●───────  value
-//   ───────●──────────────
+//   LABEL ......... [ 0.85 ]  ────[|]──── [ 0.85 ]
+//   ───[|]──────────────────
 //
-// Input:
-//   - drag the track with the mouse
-//   - click the value to type a number (Enter = apply, Esc = cancel)
-//   - when focused (click the slider / Tab): Left/Right = one step,
-//     PageUp/PageDown = 10 steps, Home/End = min/max, Enter = edit value,
-//     Ctrl+Z = undo, Ctrl+Y or Ctrl+Shift+Z = redo, Esc = escapePressed()
-//
-// The component does NOT write `value` itself: bind it and handle `moved`
-//   ValueSlider {
-//       label: "SCALE"; from: 0.5; to: 2; step: 0.05; unit: "×"; decimals: 2
-//       value: myThing.scale
-//       onMoved: v => myThing.scale = v
-//   }
-//
-// Undo history is per slider: one drag = one entry, each key press / typed value = one entry.
+// Preserves full keyboard, undo/redo, and inline numeric edit APIs.
 Item {
     id: sl
 
@@ -36,17 +22,17 @@ Item {
     property string unit: ""
     property real displayScale: 1
     property int decimals: 0
-    property string zeroText: ""       // shown instead of the number when value is 0 (e.g. "AUTO")
-    property string displayText: ""    // if set, shown instead of the number (e.g. "MUTED"); typing still edits the real value
+    property string zeroText: ""
+    property string displayText: ""
 
     // ---- layout ----
-    property bool inline: false        // single row: [track] [value]; the label is not shown
-    property real valueWidth: 52       // width of the value box in inline mode
+    property bool inline: false
+    property real valueWidth: 56
     property int valueFontSize: Theme.textSizeSmall
 
     // ---- behaviour ----
-    property bool keyboardAdjust: true // arrow keys etc. while focused
-    property bool undoKeys: true       // Ctrl+Z / Ctrl+Y while focused
+    property bool keyboardAdjust: true
+    property bool undoKeys: true
     property int undoLimit: 100
     property bool editing: false
 
@@ -54,15 +40,15 @@ Item {
     property color accentColor: Theme.accentSolid
     property color valueColor: Theme.text
 
-    signal moved(real v)       // fired on every change (drag, keys, typed value, undo/redo)
-    signal committed(real v)   // fired when a drag ends, or after a typed/key/undo change
-    signal editFinished()      // typing ended (Enter/Esc/focus lost): give focus back to your window here
-    signal escapePressed()     // Esc while the slider itself has focus (e.g. close the window)
+    signal moved(real v)
+    signal committed(real v)
+    signal editFinished()
+    signal escapePressed()
 
     readonly property real ratio: to > from ? Math.max(0, Math.min(1, (value - from) / (to - from))) : 0
     readonly property bool canUndo: _undo.length > 0
     readonly property bool canRedo: _redo.length > 0
-    readonly property bool dragging: _dragging   // true while the mouse is held on the track
+    readonly property bool dragging: _dragging
 
     // internal undo state
     property var _undo: []
@@ -71,9 +57,8 @@ Item {
     property bool _dragging: false
     property bool _dragPushed: false
 
-    // inside a Cols/Grid take one cell, anywhere else the full width
     width: parent.cellWidth ?? parent.width
-    height: inline ? 30 : 40
+    height: inline ? 30 : 44
     opacity: enabled ? 1.0 : 0.4
     activeFocusOnTab: keyboardAdjust || undoKeys
 
@@ -87,7 +72,6 @@ Item {
         return Math.max(from, Math.min(to, v))
     }
 
-    // remember the current value before it changes (a whole drag counts as one entry)
     function record() {
         if (_applying) return
         if (_dragging) {
@@ -97,10 +81,9 @@ Item {
         _undo.push(value)
         if (_undo.length > undoLimit) _undo.shift()
         _redo = []
-        _undo = _undo   // re-assign so canUndo / canRedo update
+        _undo = _undo
     }
 
-    // live change (drag)
     function emitIfChanged(v) {
         v = clampSnap(v)
         if (v === value) return
@@ -108,7 +91,6 @@ Item {
         moved(v)
     }
 
-    // moved + committed in one go (typed values, key presses, undo/redo have no "release")
     function emitCommitted(v) {
         v = clampSnap(v)
         if (v === value) return
@@ -158,7 +140,7 @@ Item {
     }
 
     Keys.onPressed: event => {
-        if (editing || !enabled) return     // the TextInput handles its own keys (incl. its own Ctrl+Z)
+        if (editing || !enabled) return
 
         if (event.key === Qt.Key_Escape) {
             escapePressed()
@@ -166,7 +148,6 @@ Item {
             return
         }
 
-        // undo / redo
         if (undoKeys && (event.modifiers & Qt.ControlModifier)) {
             if (event.key === Qt.Key_Z && (event.modifiers & Qt.ShiftModifier)) {
                 redo(); event.accepted = true; return
@@ -192,18 +173,22 @@ Item {
     }
 
     // ------------------------------------------------------------------
-    // Label + value
+    // Technical Label + Monospace Telemetry Readout
     // ------------------------------------------------------------------
 
     Text {
         visible: !sl.inline
         anchors.left: parent.left
-        anchors.right: valueBox.left; anchors.rightMargin: 8
-        y: 1
+        anchors.right: valueBox.left
+        anchors.rightMargin: 8
+        y: 3
         elide: Text.ElideRight
         text: sl.label
         color: Theme.textDim
-        font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.4
+        font.family: Theme.monoFont
+        font.pixelSize: 10
+        font.weight: Font.DemiBold
+        font.letterSpacing: 0.6
     }
 
     Item {
@@ -211,44 +196,65 @@ Item {
         anchors.right: parent.right
         y: sl.inline ? Math.round((sl.height - height) / 2) : 0
         width: sl.inline ? sl.valueWidth
-                         : Math.max(44, (sl.editing ? Math.max(54, valueText.implicitWidth + 12) : valueText.implicitWidth + 12))
-        height: 20
+                         : Math.max(50, (sl.editing ? Math.max(60, valueText.implicitWidth + 16) : valueText.implicitWidth + 16))
+        height: 21
 
         Rectangle {
             anchors.fill: parent
-            radius: 5
-            color: sl.editing ? Theme.alpha(sl.accentColor, 0.16)
-                 : (valueMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.05))
-            border.width: sl.editing ? 1 : 0
-            border.color: sl.accentColor
+            radius: 3
+            color: sl.editing
+                ? Theme.alpha(sl.accentColor, 0.18)
+                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.12) : Theme.alpha(Theme.text, 0.055))
+            border.width: 1
+            border.color: sl.editing
+                ? sl.accentColor
+                : (valueMouse.containsMouse ? Theme.alpha(sl.accentColor, 0.55) : Theme.alpha(Theme.text, 0.11))
+            Behavior on color { ColorAnimation { duration: 90 } }
+            Behavior on border.color { ColorAnimation { duration: 90 } }
+
+            // Left micro accent notch
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.margins: 2
+                width: 2
+                radius: 1
+                color: sl.editing || sl._dragging ? sl.accentColor : Theme.alpha(sl.accentColor, 0.5)
+            }
         }
 
         Text {
             id: valueText
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: 1
             visible: !sl.editing
             text: sl.displayText !== "" ? sl.displayText
                   : (sl.zeroText !== "" && sl.value === 0)
                   ? sl.zeroText
                   : (sl.value * sl.displayScale).toFixed(sl.decimals) + sl.unit
-            color: valueMouse.containsMouse ? sl.accentColor : sl.valueColor
-            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
+            color: (valueMouse.containsMouse || sl._dragging) ? sl.accentColor : sl.valueColor
+            font.family: Theme.monoFont
+            font.pixelSize: 10
+            font.bold: true
         }
 
         TextInput {
             id: valueEdit
             anchors.fill: parent
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
+            anchors.leftMargin: 6
+            anchors.rightMargin: 5
             visible: sl.editing
             verticalAlignment: TextInput.AlignVCenter
             horizontalAlignment: TextInput.AlignHCenter
             selectByMouse: true
             inputMethodHints: Qt.ImhFormattedNumbersOnly
             color: sl.accentColor
-            selectionColor: Theme.alpha(sl.accentColor, 0.35)
+            selectionColor: Theme.alpha(sl.accentColor, 0.32)
             selectedTextColor: Theme.text
-            font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true
+            font.family: Theme.monoFont
+            font.pixelSize: 10
+            font.bold: true
 
             Keys.onReturnPressed: { sl.commitEdit(); sl.editFinished() }
             Keys.onEnterPressed:  { sl.commitEdit(); sl.editFinished() }
@@ -267,35 +273,82 @@ Item {
     }
 
     // ------------------------------------------------------------------
-    // Track
+    // Precision Calibrated Track + Reticle Caliper Thumb
     // ------------------------------------------------------------------
 
-    Rectangle {
-        id: track
+    Item {
+        id: trackWrap
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
-        anchors.rightMargin: sl.inline ? 10 : 0
-        y: sl.inline ? Math.round((sl.height - height) / 2) : 28
-        height: 5; radius: 3
-        color: Theme.trackBg
+        anchors.rightMargin: sl.inline ? 12 : 0
+        y: sl.inline ? Math.round((sl.height - height) / 2) : 24
+        height: 18
 
-        Rectangle {
-            width: Math.max(height, knob.x + knob.width / 2)
-            height: parent.height; radius: 3
-            color: sl.accentColor
+        // Micro calibration ticks (0%, 25%, 50%, 75%, 100%)
+        Repeater {
+            model: 5
+            delegate: Rectangle {
+                required property int index
+                x: Math.round((index / 4) * (trackWrap.width - 1))
+                anchors.bottom: parent.bottom
+                width: 1
+                height: (index === 0 || index === 2 || index === 4) ? 4 : 2
+                color: (index / 4) <= sl.ratio ? Theme.alpha(sl.accentColor, 0.65) : Theme.alpha(Theme.text, 0.16)
+            }
         }
 
+        // Sharp recessed track channel
         Rectangle {
-            id: knob
-            width: (sl._dragging || trackMouse.containsMouse) ? 15 : 13
-            height: width
-            radius: width / 2
+            id: track
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            x: sl.ratio * (track.width - width)
-            color: Theme.text
-            border.width: 2.5
-            border.color: sl.accentColor
-            Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+            anchors.verticalCenterOffset: -1
+            height: 4
+            radius: 1
+            color: Theme.alpha(Theme.text, 0.12)
+
+            // Energy fill bar
+            Rectangle {
+                width: Math.max(2, knob.x + knob.width / 2)
+                height: parent.height
+                radius: 1
+                color: sl.accentColor
+            }
+
+            // Focus/drag glow halo behind reticle
+            Rectangle {
+                visible: sl._dragging || sl.activeFocus
+                width: knob.width + 8
+                height: knob.height + 6
+                radius: 3
+                anchors.centerIn: knob
+                color: Theme.alpha(sl.accentColor, sl._dragging ? 0.24 : 0.14)
+            }
+
+            // Tactical vertical caliper thumb
+            Rectangle {
+                id: knob
+                width: (sl._dragging || trackMouse.containsMouse) ? 12 : 10
+                height: (sl._dragging || trackMouse.containsMouse) ? 16 : 14
+                radius: 2
+                anchors.verticalCenter: parent.verticalCenter
+                x: sl.ratio * (track.width - width)
+                color: Theme.bgPanel
+                border.width: 2
+                border.color: sl.accentColor
+                Behavior on width { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+
+                // Bright center reticle core slit
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 2
+                    height: parent.height - 6
+                    radius: 1
+                    color: (sl._dragging || trackMouse.containsMouse) ? sl.accentColor : Theme.text
+                }
+            }
         }
     }
 
@@ -303,11 +356,11 @@ Item {
         id: trackMouse
         anchors.left: parent.left
         anchors.right: sl.inline ? valueBox.left : parent.right
-        anchors.rightMargin: sl.inline ? 10 : 0
-        y: sl.inline ? Math.round((sl.height - 24) / 2) : 16
+        anchors.rightMargin: sl.inline ? 12 : 0
+        y: sl.inline ? Math.round((sl.height - 24) / 2) : 20
         height: 24
         hoverEnabled: true
-        preventStealing: true      // keep the page from scrolling while dragging
+        preventStealing: true
         enabled: sl.enabled
         cursorShape: Qt.PointingHandCursor
 

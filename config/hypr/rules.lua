@@ -91,7 +91,7 @@ hl.window_rule({
     match = { title = "^Hyprland Settings$" },
     float = true,
     center = true,
-    size = "1080 720",
+    size = "1160 740",
 })
 
 hl.window_rule({

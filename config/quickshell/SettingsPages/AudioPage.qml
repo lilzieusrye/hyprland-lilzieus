@@ -105,7 +105,7 @@ Item {
 
     component SectionTitle: Text {
         color: Theme.textFaint
-        font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true; font.letterSpacing: 0.8
+        font.family: Theme.monoFont; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2
     }
 
     component GroupLabel: Text {
@@ -117,14 +117,18 @@ Item {
         id: card
         default property alias contentData: cardColumn.data
         width: parent.width
-        height: cardColumn.implicitHeight + 28
-        radius: 10
-        color: Theme.bgCard; border.width: 1; border.color: Theme.border
+        height: cardColumn.implicitHeight + 32
+        radius: 4
+        color: Theme.alpha(Theme.bgCard, 0.68); border.width: 1; border.color: Theme.alpha(Theme.accentSolid, 0.22)
+
+        // Tactical corner bracket pip (top-left)
+        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
+        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
 
         Column {
             id: cardColumn
-            x: 14; y: 14
-            width: parent.width - 28
+            x: 16; y: 16
+            width: parent.width - 32
             spacing: 14
         }
     }
@@ -137,11 +141,11 @@ Item {
         property string iconMuted: "volume_off"
         signal clicked()
 
-        width: 30; height: 30; radius: 8
+        width: 30; height: 30; radius: 3
         color: muted ? Theme.alpha(Theme.danger, 0.18)
                      : (mbMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.18) : Theme.alpha(Theme.text, 0.06))
         border.width: 1
-        border.color: muted ? Theme.danger : (mbMouse.containsMouse ? Theme.accentSolid : Theme.border)
+        border.color: muted ? Theme.danger : (mbMouse.containsMouse ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08))
 
         LucidIcon {
             anchors.centerIn: parent
@@ -166,11 +170,11 @@ Item {
         property bool current: false
         signal clicked()
 
-        width: parent.width; height: 32; radius: 8
+        width: parent.width; height: 32; radius: 3
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
              : (lbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current ? Theme.accentSolid : (lbMouse.containsMouse ? Theme.borderAccent : Theme.border)
+        border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (lbMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
         Text {
             anchors.left: parent.left; anchors.right: parent.right
@@ -198,11 +202,11 @@ Item {
         property bool unavailable: false
         signal clicked()
 
-        height: 26; radius: 7
+        height: 26; radius: 3
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
              : (pbMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.03))
         border.width: 1
-        border.color: current ? Theme.accentSolid : (pbMouse.containsMouse ? Theme.borderAccent : Theme.border)
+        border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (pbMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
         Text {
             anchors.left: parent.left; anchors.right: tag.left
@@ -327,11 +331,11 @@ Item {
             }
 
             Rectangle {
-                width: 32; height: 32; radius: 8
+                width: 32; height: 32; radius: 3
                 color: di.expanded ? Theme.alpha(Theme.accentSolid, 0.16)
                                    : (chevMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
                 border.width: 1
-                border.color: di.expanded ? Theme.accentSolid : (chevMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                border.color: di.expanded ? Theme.accentSolid : (chevMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
                 LucidIcon {
                     anchors.centerIn: parent
@@ -393,12 +397,12 @@ Item {
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
             policy: ScrollBar.AsNeeded
-            implicitWidth: 6
+            implicitWidth: 5
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                implicitWidth: 4
+                implicitWidth: 3
                 radius: 2
-                color: Theme.alpha(Theme.accentSolid, 0.35)
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 
@@ -722,7 +726,7 @@ Item {
                             }
                         }
 
-                        Rectangle { width: parent.width; height: 1; color: Theme.border }
+                        Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
 
                         // 2-column grid of all 10 system event sounds with Play preview + Switch
                         Grid {
@@ -756,17 +760,17 @@ Item {
 
                                     width: Math.floor((sysSoundGrid.width - sysSoundGrid.columnSpacing) / 2)
                                     height: 54
-                                    radius: 9
-                                    color: Theme.alpha(Theme._bgBase, 0.5)
+                                    radius: 3
+                                    color: Theme.alpha(Theme._bgBase, 0.45)
                                     border.width: 1
-                                    border.color: sCard.isOn ? Theme.borderAccent : Theme.border
+                                    border.color: sCard.isOn ? Theme.alpha(Theme.accentSolid, 0.35) : Theme.alpha(Theme.text, 0.075)
 
                                     // Left icon badge
                                     Rectangle {
                                         id: sBadge
                                         x: 10
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: 32; height: 32; radius: 8
+                                        width: 32; height: 32; radius: 3
                                         color: sCard.isOn ? Theme.alpha(Theme.accentSolid, 0.14) : Theme.alpha(Theme.text, 0.05)
                                         LucidIcon {
                                             anchors.centerIn: parent
@@ -805,11 +809,11 @@ Item {
                                         spacing: 8
 
                                         Rectangle {
-                                            width: 26; height: 26; radius: 7
+                                            width: 26; height: 26; radius: 3
                                             anchors.verticalCenter: parent.verticalCenter
                                             color: playMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.22) : Theme.alpha(Theme.text, 0.06)
                                             border.width: 1
-                                            border.color: playMa.containsMouse ? Theme.accentSolid : Theme.border
+                                            border.color: playMa.containsMouse ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                                             LucidIcon {
                                                 anchors.centerIn: parent
@@ -899,14 +903,14 @@ Item {
 
                                     width: Math.floor((toneGrid.width - 3 * toneGrid.columnSpacing) / 4)
                                     height: 34
-                                    radius: 8
+                                    radius: 3
                                     color: tChip.active
                                         ? Theme.alpha(Theme.accentSolid, 0.18)
                                         : (tMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme._bgBase, 0.5))
                                     border.width: 1
                                     border.color: tChip.active
-                                        ? Theme.accentSolid
-                                        : (tMa.containsMouse ? Theme.borderAccent : Theme.border)
+                                        ? Theme.alpha(Theme.accentSolid, 0.6)
+                                        : (tMa.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
                                     Row {
                                         anchors.centerIn: parent
@@ -954,10 +958,10 @@ Item {
                                     required property var modelData
                                     height: 30
                                     width: extraRow.implicitWidth + 20
-                                    radius: 8
+                                    radius: 3
                                     color: exMa.containsMouse ? Theme.alpha(Theme.accentSolid, 0.16) : Theme.alpha(Theme.text, 0.05)
                                     border.width: 1
-                                    border.color: exMa.containsMouse ? Theme.accentSolid : Theme.border
+                                    border.color: exMa.containsMouse ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
                                     Row {
                                         id: extraRow

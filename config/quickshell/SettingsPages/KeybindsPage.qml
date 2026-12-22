@@ -649,10 +649,10 @@ Item {
         font.bold: false
         selectByMouse: true
         background: Rectangle {
-            radius: 8
+            radius: 3
             color: Theme.alpha(Theme._bgBase, 0.72)
             border.width: 1
-            border.color: fld.activeFocus ? Theme.accentSolid : Theme.border
+            border.color: fld.activeFocus ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
         }
     }
 
@@ -660,17 +660,21 @@ Item {
         id: card
         default property alias contentData: cardColumn.data
         width: parent.width
-        height: cardColumn.implicitHeight + 28
-        radius: 10
-        color: Theme.bgCard
+        height: cardColumn.implicitHeight + 32
+        radius: 4
+        color: Theme.alpha(Theme.bgCard, 0.68)
         border.width: 1
-        border.color: Theme.border
+        border.color: Theme.alpha(Theme.accentSolid, 0.22)
+
+        // Tactical corner bracket pip (top-left)
+        Rectangle { x: 0; y: 0; width: 18; height: 2; color: Theme.accentSolid }
+        Rectangle { x: 0; y: 0; width: 2; height: 12; color: Theme.accentSolid }
 
         Column {
             id: cardColumn
-            x: 14; y: 14
-            width: parent.width - 28
-            spacing: 12
+            x: 16; y: 16
+            width: parent.width - 32
+            spacing: 13
         }
     }
 
@@ -681,11 +685,11 @@ Item {
         signal clicked()
 
         height: 34
-        radius: 8
+        radius: 3
         color: current ? Theme.alpha(Theme.accentSolid, 0.16)
                        : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.08) : Theme.alpha(Theme.text, 0.04))
         border.width: 1
-        border.color: current ? Theme.accentSolid : (choiceMouse.containsMouse ? Theme.borderAccent : Theme.border)
+        border.color: current ? Theme.alpha(Theme.accentSolid, 0.6) : (choiceMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.08))
 
         Text {
             anchors.centerIn: parent
@@ -716,7 +720,7 @@ Item {
         radius: 5
         color: tinyMouse.containsMouse ? Theme.alpha(Theme.accentSolid, 0.18) : Theme.alpha(Theme.text, 0.06)
         border.width: 1
-        border.color: tinyMouse.containsMouse ? Theme.accentSolid : Theme.border
+        border.color: tinyMouse.containsMouse ? Theme.accentSolid : Theme.alpha(Theme.text, 0.08)
 
         Text {
             id: tinyText
@@ -787,10 +791,10 @@ Item {
         property alias text: codeText.text
         width: parent.width
         height: codeText.implicitHeight + 18
-        radius: 8
+        radius: 3
         color: Theme.alpha(Theme._bgBase, 0.65)
         border.width: 1
-        border.color: Theme.border
+        border.color: Theme.alpha(Theme.text, 0.075)
         Text {
             id: codeText
             x: 10; y: 9
@@ -813,7 +817,7 @@ Item {
 
         width: parent.width
         height: 50
-        radius: 8
+        radius: 3
 
         color: page.editingId === bindId
                ? Theme.alpha(Theme.accentSolid, 0.16)
@@ -824,7 +828,7 @@ Item {
         border.width: 1
         border.color: page.editingId === bindId
                       ? Theme.accentSolid
-                      : (rowMouse.containsMouse ? Theme.borderAccent : Theme.border)
+                      : (rowMouse.containsMouse ? Theme.alpha(Theme.text, 0.18) : Theme.alpha(Theme.text, 0.075))
 
         Column {
             anchors.fill: parent
@@ -933,12 +937,12 @@ Item {
 
         ScrollBar.vertical: ScrollBar {
             policy: ScrollBar.AsNeeded
-            implicitWidth: 6
+            implicitWidth: 5
             background: Rectangle { color: "transparent" }
             contentItem: Rectangle {
-                implicitWidth: 4
+                implicitWidth: 3
                 radius: 2
-                color: Theme.alpha(Theme.accentSolid, 0.35)
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 
@@ -999,7 +1003,7 @@ Item {
                             spacing: 8
                             visible: page.formOpen
 
-                            Rectangle { width: parent.width; height: 1; color: Theme.border }
+                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
 
                             Text {
                                 text: page.formId !== "" ? "EDIT KEYBIND" : "NEW KEYBIND"
@@ -1089,7 +1093,7 @@ Item {
                                 }
                             }
 
-                            Rectangle { width: parent.width; height: 1; color: Theme.border }
+                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
                         }
 
                         Grid {
@@ -1128,7 +1132,7 @@ Item {
                             spacing: 6
                             visible: page.editingId !== "" && page.editingId !== page.formCaptureId
 
-                            Rectangle { width: parent.width; height: 1; color: Theme.border }
+                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
 
                             Text {
                                 width: parent.width
@@ -1209,7 +1213,7 @@ Item {
                             onClipToggled: v => page.setShotOpt("shotFullClip", v)
                         }
 
-                        Rectangle { width: parent.width; height: 1; color: Theme.border }
+                        Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
 
                         ShotOption {
                             title: "SCREENSHOT (AREA)"
@@ -1264,7 +1268,7 @@ Item {
                             spacing: 10
                             visible: page.helpOpen
 
-                            Rectangle { width: parent.width; height: 1; color: Theme.border }
+                            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.text, 0.07) }
 
                             HelpText { text: "COMMAND EXAMPLES"; color: Theme.text; font.bold: true }
                             CodeBlock {
