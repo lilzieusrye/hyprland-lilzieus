@@ -27,7 +27,7 @@
   "border": true,
   "weekMonday": true,
   "clock24": true,
-  "clockSeconds": true,
+  "clockSeconds": false,
   "toasts": true,
   "soundEnabled": true,
   "syncOpacity": false,

@@ -953,6 +953,41 @@ Scope {
                                                      : "Brightness: no backlight detected"
     readonly property string nightTip: "Night light: " + (nightOn ? "on" : "off") + " · " + nightTemp + " K"
     function qa(args) { Quickshell.execDetached(["qs", "ipc", "call", "qa"].concat(args)); }
+    property string backlightDevice: ""
+    property int backlightMax: 0
+    Process {
+        id: backlightDiscover
+        command: ["sh", "-c", "for d in /sys/class/backlight/*; do [ -d \"$d\" ] || continue; printf '%s\\n%s\\n' \"$(basename \"$d\")\" \"$(cat \"$d/max_brightness\" 2>/dev/null)\"; break; done"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n");
+                if (lines.length >= 2) {
+                    const max = parseInt(lines[1].trim());
+                    if (lines[0].trim() !== "" && !isNaN(max) && max > 0) {
+                        root.backlightDevice = lines[0].trim();
+                        root.backlightMax = max;
+                        brightFile.reload();
+                        return;
+                    }
+                }
+                if (!brightProc.running) brightProc.running = true;
+            }
+        }
+    }
+    FileView {
+        id: brightFile
+        path: root.backlightDevice !== "" ? ("/sys/class/backlight/" + root.backlightDevice + "/brightness") : ""
+        printErrors: false
+        onLoaded: {
+            if (root.backlightMax <= 0) return;
+            const cur = parseInt(text().trim());
+            if (!isNaN(cur)) {
+                const pct = Math.max(1, Math.min(100, Math.round((cur * 100) / root.backlightMax)));
+                root.brightness = pct / 100;
+            }
+        }
+    }
     Process {
         id: brightProc; command: ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/brightness.sh", "get"]
         stdout: StdioCollector {
@@ -962,14 +997,18 @@ Scope {
             }
         }
     }
-    function refreshBright() { if (!brightProc.running) brightProc.running = true; }
+    function refreshBright() {
+        if (root.backlightDevice !== "" && root.backlightMax > 0) {
+            brightFile.reload();
+        } else if (!brightProc.running) {
+            brightProc.running = true;
+        }
+    }
     Timer { id: brightRecheck; interval: 400; onTriggered: root.refreshBright() }
     Timer {
-        interval: 5000; repeat: true; triggeredOnStart: true; running: root.barVisible && root.isOn("bright")
+        interval: 10000; repeat: true; triggeredOnStart: true; running: root.barVisible && root.isOn("bright")
         onTriggered: root.refreshBright()
     }
-    property string backlightDevice: ""
-    property int backlightMax: 0
     function brightAdjust(dir) {
         if (!hasBacklight) return;
         const step = Math.max(1, cfg.brightStep);

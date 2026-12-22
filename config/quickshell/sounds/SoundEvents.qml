@@ -156,8 +156,8 @@ Scope {
 
     function usbFlush() {
         if (root.usbBatch.length > 0) {
-            camRewatch();
-            capsDiscover.running = true;
+            if (Sounds.enabled && Sounds.camera) camRewatch();
+            if (Sounds.enabled && Sounds.caps) capsDiscover.running = true;
         }
         const net = {};
         for (const e of root.usbBatch) {
@@ -194,7 +194,7 @@ Scope {
     Process {
         id: usbScan
         command: ["sh", "-c", "cd /sys/bus/usb/devices && grep -H . */removable 2>/dev/null"]
-        running: true
+        running: Sounds.enabled && Sounds.usb
         stdout: StdioCollector {
             onStreamFinished: root.usbScanned(text)
         }
@@ -203,7 +203,7 @@ Scope {
     Process {
         id: usbMonitor
         command: ["stdbuf", "-oL", "udevadm", "monitor", "--udev", "--subsystem-match=usb/usb_device"]
-        running: true
+        running: Sounds.enabled && Sounds.usb
         stdout: SplitParser {
             onRead: line => {
                 const m = line.match(/UDEV\s+\[[\d.]+\]\s+(\w+)\s+(\S+)/);
@@ -217,6 +217,7 @@ Scope {
     property int camPending: -1
 
     function camRewatch() {
+        if (!Sounds.enabled || !Sounds.camera) return;
         camWatch.running = false;
         camWatch.running = true;
         camSettle.restart();
@@ -261,7 +262,7 @@ Scope {
     Process {
         id: camScan
         command: ["sh", "-c", "for d in $(find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' -printf '%h\\n' 2>/dev/null | sort -u); do cat \"${d%/fd}/comm\" 2>/dev/null; done"]
-        running: true
+        running: Sounds.enabled && Sounds.camera
         stdout: StdioCollector {
             onStreamFinished: root.camScanned(text)
         }
@@ -283,7 +284,7 @@ Scope {
             + "    if not os.read(fd, 4096): break\n"
             + "    print('ev', flush=True)\n"
         ]
-        running: true
+        running: Sounds.enabled && Sounds.camera
         stdout: SplitParser {
             onRead: camSettle.restart()
         }
@@ -332,7 +333,7 @@ Scope {
     Process {
         id: capsDiscover
         command: ["sh", "-c", "ls /sys/class/leds/*::capslock/brightness 2>/dev/null || true"]
-        running: true
+        running: Sounds.enabled && Sounds.caps
         stdout: StdioCollector {
             onStreamFinished: {
                 const list = text.trim().split("\n").map(s => s.trim()).filter(s => s !== "");

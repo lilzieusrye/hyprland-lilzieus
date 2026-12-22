@@ -3,14 +3,14 @@
   "volume": 0.75,
   "notifEnabled": true,
   "notifSound": "glint",
-  "usb": true,
+  "usb": false,
   "bluetooth": true,
   "charger": true,
   "battery": true,
-  "camera": true,
+  "camera": false,
   "capture": true,
   "volumeTick": false,
   "brightnessTick": false,
   "mic": true,
-  "caps": true
+  "caps": false
 }
