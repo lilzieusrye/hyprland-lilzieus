@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
@@ -375,10 +376,11 @@ Item {
     }
 
     // ── Avatar handling ───────────────────────────────────────
+    property int avatarRev: 0
+
     function reloadAvatar() {
-        // blank first so Qt re-reads the file even if the path is unchanged
-        avatar.source = ""
-        Qt.callLater(function() { avatar.source = "file://" + customAvatar })
+        avatarRev++
+        avatar.source = "file://" + customAvatar + "?v=" + avatarRev
     }
 
     function pickAvatar() {
@@ -457,8 +459,15 @@ Item {
         border.width: 1
         border.color: Theme.alpha(Theme.text, 0.08)
 
-        onHistoryChanged: graphCanvas.requestPaint()
-        onHistory2Changed: graphCanvas.requestPaint()
+        onHistoryChanged: if (page.visible) graphCanvas.requestPaint()
+        onHistory2Changed: if (page.visible) graphCanvas.requestPaint()
+
+        Connections {
+            target: page
+            function onVisibleChanged() {
+                if (page.visible) graphCanvas.requestPaint()
+            }
+        }
 
         Column {
             anchors.fill: parent
@@ -643,15 +652,21 @@ Process {
         anchors.fill: parent
         clip: true
         contentWidth: width
-        contentHeight: contentColumn.implicitHeight
+        contentHeight: contentColumn.implicitHeight + 20
         boundsBehavior: Flickable.StopAtBounds
 
-        WheelHandler {
+        SmoothWheel {
             enabled: !avatarHover.hovered
-            onWheel: function(event) {
-                var maxY = Math.max(0, scrollArea.contentHeight - scrollArea.height)
-                scrollArea.contentY = Math.max(0, Math.min(maxY, scrollArea.contentY - event.angleDelta.y))
-                event.accepted = true
+        }
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 5
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 3
+                radius: 2
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 
@@ -725,7 +740,7 @@ Process {
                             smooth: true
                             mipmap: true
                             asynchronous: true
-                            cache: false
+                            cache: true
                             visible: false
 
                             onStatusChanged: {

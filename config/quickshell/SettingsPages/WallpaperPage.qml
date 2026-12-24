@@ -3,6 +3,7 @@
 // awww transition/scaling (synced with hyprquickpaper), and live MP4 power policy.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -152,15 +153,20 @@ Item {
         Quickshell.execDetached(["xdg-open", page.wallpaperDir])
     }
 
-    function refreshTelemetry() {
+    property real _lastTelemetryMs: 0
+
+    function refreshTelemetry(force) {
+        const now = Date.now()
+        if (!force && (now - page._lastTelemetryMs) < 15000) return
+        page._lastTelemetryMs = now
         timerStatusProc.running = false
         timerStatusProc.running = true
         countProc.running = false
         countProc.running = true
     }
 
-    onVisibleChanged: if (visible) refreshTelemetry()
-    Component.onCompleted: refreshTelemetry()
+    onVisibleChanged: if (visible) refreshTelemetry(false)
+    Component.onCompleted: refreshTelemetry(true)
 
     // ---- FileViews ----
     FileView {
@@ -374,6 +380,19 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        SmoothWheel {}
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 5
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 3
+                radius: 2
+                color: Theme.alpha(Theme.text, 0.18)
+            }
+        }
+
         Column {
             id: contentCol
             width: parent.width - 8
@@ -411,10 +430,12 @@ Item {
                         Image {
                             anchors.fill: parent
                             source: "file://" + page.stillPath + "?r=" + page.previewRev
+                            sourceSize.width: 420
+                            sourceSize.height: 240
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
                             asynchronous: true
-                            cache: false
+                            cache: true
                         }
 
                         // Corner media-type pill

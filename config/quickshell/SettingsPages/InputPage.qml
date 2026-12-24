@@ -666,6 +666,10 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        SmoothWheel {
+            enabled: !layoutHover.hovered
+        }
+
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
             policy: ScrollBar.AsNeeded
@@ -1026,6 +1030,9 @@ Item {
                                 clip: true
                                 boundsBehavior: Flickable.StopAtBounds
                                 model: page.filteredLayouts()
+
+                                HoverHandler { id: layoutHover }
+                                SmoothWheel {}
 
                                 delegate: Rectangle {
                                     id: layoutRow

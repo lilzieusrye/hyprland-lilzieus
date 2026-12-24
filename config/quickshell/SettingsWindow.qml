@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import "SettingsPages"
@@ -17,6 +18,23 @@ Scope {
     property bool showing: false
     property int selectedIndex: 0
     property string searchQuery: ""
+    // Lazy tab cache: visited pages stay instantiated across tab switches so
+    // switching tabs is instant and preserves scroll & state. Evicted after idle close.
+    property var loadedPages: ({})
+
+    function markPageLoaded(idx) {
+        const item = root.navItems[idx]
+        if (!item || root.loadedPages[item.key]) return
+        const next = Object.assign({}, root.loadedPages)
+        next[item.key] = true
+        root.loadedPages = next
+    }
+
+    Timer {
+        id: cacheEvictTimer
+        interval: 120000
+        onTriggered: if (!root.showing) root.loadedPages = ({})
+    }
 
     readonly property bool isDarkMode: (0.2126 * Theme._bgBase.r + 0.7152 * Theme._bgBase.g + 0.0722 * Theme._bgBase.b) <= 0.5
 
@@ -106,6 +124,7 @@ Scope {
     function selectModule(idx) {
         if (idx < 0 || idx >= root.navItems.length) return
         root.selectedIndex = idx
+        if (root.showing) root.markPageLoaded(idx)
     }
 
     function openByKey(key) {
@@ -119,12 +138,15 @@ Scope {
     }
 
     function show() {
+        cacheEvictTimer.stop()
+        root.markPageLoaded(root.selectedIndex)
         root.showing = true
     }
 
     function hide() {
         root.showing = false
         root.searchQuery = ""
+        cacheEvictTimer.restart()
     }
 
     function toggle() {
@@ -168,19 +190,23 @@ Scope {
         color: Theme.alpha(Theme._bgBase, Math.min(Math.max(0.94, Theme.bgAlpha), 254 / 255))
 
         implicitWidth: 1160
-        implicitHeight: 748
+        implicitHeight: 740
         minimumSize.width: 840
         minimumSize.height: 540
 
         onClosed: {
             root.showing = false
             root.searchQuery = ""
+            cacheEvictTimer.restart()
         }
 
         onVisibleChanged: {
             if (visible) {
+                cacheEvictTimer.stop()
+                root.markPageLoaded(root.selectedIndex)
                 keyRoot.forceActiveFocus()
-                ambientCanvas.requestPaint()
+            } else {
+                cacheEvictTimer.restart()
             }
         }
 
@@ -227,40 +253,50 @@ Scope {
                 radius: 0
             }
 
-            // Soft Ambient Glow Backdrop (repaints only on resize or palette change)
-            Canvas {
-                id: ambientCanvas
+            // Soft GPU-accelerated Ambient Glow Backdrop (zero CPU Canvas repaints)
+            Shape {
+                id: ambientGlow
                 anchors.fill: parent
-                renderStrategy: Canvas.Cooperative
+                readonly property real w: Math.max(1, width)
+                readonly property real h: Math.max(1, height)
+                readonly property real maxDim: Math.max(w, h)
 
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-
-                Connections {
-                    target: Theme
-                    function onPaletteChanged() { ambientCanvas.requestPaint() }
+                ShapePath {
+                    strokeWidth: -1
+                    strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: ambientGlow.w * 0.14
+                        centerY: ambientGlow.h * 0.08
+                        focalX: centerX
+                        focalY: centerY
+                        centerRadius: ambientGlow.maxDim * 0.52
+                        GradientStop { position: 0.0; color: Theme.alpha(Theme.accentSolid, root.isDarkMode ? 0.10 : 0.08) }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
+                    startX: 0; startY: 0
+                    PathLine { x: ambientGlow.w; y: 0 }
+                    PathLine { x: ambientGlow.w; y: ambientGlow.h }
+                    PathLine { x: 0; y: ambientGlow.h }
+                    PathLine { x: 0; y: 0 }
                 }
 
-                onPaint: {
-                    const ctx = getContext("2d")
-                    const w = width
-                    const h = height
-                    ctx.clearRect(0, 0, w, h)
-                    if (w < 10 || h < 10) return
-
-                    const a1 = root.isDarkMode ? 0.10 : 0.08
-                    const g1 = ctx.createRadialGradient(w * 0.14, h * 0.08, 0, w * 0.14, h * 0.08, Math.max(w, h) * 0.52)
-                    g1.addColorStop(0, Theme.alpha(Theme.accentSolid, a1))
-                    g1.addColorStop(1, "transparent")
-                    ctx.fillStyle = g1
-                    ctx.fillRect(0, 0, w, h)
-
-                    const a2 = root.isDarkMode ? 0.07 : 0.05
-                    const g2 = ctx.createRadialGradient(w * 0.88, h * 0.92, 0, w * 0.88, h * 0.92, Math.max(w, h) * 0.48)
-                    g2.addColorStop(0, Theme.alpha(Theme.accent2, a2))
-                    g2.addColorStop(1, "transparent")
-                    ctx.fillStyle = g2
-                    ctx.fillRect(0, 0, w, h)
+                ShapePath {
+                    strokeWidth: -1
+                    strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: ambientGlow.w * 0.88
+                        centerY: ambientGlow.h * 0.92
+                        focalX: centerX
+                        focalY: centerY
+                        centerRadius: ambientGlow.maxDim * 0.48
+                        GradientStop { position: 0.0; color: Theme.alpha(Theme.accent2, root.isDarkMode ? 0.07 : 0.05) }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
+                    startX: 0; startY: 0
+                    PathLine { x: ambientGlow.w; y: 0 }
+                    PathLine { x: ambientGlow.w; y: ambientGlow.h }
+                    PathLine { x: 0; y: ambientGlow.h }
+                    PathLine { x: 0; y: 0 }
                 }
             }
 
@@ -341,13 +377,6 @@ Scope {
                                         width: 6; height: 6
                                         radius: 3
                                         color: Theme.accentSolid
-
-                                        SequentialAnimation on opacity {
-                                            running: win.visible
-                                            loops: Animation.Infinite
-                                            NumberAnimation { from: 1.0; to: 0.4; duration: 1500; easing.type: Easing.InOutSine }
-                                            NumberAnimation { from: 0.4; to: 1.0; duration: 1500; easing.type: Easing.InOutSine }
-                                        }
                                     }
 
                                     Text {
@@ -591,7 +620,7 @@ Scope {
                         }
                     }
 
-                    // Active Settings Page Stage
+                    // Active Settings Page Stage (per-tab lazy cache: never reloads visited tabs)
                     Item {
                         anchors.fill: parent
                         anchors.leftMargin: 26
@@ -600,52 +629,45 @@ Scope {
                         anchors.bottomMargin: 18
                         clip: true
 
-                        Loader {
-                            id: pageLoader
-                            anchors.fill: parent
-                            active: win.visible
-                            asynchronous: true
-                            source: (win.visible && root.navItems[root.selectedIndex])
-                                ? ("SettingsPages/" + root.navItems[root.selectedIndex].page + ".qml")
-                                : ""
+                        Repeater {
+                            model: root.navItems
 
-                            transform: Translate { id: pageSlide; y: 0 }
+                            delegate: Item {
+                                id: tabSlot
+                                required property var modelData
+                                required property int index
 
-                            onLoaded: {
-                                pageReveal.restart()
-                                if (!searchInput.activeFocus) keyRoot.forceActiveFocus()
-                            }
+                                readonly property bool isCurrent: root.selectedIndex === index
+                                readonly property bool isLoaded: !!root.loadedPages[modelData.key]
 
-                            ParallelAnimation {
-                                id: pageReveal
-                                SequentialAnimation {
-                                    PropertyAction { target: pageLoader; property: "opacity"; value: 0 }
-                                    NumberAnimation {
-                                        target: pageLoader
-                                        property: "opacity"
-                                        to: 1
-                                        duration: 180
-                                        easing.type: Easing.OutCubic
+                                anchors.fill: parent
+                                visible: win.visible && isCurrent
+                                opacity: (isCurrent && tabLoader.status === Loader.Ready) ? 1.0 : 0.0
+                                Behavior on opacity { NumberAnimation { duration: 95; easing.type: Easing.OutCubic } }
+
+                                Loader {
+                                    id: tabLoader
+                                    anchors.fill: parent
+                                    active: tabSlot.isLoaded
+                                    asynchronous: true
+                                    source: tabSlot.isLoaded
+                                        ? ("SettingsPages/" + tabSlot.modelData.page + ".qml")
+                                        : ""
+                                    visible: tabSlot.visible
+
+                                    onLoaded: {
+                                        if (tabSlot.isCurrent && win.visible && !searchInput.activeFocus)
+                                            keyRoot.forceActiveFocus()
                                     }
                                 }
-                                SequentialAnimation {
-                                    PropertyAction { target: pageSlide; property: "y"; value: 10 }
-                                    NumberAnimation {
-                                        target: pageSlide
-                                        property: "y"
-                                        to: 0
-                                        duration: 200
-                                        easing.type: Easing.OutCubic
-                                    }
+
+                                Connections {
+                                    target: tabLoader.item
+                                    ignoreUnknownSignals: true
+                                    function onCloseRequested() { root.hide() }
+                                    function onSearchFocusReleased() { keyRoot.forceActiveFocus() }
                                 }
                             }
-                        }
-
-                        Connections {
-                            target: pageLoader.item
-                            ignoreUnknownSignals: true
-                            function onCloseRequested() { root.hide() }
-                            function onSearchFocusReleased() { keyRoot.forceActiveFocus() }
                         }
                     }
                 }
@@ -723,12 +745,8 @@ Scope {
                                                 ? Theme.alpha(Theme.accent2, 0.55)
                                                 : "transparent")
 
-                                        transform: Translate {
-                                            y: deckPad.isSelected ? -1.5 : (padMa.containsMouse ? -1 : 0)
-                                            Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                        }
-                                        Behavior on color { ColorAnimation { duration: 140 } }
-                                        Behavior on border.color { ColorAnimation { duration: 140 } }
+                                        Behavior on color { ColorAnimation { duration: 100 } }
+                                        Behavior on border.color { ColorAnimation { duration: 100 } }
 
                                         // Soft glowing bottom active pill indicator
                                         Rectangle {
@@ -740,8 +758,8 @@ Scope {
                                             radius: 1.5
                                             color: Theme.accentSolid
                                             opacity: deckPad.isSelected ? 0.95 : 0.0
-                                            Behavior on width { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
-                                            Behavior on opacity { NumberAnimation { duration: 140 } }
+                                            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                                            Behavior on opacity { NumberAnimation { duration: 100 } }
                                         }
 
                                         // Centered Icon + Clean Friendly Label

@@ -92,6 +92,7 @@ hl.window_rule({
     float = true,
     center = true,
     size = "1160 740",
+    no_blur = true,
 })
 
 hl.window_rule({

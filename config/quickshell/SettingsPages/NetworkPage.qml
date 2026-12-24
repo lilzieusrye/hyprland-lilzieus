@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Quickshell.Io
 import "../"
 import "../icons"
@@ -560,14 +561,19 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: width
-        contentHeight: contentColumn.implicitHeight
+        contentHeight: contentColumn.implicitHeight + 20
         boundsBehavior: Flickable.StopAtBounds
 
-        WheelHandler {
-            onWheel: function(event) {
-                var maxY = Math.max(0, scrollArea.contentHeight - scrollArea.height)
-                scrollArea.contentY = Math.max(0, Math.min(maxY, scrollArea.contentY - event.angleDelta.y))
-                event.accepted = true
+        SmoothWheel {}
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 5
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 3
+                radius: 2
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 

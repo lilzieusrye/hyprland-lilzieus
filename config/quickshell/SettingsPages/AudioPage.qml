@@ -233,7 +233,7 @@ Item {
         PwNodePeakMonitor {
             id: mon
             node: lvl.node
-            enabled: lvl.node !== null && !lvl.muted
+            enabled: page.visible && lvl.node !== null && !lvl.muted
         }
 
         Rectangle {
@@ -372,6 +372,8 @@ Item {
         contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        SmoothWheel {}
 
         ScrollBar.vertical: ScrollBar {
             id: scrollBar

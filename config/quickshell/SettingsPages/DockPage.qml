@@ -1,6 +1,7 @@
 // ~/.config/quickshell/SettingsPages/DockPage.qml
 // Clean controls for the bottom Notch Dock & Stereo Audio Wave (synced live via state/dock.json).
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -105,6 +106,19 @@ Item {
         contentHeight: contentCol.implicitHeight + 24
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        SmoothWheel {}
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 5
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 3
+                radius: 2
+                color: Theme.alpha(Theme.text, 0.18)
+            }
+        }
 
         Column {
             id: contentCol

@@ -973,10 +973,8 @@ function parseTheme(text) {
         border.width: btn.active ? 1.5 : 1
         border.color: (btn.active || btn.hovered) ? Theme.alpha(Theme.accentSolid, btn.active ? 0.72 : 0.45) : Theme.alpha(Theme.text, 0.08)
 
-        scale: btn.hovered ? 1.015 : 1.0
-        Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: 130 } }
-        Behavior on border.color { ColorAnimation { duration: 130 } }
+        Behavior on color { ColorAnimation { duration: 110 } }
+        Behavior on border.color { ColorAnimation { duration: 110 } }
 
         Column {
             anchors.fill: parent
@@ -1097,6 +1095,8 @@ function parseTheme(text) {
         contentHeight: content.height + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        SmoothWheel {}
 
         ScrollBar.vertical: ScrollBar {
             id: scrollBar

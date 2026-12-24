@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
@@ -44,9 +45,18 @@ Item {
         statusTimer.restart()
     }
 
+    property bool _wantDiscover: false
+
     function setDiscovering(on) {
-        if (!page.adapter || !page.powered)
+        if (!page.adapter)
             return
+        if (on && !page.powered)
+            return
+        if (on && (page._wantDiscover || page.adapter.discovering))
+            return
+        if (!on && !page._wantDiscover && !page.adapter.discovering)
+            return
+        page._wantDiscover = on
         page.adapter.discovering = on
     }
 
@@ -54,6 +64,7 @@ Item {
     function rescan() {
         if (!page.adapter || !page.powered || rescanTimer.running)
             return
+        page._wantDiscover = false
         page.adapter.discovering = false
         setStatus("Refreshing devices...")
         rescanTimer.restart()
@@ -338,14 +349,19 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: width
-        contentHeight: contentColumn.implicitHeight
+        contentHeight: contentColumn.implicitHeight + 20
         boundsBehavior: Flickable.StopAtBounds
 
-        WheelHandler {
-            onWheel: function(event) {
-                var maxY = Math.max(0, scrollArea.contentHeight - scrollArea.height)
-                scrollArea.contentY = Math.max(0, Math.min(maxY, scrollArea.contentY - event.angleDelta.y))
-                event.accepted = true
+        SmoothWheel {}
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            implicitWidth: 5
+            background: Rectangle { color: "transparent" }
+            contentItem: Rectangle {
+                implicitWidth: 3
+                radius: 2
+                color: Theme.alpha(Theme.text, 0.18)
             }
         }
 

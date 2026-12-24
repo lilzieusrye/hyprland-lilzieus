@@ -654,6 +654,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        SmoothWheel {}
+
         ScrollBar.vertical: ScrollBar {
             policy: ScrollBar.AsNeeded
             implicitWidth: 5

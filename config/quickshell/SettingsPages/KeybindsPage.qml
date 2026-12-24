@@ -547,7 +547,7 @@ Item {
             page.refreshBrowser()
         }
     }
-    onVisibleChanged: if (visible) { bindsFile.reload(); customFile.reload(); refreshBrowser() }
+    onVisibleChanged: if (!visible && page.editingId !== "") page.editingId = ""
 
     Component.onCompleted: { initBindKeys(); refreshBrowser(); }
 
@@ -913,6 +913,8 @@ Item {
         contentHeight: content.implicitHeight + 20
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        SmoothWheel {}
 
         ScrollBar.vertical: ScrollBar {
             policy: ScrollBar.AsNeeded
