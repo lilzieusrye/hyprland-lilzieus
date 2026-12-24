@@ -17,6 +17,8 @@ PanelWindow {
 
     // Provided by DockSuite
     property bool dockEnabled: true
+    property bool suppressed: false
+    readonly property bool dockActive: dockWin.dockEnabled && !dockWin.suppressed
     property bool autoHide: true
     property bool waveEnabled: true
     property bool waveOnTop: false
@@ -45,7 +47,7 @@ PanelWindow {
     readonly property real shellWidth: Math.round(shell.width)
     readonly property real shellRight: shellLeft + shellWidth
     readonly property real revealProgress: {
-        if (!dockWin.dockEnabled || dockWin.dockBarHeight <= 0) return 0;
+        if (!dockWin.dockActive || dockWin.dockBarHeight <= 0) return 0;
         const hidden = -shell.anchors.bottomMargin;
         return Math.max(0, Math.min(1, 1.0 - hidden / dockWin.dockBarHeight));
     }
@@ -83,7 +85,7 @@ PanelWindow {
         }
     }
 
-    readonly property bool dockRevealed: dockWin.dockEnabled && (!dockWin.autoHide || dockWin.hoverHeld || dockWin.menuOpen)
+    readonly property bool dockRevealed: dockWin.dockActive && (!dockWin.autoHide || dockWin.hoverHeld || dockWin.menuOpen)
 
     function showTooltip(label, sub, item) {
         if (dockWin.menuOpen || !item) return;
@@ -154,7 +156,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: (!dockWin.dockEnabled || dockWin.autoHide) ? 0 : dockWin.dockBarHeight
+    exclusiveZone: (!dockWin.dockActive || dockWin.autoHide) ? 0 : dockWin.dockBarHeight
     color: "transparent"
 
     anchors {
@@ -165,7 +167,7 @@ PanelWindow {
 
     // Extra vertical headroom above the dock for tooltips + popup menu (click-through outside mask)
     implicitHeight: 340
-    visible: dockWin.dockEnabled
+    visible: dockWin.dockActive
 
     // Strict input mask: ONLY the dock hit box (untransformed target rect), active menu,
     // and bottom auto-hide reveal strip catch pointer events. Re-emit changed() because
@@ -187,6 +189,14 @@ PanelWindow {
     function refreshMask() { Qt.callLater(dockWin.emitMaskChanged); }
 
     onDockEnabledChanged: refreshMask()
+    onSuppressedChanged: {
+        if (dockWin.suppressed) {
+            dockWin.hoverHeld = false;
+            dockWin.closeContextMenu();
+            dockWin.hideTooltip();
+        }
+        refreshMask();
+    }
     onAutoHideChanged: refreshMask()
     onDockRevealedChanged: {
         refreshMask();
@@ -229,7 +239,7 @@ PanelWindow {
         // Thin 10px bottom-center trigger strip whenever auto-hide is enabled (stays active for smooth handoff)
         Item {
             id: revealTrigger
-            visible: dockWin.dockEnabled && dockWin.autoHide
+            visible: dockWin.dockActive && dockWin.autoHide
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.max(480, shell.implicitWidth + dockWin.flareSize * 2)

@@ -679,23 +679,20 @@ Scope {
         else if (name === "bright") adjustBrightness(dir * brightnessStep)
     }
     property bool gameLoaded: false
-    function applyGame() {
-        Quickshell.execDetached(["sh", "-c",
-            "hyprctl eval 'hl.config({ animations = { enabled = false }, "
-            + "decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } }, "
-            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } })'; "
-            + "bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])
+    function applyGame(on) {
+        Quickshell.execDetached([
+            "hyprctl", "eval",
+            'dofile(os.getenv("HOME") .. "/.config/hypr/gamemode.lua").apply(' + (on ? "true" : "false") + ")"
+        ])
     }
     function setGame(on) {
         gameOn = on
         gameFile.setText(JSON.stringify({ on: on }))
-        if (on) applyGame()
-        else Quickshell.execDetached(["sh", "-c",
-            "hyprctl reload && bash ~/.config/hypr/scripts/live-wallpaper-pause.sh --once"])   // reloads look.lua + live wallpaper
+        applyGame(on)
     }
     function toggleGame() { setGame(!gameOn) }
 
-    // shared with the Appearance page
+    // shared with the Appearance page & keybinds.lua
     FileView {
         id: gameFile
         path: root.home + "/.config/quickshell/state/gamemode.json"
@@ -710,9 +707,8 @@ Scope {
                 root.gameLoaded = true
                 if (on !== root.gameOn) {
                     root.gameOn = on
-                    if (on) root.applyGame()
                 } else if (first && on) {
-                    root.applyGame()   // Hyprland restarted while the file still said ON
+                    root.applyGame(true)   // ensure applied if shell booted while ON
                 }
             } catch (e) {}
         }

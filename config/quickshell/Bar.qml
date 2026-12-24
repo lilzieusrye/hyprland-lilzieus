@@ -656,20 +656,36 @@ Scope {
         return null;
     }
     property bool barVisible: true; property bool barLive: true
-    property bool gameMode: false
+    property bool gameModeSubmap: false
+    property bool gameModeFile: false
+    readonly property bool gameMode: gameModeSubmap || gameModeFile
     Process {
         id: submapInit
         command: ["hyprctl", "submap"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: root.gameMode = (text.trim() === "game")
+            onStreamFinished: root.gameModeSubmap = (text.trim() === "game")
+        }
+    }
+    FileView {
+        id: barGameFile
+        path: Quickshell.env("HOME") + "/.config/quickshell/state/gamemode.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.gameModeFile = (JSON.parse(text()).on === true);
+            } catch (e) {
+                root.gameModeFile = false;
+            }
         }
     }
     Connections {
         target: Hyprland
         function onRawEvent(ev) {
             if (ev.name === "submap") {
-                root.gameMode = (String(ev.data || "").trim() === "game");
+                root.gameModeSubmap = (String(ev.data || "").trim() === "game");
             }
         }
     }
@@ -737,11 +753,11 @@ Scope {
         function batteryLevel(pct: int): void { root.batTestPct = Math.max(0, Math.min(100, pct)); }
         function batteryCharging(on: bool): void { root.batTestCharging = on; }
     }
-    StatsSubscription { active: root.barVisible && root.isOn("cpu");  keys: ["cpu"] }
-    StatsSubscription { active: root.barVisible && root.isOn("ram");  keys: ["mem"] }
-    StatsSubscription { active: root.barVisible && root.isOn("gpu");  keys: ["gpu"] }
-    StatsSubscription { active: root.barVisible && (root.isOn("cputemp") || root.isOn("gputemp")); keys: ["temp"] }
-    StatsSubscription { active: root.barVisible && root.isOn("netspeed"); keys: ["net"] }
+    StatsSubscription { active: root.barVisible && !root.gameModeSubmap && root.isOn("cpu");  keys: ["cpu"] }
+    StatsSubscription { active: root.barVisible && !root.gameModeSubmap && root.isOn("ram");  keys: ["mem"] }
+    StatsSubscription { active: root.barVisible && !root.gameModeSubmap && root.isOn("gpu");  keys: ["gpu"] }
+    StatsSubscription { active: root.barVisible && !root.gameModeSubmap && (root.isOn("cputemp") || root.isOn("gputemp")); keys: ["temp"] }
+    StatsSubscription { active: root.barVisible && !root.gameModeSubmap && root.isOn("netspeed"); keys: ["net"] }
     readonly property int cpuUsage: Math.round(SystemStats.cpuUsage)
     readonly property int memPercent: Math.round(SystemStats.memPercent)
     readonly property real memUsedG: SystemStats.memUsedG; readonly property real memTotalG: SystemStats.memTotalG
@@ -2436,13 +2452,21 @@ Component {
                             color: Theme.accentSolid
                         }
                         Text {
-                            text: "GAME"
+                            text: root.gameModeSubmap ? "GAME LOCK" : "GAME"
                             color: Theme.accentSolid
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
                             font.bold: true
                             font.letterSpacing: 0.8
                             anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (root.sidePanel) root.sidePanel.setGame(false);
+                            else Quickshell.execDetached(["hyprctl", "eval", 'dofile(os.getenv("HOME") .. "/.config/hypr/gamemode.lua").set(false)']);
                         }
                     }
                 }

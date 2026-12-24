@@ -387,7 +387,7 @@ Item {
     function evalCommand() {
         const stmts = lookStatements().slice()
         if (gameMode) stmts.push(gameStatement())
-        else stmts.push("if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = true } } }) end")
+        else stmts.push(gameRestoreStatement())
         const cmds = stmts.map(s =>
             "hyprctl eval '" + s.replace(/\s*\n\s*/g, " ").replace(/'/g, "") + "'")
         return cmds.join("; ")
@@ -472,13 +472,24 @@ Item {
         gameFile.setText(JSON.stringify({ on: on }))
         lastLua = ""
         applyTimer.restart()
-        Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/live-wallpaper-pause.sh", "--once"])
+        Quickshell.execDetached([
+            "hyprctl", "eval",
+            'dofile(os.getenv("HOME") .. "/.config/hypr/gamemode.lua").apply_system(' + (on ? "true" : "false") + ")"
+        ])
     }
     function gameStatement() {
         return "hl.config({ animations = { enabled = false }, "
-            + "decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } }, "
-            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0 } }); "
-            + "if hl.plugin and hl.plugin.dynamic_cursors then hl.config({ plugin = { dynamic_cursors = { enabled = false } } }) end"
+            + "decoration = { rounding = 0, dim_inactive = false, blur = { enabled = false }, shadow = { enabled = false } }, "
+            + "general = { gaps_in = 0, gaps_out = { top = 0, right = 0, bottom = 0, left = 0 }, border_size = 0, resize_on_border = false, hover_icon_on_border = false, extend_border_grab_area = 0 }, "
+            + "cursor = { hide_on_key_press = false, inactive_timeout = 0 }, "
+            + "misc = { render_unfocused_fps = 1 } })"
+    }
+    function gameRestoreStatement() {
+        return "if hl.get_current_submap() == \"game\" then hl.dispatch(hl.dsp.submap(\"reset\")); hl.exec_cmd(\"setsid -f fcitx5 -d --replace >/dev/null 2>&1\") end; "
+            + "hl.config({ general = { hover_icon_on_border = true, extend_border_grab_area = 15 }, "
+            + "decoration = { dim_inactive = true }, "
+            + "cursor = { hide_on_key_press = true, inactive_timeout = 3 }, "
+            + "misc = { render_unfocused_fps = 15 } })"
     }
 
     FileView {
@@ -1008,6 +1019,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        SmoothWheel {}
+
         ScrollBar.vertical: ScrollBar {
             id: scrollBar
             policy: ScrollBar.AsNeeded
@@ -1069,7 +1082,7 @@ Item {
                         }
                     }
                     Note {
-                        text: "Turns off animations, blur, shadows, rounding, gaps and borders. Your saved look is kept and restored when you turn it off."
+                        text: "Boosts power profile to Performance, throttles unfocused windows to 1 FPS, disables border-drag resize, animations, blur, shadows, gaps, borders, dock hover, audio wave & live wallpaper. Restores your look and power profile when turned off."
                     }
                 }
             }

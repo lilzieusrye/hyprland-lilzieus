@@ -452,21 +452,25 @@ qs ipc call mic state "$m"
 bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
 bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
 
--- ── Game Passthrough submap (simple manual toggle) ───────────────────────────
--- Press SUPER+F1 (or your bound key): disables ALL other Hyprland keybinds
--- and exits fcitx5 so 100% of keyboard/mouse input goes straight to the game.
--- Press again to restore desktop keybinds and restart fcitx5.
+-- ── Game Passthrough submap (full Game Mode + input lock) ────────────────────
+-- Press SUPER+F1 (or your bound key): enables full Game Mode (disables border
+-- drag-resize, compositor FX, dock/bar hover, live wallpaper, fcitx5 & all other
+-- Hyprland keybinds) so 100% of keyboard/mouse input goes straight to the game.
+-- Press again to restore desktop keybinds, look, and fcitx5.
 local game_key_label = mainMod .. "+" .. game_passthrough_key
 
 local function toggle_game_passthrough()
+    local gm_ok, gamemode = pcall(require, "gamemode")
     if hl.get_current_submap() == "game" then
         hl.dispatch(hl.dsp.submap("reset"))
         hl.exec_cmd("setsid -f fcitx5 -d --replace >/dev/null 2>&1")
-        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'OFF'")
+        if gm_ok and gamemode then gamemode.set(false) end
+        hl.exec_cmd("notify-send -t 1500 'Game Mode' 'OFF'")
     else
         hl.dispatch(hl.dsp.submap("game"))
         hl.exec_cmd("fcitx5-remote -e")
-        hl.exec_cmd("notify-send -t 1500 'Game Passthrough' 'ON — bấm " .. game_key_label .. " để tắt'")
+        if gm_ok and gamemode then gamemode.set(true) end
+        hl.exec_cmd("notify-send -t 1500 'Game Mode' 'ON (Passthrough) — bấm " .. game_key_label .. " để tắt'")
     end
 end
 

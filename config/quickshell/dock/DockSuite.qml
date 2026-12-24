@@ -390,7 +390,7 @@ Scope {
 
     Timer {
         id: refreshDebounce
-        interval: 120
+        interval: 40
         onTriggered: suite.refreshClients()
     }
 
@@ -468,6 +468,7 @@ Scope {
                 id: dock
                 screen: screenPair.modelData
                 dockEnabled: suite.dockEnabled
+                suppressed: suite.gameMode || (screenPair.screenName !== "" && Boolean(suite.fullscreenMonitors[screenPair.screenName]))
                 autoHide: suite.autoHide
                 waveEnabled: suite.waveEnabled
                 waveOnTop: suite.waveOnTop

@@ -133,7 +133,9 @@ hl.config({
         key_press_enables_dpms = true,
     },
     render = {
-        direct_scanout = 1,
+        direct_scanout = 0,
+        send_content_type = false,
+        cm_auto_hdr = 0,
         new_render_scheduling = true,
     },
     xwayland = {
@@ -185,6 +187,12 @@ do
         bf:close()
         local ok, err = pcall(dofile, border_state)
         if not ok then print("state/border.lua failed: " .. tostring(err)) end
+    end
+
+    -- Re-apply persisted Game Mode on startup/reload so border-resize & FX stay off
+    local gm_ok, gamemode = pcall(require, "gamemode")
+    if gm_ok and gamemode and gamemode.is_on() then
+        gamemode.apply(true, true)
     end
 
     -- Pause/resume live wallpaper (mpvpaper) natively on Hyprland events (replaces socat loop).
