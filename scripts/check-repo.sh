@@ -174,6 +174,12 @@ if not m:
     print("Missing Lock IpcHandler", file=sys.stderr); sys.exit(1)
 if re.search(r'\bfunction\s+(unlock|toggle)\s*\(', m.group(0)):
     print("Lock IpcHandler exposes unlock/toggle!", file=sys.stderr); sys.exit(1)
+if "cycleUser" in lock_qml or re.search(r'\buser:\s*root\.activeUser\b', lock_qml):
+    print("Lock.qml allows switching PamContext user across accounts!", file=sys.stderr); sys.exit(1)
+if not re.search(r'PamContext\s*\{[^}]*\buser:\s*root\.sessionOwner\b', lock_qml, re.S):
+    print("Lock.qml PamContext is not pinned to root.sessionOwner!", file=sys.stderr); sys.exit(1)
+if "pam.user === root.sessionOwner" not in lock_qml:
+    print("Lock.qml missing pam.user === root.sessionOwner verification!", file=sys.stderr); sys.exit(1)
 
 bt_py = (root / "config/lilzieus/bin/bt-agent.py").read_text()
 if '"Trusted"' in bt_py or "'Trusted'" in bt_py:
@@ -182,11 +188,23 @@ if '"Trusted"' in bt_py or "'Trusted'" in bt_py:
 uninst = (root / "uninstall.sh").read_text()
 if re.search(r'^\s*(source|\.)\s+["\']?\$MANIFEST', uninst, re.M):
     print("uninstall.sh still sources manifest via bash!", file=sys.stderr); sys.exit(1)
+if "preserve_session_app_configs" not in uninst:
+    print("uninstall.sh missing preserve_session_app_configs data-loss protection!", file=sys.stderr); sys.exit(1)
 
 inst = (root / "install.sh").read_text()
 for sig in ("ERR", "INT", "TERM"):
     if not re.search(rf"trap\s+.*?\b{sig}\b", inst):
         print(f"install.sh missing rollback trap for {sig}!", file=sys.stderr); sys.exit(1)
+if "preserve_session_app_configs" not in inst:
+    print("install.sh missing preserve_session_app_configs data-loss protection!", file=sys.stderr); sys.exit(1)
+
+for name, body in (("install.sh", inst), ("uninstall.sh", uninst)):
+    for line in body.splitlines():
+        s = line.strip()
+        if s.startswith("#") or "CURRENT_USER=" in s:
+            continue
+        if re.search(r'(?<!\\)\$USER\b', s):
+            print(f"{name} contains unguarded $USER under set -u: {s}", file=sys.stderr); sys.exit(1)
 
 wx_qml = (root / "config/quickshell/WeatherState.qml").read_text()
 if "http://" in wx_qml:

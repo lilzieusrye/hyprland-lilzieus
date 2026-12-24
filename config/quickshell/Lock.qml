@@ -42,32 +42,62 @@ Scope {
     // PAM service from /etc/pam.d ("hyprlock" exists while hyprlock is installed)
     readonly property string pamConfig: "common-auth"
 
-    // users offered by the switch button (regular accounts, you first)
-    property var users: []
-    property int userIdx: 0
-    readonly property string activeUser: users.length > 0 ? users[userIdx % users.length] : sysUser
-    readonly property bool ownUser: activeUser === sysUser
+    // Unlock authentication is strictly pinned to the kernel effective-UID owner
+    // of the current session (never switchable to other accounts on multi-user systems).
+    // User switching delegates exclusively to the Display Manager login greeter while
+    // keeping this session locked.
+    property string _resolvedOwner: ""
+    readonly property string sessionOwner: _resolvedOwner !== "" ? _resolvedOwner : (Quickshell.env("USER") || "")
+    property bool canSwitchToGreeter: false
 
-    function cycleUser() {
-        if (users.length < 2) return
-        userIdx = (userIdx + 1) % users.length
-        buffer = ""
-        failed = false
+    Process {
+        id: sessionCheckProc
+        running: true
+        command: ["sh", "-c",
+            "me=$(id -un 2>/dev/null || true); " +
+            "cnt=$(getent passwd 2>/dev/null | awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {c++} END {print c+0}'); " +
+            "dm=0; " +
+            "if command -v gdbus >/dev/null 2>&1 && gdbus introspect --system --dest org.gnome.DisplayManager --object-path /org/gnome/DisplayManager/LocalDisplayFactory >/dev/null 2>&1; then dm=1; " +
+            "elif command -v dm-tool >/dev/null 2>&1 || command -v gdmflexiserver >/dev/null 2>&1; then dm=1; fi; " +
+            "printf '%s\\n%s\\n%s\\n' \"$me\" \"$cnt\" \"$dm\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parts = text.trim().split("\n")
+                if (parts[0] && parts[0].trim() !== "")
+                    root._resolvedOwner = parts[0].trim()
+                const userCount = parseInt(parts[1] || "0", 10) || 0
+                const hasDm = (parts[2] || "").trim() === "1"
+                root.canSwitchToGreeter = (userCount > 1 && hasDm)
+            }
+        }
     }
 
     Process {
-        id: usersProc
-        running: true
+        id: greeterSwitchProc
         command: ["sh", "-c",
-            "getent passwd | awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {print $1}'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const l = text.split("\n").map(s => s.trim()).filter(s => s !== "")
-                const me = root.sysUser
-                root.users = me !== "" ? [me].concat(l.filter(u => u !== me)) : l
-                root.userIdx = 0
+            "if command -v gdbus >/dev/null 2>&1 && gdbus call --system --dest org.gnome.DisplayManager " +
+            "  --object-path /org/gnome/DisplayManager/LocalDisplayFactory " +
+            "  --method org.gnome.DisplayManager.LocalDisplayFactory.CreateTransientDisplay >/dev/null 2>&1; then exit 0; fi; " +
+            "if command -v dm-tool >/dev/null 2>&1 && dm-tool switch-to-greeter >/dev/null 2>&1; then exit 0; fi; " +
+            "if command -v gdmflexiserver >/dev/null 2>&1 && gdmflexiserver >/dev/null 2>&1; then exit 0; fi; " +
+            "exit 1"]
+        onExited: code => {
+            if (code !== 0) {
+                root.failText = "Display manager user switch unavailable"
+                root.failed = true
             }
         }
+    }
+
+    function switchToGreeter(isPreview) {
+        root.buffer = ""
+        if (isPreview) {
+            root.failText = "Switch user → login greeter (preview)"
+            root.failed = true
+            return
+        }
+        if (!greeterSwitchProc.running)
+            greeterSwitchProc.running = true
     }
 
     // hyprlock used Roboto Mono; use Theme.fontFamily to follow the hub font
@@ -78,8 +108,7 @@ Scope {
     readonly property string imgDir: Quickshell.env("HOME") + "/.config/quickshell/imgs"
     readonly property string pfpCustom: imgDir + "/pfp_custom"
     readonly property string pfpDefault: imgDir + "/pfp3.png"
-    readonly property string sysUser: Quickshell.env("USER") || ""
-    readonly property string userDisplay: (cfg.userText !== "" && ownUser) ? cfg.userText : activeUser
+    readonly property string userDisplay: cfg.userText !== "" ? cfg.userText : sessionOwner
 
     // layout name -> short label (hyprlock's $LAYOUT[en,ru])
     readonly property var layoutShort: ({
@@ -459,7 +488,6 @@ Scope {
         awake = false
         idleTimer.stop()
         previewTimer.stop()
-        userIdx = 0
     }
 
     // ---- hide until key press ----
@@ -558,10 +586,16 @@ Scope {
     }
 
     // ======================================================================
-    // authentication
+    // authentication (strictly bound to current session owner)
     // ======================================================================
     function submit(isPreview) {
         if (checking || buffer === "") return
+        if (!isPreview && root.sessionOwner === "") {
+            failText = "Session owner unresolved"
+            buffer = ""
+            failed = true
+            return
+        }
         checking = true
         failed = false
         if (isPreview) previewTimer.restart()      // fake attempt: lets you style the fail look
@@ -582,14 +616,14 @@ Scope {
     PamContext {
         id: pam
         config: root.pamConfig
-        user: root.activeUser
+        user: root.sessionOwner
 
         onPamMessage: {
             if (this.responseRequired)
                 this.respond(root.buffer)
         }
         onCompleted: result => {
-            if (result === PamResult.Success) {
+            if (result === PamResult.Success && root.sessionOwner !== "" && pam.user === root.sessionOwner) {
                 root.unlock()
                 return
             }
@@ -890,9 +924,7 @@ Scope {
                         id: pfpImg
                         anchors.fill: parent
                         property bool useDefault: false
-                        source: root.ownUser
-                                ? "file://" + (useDefault ? root.pfpDefault : root.pfpCustom)
-                                : ""
+                        source: "file://" + (useDefault ? root.pfpDefault : root.pfpCustom)
                         sourceSize: Qt.size(512, 512)
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
@@ -919,18 +951,6 @@ Scope {
                         source: pfpImg
                         maskEnabled: true
                         maskSource: pfpMask
-                        visible: root.ownUser
-                        opacity: root.cfg.pfpOpacity / 100
-                    }
-
-                    // placeholder for users without a picture: circle outline
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: !root.ownUser
-                        radius: width / 2
-                        color: "transparent"
-                        border.width: Math.max(2, Math.round(3 * lv.ui))
-                        border.color: root.colorOf("userColor")
                         opacity: root.cfg.pfpOpacity / 100
                     }
                 }
@@ -1012,10 +1032,10 @@ Scope {
                     color: root.colorOf("failColor")
                 }
 
-                // switch user: minimal arrow, right-aligned, no background
+                // switch user: opens Display Manager login greeter while keeping session locked
                 Item {
                     id: switchBtn
-                    visible: root.cfg.showSwitchUser && !root.unlocking
+                    visible: root.cfg.showSwitchUser && (root.canSwitchToGreeter || lv.preview) && !root.unlocking
                     anchors.right: parent.right
                     anchors.rightMargin: Math.max(8 * lv.ui, field.radius * 0.6)
                     anchors.verticalCenter: parent.verticalCenter
@@ -1037,7 +1057,7 @@ Scope {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         enabled: field.opacity > 0.5      // not clickable while faded out
-                        onClicked: root.cycleUser()
+                        onClicked: root.switchToGreeter(lv.preview)
                     }
                 }
             }

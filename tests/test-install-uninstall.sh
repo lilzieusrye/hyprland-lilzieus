@@ -438,6 +438,70 @@ assert_eq_file "$H14/.config/kitty/kitty.conf" \
 assert_absent "$H14/.local/bin/quickshell" \
     "Test 14: uninstall after v1->v3 migration removed legacy-owned quickshell"
 
+# ------------------------------------------------------------------
+# TEST 15: App profiles written into XDG_CONFIG_HOME (~/.local/share/lilzieus-session/config)
+#          survive upgrade, conflict, and uninstall (even with --purge)
+# ------------------------------------------------------------------
+H15="$TMP_BASE/home15"; S15="$TMP_BASE/sys15"; mkdir -p "$H15" "$S15"
+seed_fake_home "$H15"
+run_install "$H15" "$S15" --yes --skip-wallpapers >/dev/null
+
+# Simulate a newly installed browser & hidden dotfile created inside session XDG_CONFIG_HOME
+mkdir -p "$H15/.local/share/lilzieus-session/config/zen-browser/Default"
+printf '{"bookmarks":["https://kma.edu.vn"]}\n' > "$H15/.local/share/lilzieus-session/config/zen-browser/Default/Bookmarks"
+printf 'session_token=keep_me\n' > "$H15/.local/share/lilzieus-session/config/.my-cli-rc"
+cp -a "$H15/.local/share/lilzieus-session/config/zen-browser/Default/Bookmarks" "$TMP_BASE/h15-bookmarks.orig"
+cp -a "$H15/.local/share/lilzieus-session/config/.my-cli-rc" "$TMP_BASE/h15-clirc.orig"
+
+# Upgrade must migrate both to ~/.config and link them back into lilzieus-session/config
+run_install "$H15" "$S15" --yes --skip-wallpapers >/dev/null
+assert_eq_file "$H15/.config/zen-browser/Default/Bookmarks" "$TMP_BASE/h15-bookmarks.orig" \
+    "Test 15: upgrade migrated new browser profile from lilzieus-session/config to ~/.config"
+assert_eq_file "$H15/.config/.my-cli-rc" "$TMP_BASE/h15-clirc.orig" \
+    "Test 15: upgrade migrated hidden dotfile from lilzieus-session/config to ~/.config"
+if [[ -L "$H15/.local/share/lilzieus-session/config/zen-browser" ]]; then
+    pass "Test 15: upgrade linked ~/.config/zen-browser back into session XDG_CONFIG_HOME"
+else
+    fail "Test 15: expected symlink in session XDG_CONFIG_HOME for zen-browser after upgrade"
+fi
+
+# Now simulate another new app created before uninstall + a conflict where ~/.config/<app> also exists
+mkdir -p "$H15/.local/share/lilzieus-session/config/fresh-app"
+printf 'user_profile_data=42\n' > "$H15/.local/share/lilzieus-session/config/fresh-app/profile.ini"
+cp -a "$H15/.local/share/lilzieus-session/config/fresh-app/profile.ini" "$TMP_BASE/h15-fresh.orig"
+
+rm -f "$H15/.local/share/lilzieus-session/config/conflict-app"
+mkdir -p "$H15/.config/conflict-app" "$H15/.local/share/lilzieus-session/config/conflict-app"
+printf 'gnome_side=1\n' > "$H15/.config/conflict-app/cfg.ini"
+printf 'hypr_side=2\n' > "$H15/.local/share/lilzieus-session/config/conflict-app/cfg.ini"
+cp -a "$H15/.config/conflict-app/cfg.ini" "$TMP_BASE/h15-gnome-conflict.orig"
+cp -a "$H15/.local/share/lilzieus-session/config/conflict-app/cfg.ini" "$TMP_BASE/h15-hypr-conflict.orig"
+
+DRY15="$(run_uninstall "$H15" "$S15" --dry-run)"
+if grep -q "fresh-app -> ~/.config/fresh-app" <<< "$DRY15"; then
+    pass "Test 15: uninstall --dry-run previews app data migration to ~/.config"
+else
+    fail "Test 15: uninstall --dry-run did not report fresh-app migration"
+fi
+
+# Even with --purge, zero user app data may be lost
+run_uninstall "$H15" "$S15" --yes --purge >/dev/null
+assert_absent "$H15/.local/share/lilzieus-session" "Test 15: lilzieus-session directory removed on uninstall"
+assert_eq_file "$H15/.config/zen-browser/Default/Bookmarks" "$TMP_BASE/h15-bookmarks.orig" \
+    "Test 15: zen-browser profile survived uninstall --purge"
+assert_eq_file "$H15/.config/.my-cli-rc" "$TMP_BASE/h15-clirc.orig" \
+    "Test 15: hidden dotfile config survived uninstall --purge"
+assert_eq_file "$H15/.config/fresh-app/profile.ini" "$TMP_BASE/h15-fresh.orig" \
+    "Test 15: post-install app profile migrated to ~/.config on uninstall --purge"
+assert_eq_file "$H15/.config/conflict-app/cfg.ini" "$TMP_BASE/h15-gnome-conflict.orig" \
+    "Test 15: existing ~/.config/conflict-app untouched"
+CONFLICT_SAVED="$(find "$H15/.config" -maxdepth 2 -path '*/conflict-app.lilzieus-session-*/cfg.ini' | head -n1 || true)"
+if [[ -n "$CONFLICT_SAVED" ]] && cmp -s "$CONFLICT_SAVED" "$TMP_BASE/h15-hypr-conflict.orig"; then
+    pass "Test 15: conflicting session app data preserved alongside ~/.config without overwrite"
+else
+    fail "Test 15: conflicting session app data lost or corrupted"
+fi
+
 echo ""
 echo "==> Integration test summary: ${PASSED} passed, ${FAILED} failed"
 [[ "$FAILED" -eq 0 ]]
