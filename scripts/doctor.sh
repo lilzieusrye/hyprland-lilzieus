@@ -231,7 +231,7 @@ if [[ "$POST_INSTALL" -eq 0 && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     if [[ -n "$qs_bin" ]]; then
         if "$qs_bin" ipc show >/dev/null 2>&1; then
             ok "Quickshell IPC responsive"
-            if "$qs_bin" ipc show 2>/dev/null | grep -A4 "target lock" | grep -qE "function (unlock|toggle)\("; then
+            if "$qs_bin" ipc show 2>/dev/null | awk '/^target lock$/{f=1; next} /^target /{f=0} f' | grep -qE "function (unlock|toggle)\("; then
                 fail "SECURITY: Lock IPC exposes unlock/toggle!"
             else
                 ok "Lock IPC hardened (no unlock/toggle)"
