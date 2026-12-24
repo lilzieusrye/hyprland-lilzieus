@@ -6,6 +6,12 @@ if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
     exit 1
 fi
 
+CURRENT_USER="${USER:-$(id -un)}"
+if [[ -z "${HOME:-}" ]]; then
+    HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+    export HOME
+fi
+
 ARCH="$(uname -m)"
 if [[ "$ARCH" != "x86_64" ]]; then
     echo "Lỗi: Gói binary này dành cho x86_64 (máy hiện tại: $ARCH)."
@@ -249,6 +255,49 @@ MANIFEST_JSON="$STATE_DIR/install-manifest.json"
 LEGACY_MANIFEST_ENV="$STATE_DIR/install-manifest.env"
 TX_FILE="$STATE_DIR/install-transaction.json"
 
+# Rescue any real (non-symlink, non-GTK) app configs created inside
+# ~/.local/share/lilzieus-session/config back into ~/.config before replacing/removing the dir.
+preserve_session_app_configs() {
+    local archive_root="${1:-}"
+    local tag_stamp="${2:-}"
+    local session_cfg="$HOME/.local/share/lilzieus-session/config"
+    if [[ -z "$tag_stamp" ]]; then
+        tag_stamp="$(date +%Y%m%d-%H%M%S)"
+    fi
+    [[ -d "$session_cfg" ]] || return 0
+
+    local entry name target fallback idx
+    mkdir -p "$HOME/.config"
+    for entry in "$session_cfg"/* "$session_cfg"/.[!.]* "$session_cfg"/..?*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ -L "$entry" ]] && continue
+        name="$(basename "$entry")"
+        case "$name" in
+            gtk-3.0|gtk-4.0) continue ;;
+        esac
+
+        if [[ -n "$archive_root" ]]; then
+            mkdir -p "$archive_root/session-config"
+            cp -a "$entry" "$archive_root/session-config/$name"
+        fi
+
+        target="$HOME/.config/$name"
+        if [[ ! -e "$target" && ! -L "$target" ]]; then
+            mv "$entry" "$target"
+            echo "    Bảo toàn dữ liệu ứng dụng từ session -> ~/.config/$name"
+        else
+            fallback="$HOME/.config/${name}.lilzieus-session-${tag_stamp}"
+            idx=1
+            while [[ -e "$fallback" || -L "$fallback" ]]; do
+                fallback="$HOME/.config/${name}.lilzieus-session-${tag_stamp}-${idx}"
+                idx=$((idx + 1))
+            done
+            mv "$entry" "$fallback"
+            echo "    Bảo toàn dữ liệu ứng dụng (tránh đè ~/.config/$name) -> ${fallback#"$HOME"/}"
+        fi
+    done
+}
+
 # Idempotent transaction rollback helper — reads TX_FILE + append-only logs on disk so
 # it works after ERR, SIGINT, SIGTERM, or even a previous SIGKILL crash.
 rollback_transaction_file() {
@@ -288,6 +337,9 @@ rollback_transaction_file() {
         local rel
         while IFS= read -r rel; do
             [[ -n "$rel" ]] || continue
+            if [[ "$rel" == ".local/share/lilzieus-session" ]]; then
+                preserve_session_app_configs "$tx_bdir" >/dev/null 2>&1 || true
+            fi
             if [[ -e "$HOME/$rel" || -L "$HOME/$rel" ]]; then
                 rm -rf "${HOME:?}/$rel"
                 echo "  [rollback] Xóa mục tạo dở: ~/$rel" >&2
@@ -617,13 +669,13 @@ else
     run_privileged apt-get install -y "${APT_PKGS[@]}"
 
     # Record initial membership for i2c/video before adding user
-    cur_groups="$(id -nG "$USER" 2>/dev/null || true)"
+    cur_groups="$(id -nG "$CURRENT_USER" 2>/dev/null || true)"
     for grp in i2c video; do
         if getent group "$grp" >/dev/null 2>&1; then
             if grep -qw "$grp" <<< "$cur_groups"; then
                 GROUPS_BEFORE+=("$grp")
             else
-                if run_privileged usermod -aG "$grp" "$USER" >/dev/null 2>&1; then
+                if run_privileged usermod -aG "$grp" "$CURRENT_USER" >/dev/null 2>&1; then
                     GROUPS_ADDED+=("$grp")
                 fi
             fi
@@ -937,6 +989,12 @@ if [[ -n "$detected_browser" && "$detected_browser" != "brave-browser-stable" ]]
 fi
 
 echo "==> [5/7] Cài session GTK/dconf tách riêng khỏi GNOME & con trỏ Lilzieus-Obsidian..."
+# Rescue any real user/app profiles created inside ~/.local/share/lilzieus-session/config BEFORE
+# backing up or replacing lilzieus-session so upgrades never wipe newly installed app profiles.
+preserve_session_app_configs "$BACKUP_DIR" "$STAMP"
+if [[ -d "$BACKUP_DIR/session-config" ]]; then
+    backed_up=1
+fi
 backup_path ".local/share/lilzieus-session"
 rm -rf "$HOME/.local/share/lilzieus-session"
 mkdir -p "$HOME/.local/share/lilzieus-session/config/gtk-3.0" "$HOME/.local/share/lilzieus-session/config/gtk-4.0"
@@ -948,7 +1006,7 @@ sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=Papirus-Dark/' \
     "$HOME/.local/share/lilzieus-session/config/gtk-4.0/settings.ini"
 
 # Link non-GTK ~/.config dirs into isolated session config so theme.py can pre-render before first login
-for item in "$HOME/.config"/* "$HOME/.config"/.[!.]*; do
+for item in "$HOME/.config"/* "$HOME/.config"/.[!.]* "$HOME/.config"/..?*; do
     [[ -e "$item" ]] || continue
     name="$(basename "$item")"
     case "$name" in

@@ -6,6 +6,12 @@ if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
     exit 1
 fi
 
+CURRENT_USER="${USER:-$(id -un)}"
+if [[ -z "${HOME:-}" ]]; then
+    HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+    export HOME
+fi
+
 SESSION_DIR="${LILZIEUS_SESSION_DIR:-/usr/share/wayland-sessions}"
 NO_SUDO="${LILZIEUS_NO_SUDO:-0}"
 SKIP_SYSTEMCTL="${LILZIEUS_SKIP_SYSTEMCTL:-0}"
@@ -60,6 +66,68 @@ STATE_DIR="$HOME/.local/state/lilzieus"
 MANIFEST_JSON="$STATE_DIR/install-manifest.json"
 LEGACY_MANIFEST_ENV="$STATE_DIR/install-manifest.env"
 TX_FILE="$STATE_DIR/install-transaction.json"
+SESSION_CFG_DIR="$HOME/.local/share/lilzieus-session/config"
+
+# Preserve any real (non-symlink, non-GTK) app configs written into XDG_CONFIG_HOME
+# (~/.local/share/lilzieus-session/config) before removing lilzieus-session.
+# - Moves to ~/.config/<name> if absent there.
+# - If ~/.config/<name> already exists, moves to ~/.config/<name>.lilzieus-session-<stamp>
+#   (and copies to $1/session-config/<name> when an archive dir is provided) so zero data
+#   is ever lost, even under --purge.
+preserve_session_app_configs() {
+    local archive_root="${1:-}"
+    local tag_stamp="${2:-}"
+    if [[ -z "$tag_stamp" ]]; then
+        tag_stamp="$(date +%Y%m%d-%H%M%S)"
+    fi
+    [[ -d "$SESSION_CFG_DIR" ]] || return 0
+
+    local entry name target fallback idx
+    mkdir -p "$HOME/.config"
+    for entry in "$SESSION_CFG_DIR"/* "$SESSION_CFG_DIR"/.[!.]* "$SESSION_CFG_DIR"/..?*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ -L "$entry" ]] && continue
+        name="$(basename "$entry")"
+        case "$name" in
+            gtk-3.0|gtk-4.0) continue ;;
+        esac
+
+        if [[ -n "$archive_root" ]]; then
+            mkdir -p "$archive_root/session-config"
+            cp -a "$entry" "$archive_root/session-config/$name"
+        fi
+
+        target="$HOME/.config/$name"
+        if [[ ! -e "$target" && ! -L "$target" ]]; then
+            mv "$entry" "$target"
+            echo "  Bảo toàn dữ liệu ứng dụng: ~/.local/share/lilzieus-session/config/$name -> ~/.config/$name"
+        else
+            fallback="$HOME/.config/${name}.lilzieus-session-${tag_stamp}"
+            idx=1
+            while [[ -e "$fallback" || -L "$fallback" ]]; do
+                fallback="$HOME/.config/${name}.lilzieus-session-${tag_stamp}-${idx}"
+                idx=$((idx + 1))
+            done
+            mv "$entry" "$fallback"
+            echo "  Bảo toàn dữ liệu ứng dụng (tránh đè ~/.config/$name): -> ${fallback#"$HOME"/}"
+        fi
+    done
+}
+
+collect_session_app_configs() {
+    SESSION_APP_CONFIGS=()
+    [[ -d "$SESSION_CFG_DIR" ]] || return 0
+    local entry name
+    for entry in "$SESSION_CFG_DIR"/* "$SESSION_CFG_DIR"/.[!.]* "$SESSION_CFG_DIR"/..?*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ -L "$entry" ]] && continue
+        name="$(basename "$entry")"
+        case "$name" in
+            gtk-3.0|gtk-4.0) continue ;;
+        esac
+        SESSION_APP_CONFIGS+=("$name")
+    done
+}
 
 # Idempotent recovery for interrupted installations (e.g., SIGKILL / power loss)
 rollback_transaction_file() {
@@ -118,6 +186,9 @@ rollback_transaction_file() {
         local rel
         while IFS= read -r rel; do
             [[ -n "$rel" ]] || continue
+            if [[ "$rel" == ".local/share/lilzieus-session" ]]; then
+                preserve_session_app_configs "$tx_bdir"
+            fi
             if [[ -e "$HOME/$rel" || -L "$HOME/$rel" ]]; then
                 rm -rf "${HOME:?}/$rel"
                 echo "  [recover] Xóa mục tạo dở: ~/$rel"
@@ -446,7 +517,7 @@ fi
 # Determine groups eligible for safe reversion (only those added by installer AND currently still active)
 REVERT_GROUPS=()
 if [[ "$KEEP_GROUPS" -eq 0 && "${#GROUPS_ADDED[@]}" -gt 0 ]]; then
-    cur_groups="$(id -nG "$USER" 2>/dev/null || true)"
+    cur_groups="$(id -nG "$CURRENT_USER" 2>/dev/null || true)"
     for grp in "${GROUPS_ADDED[@]}"; do
         [[ -n "$grp" ]] || continue
         if grep -qw "$grp" <<< "$cur_groups"; then
@@ -454,6 +525,9 @@ if [[ "$KEEP_GROUPS" -eq 0 && "${#GROUPS_ADDED[@]}" -gt 0 ]]; then
         fi
     done
 fi
+
+SESSION_APP_CONFIGS=()
+collect_session_app_configs
 
 echo "Gỡ cài đặt Hyprland lilzieus$([[ "$DRY_RUN" -eq 1 ]] && echo " [DRY RUN]")..."
 if [[ "$HAS_MANIFEST" -eq 1 ]]; then
@@ -521,6 +595,16 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
             done
         fi
     fi
+    if [[ "${#SESSION_APP_CONFIGS[@]}" -gt 0 ]]; then
+        echo "  Dữ liệu ứng dụng tạo trong session sẽ được chuyển về ~/.config (${#SESSION_APP_CONFIGS[@]} mục — KHÔNG bị xóa):"
+        for app_cfg in "${SESSION_APP_CONFIGS[@]}"; do
+            if [[ ! -e "$HOME/.config/$app_cfg" && ! -L "$HOME/.config/$app_cfg" ]]; then
+                echo "    [migrate] ~/.local/share/lilzieus-session/config/$app_cfg -> ~/.config/$app_cfg"
+            else
+                echo "    [migrate] ~/.local/share/lilzieus-session/config/$app_cfg -> ~/.config/${app_cfg}.lilzieus-session-*"
+            fi
+        done
+    fi
     if [[ "${#REVERT_GROUPS[@]}" -gt 0 ]]; then
         echo "  Nhóm hệ thống installer đã thêm sẽ hoàn nguyên: ${REVERT_GROUPS[*]}"
     fi
@@ -549,7 +633,11 @@ ARCHIVED_LIST=()
 should_archive_safety() {
     local rel="$1"
     case "$rel" in
-        .local/opt/*|.local/bin/*|.local/share/fonts/*|.local/share/icons/Lilzieus-Obsidian|.local/share/icons/Lilzieus-Obsidian/*|.local/share/lilzieus-session|.local/share/lilzieus-session/*|.icons/Lilzieus-Obsidian)
+        .local/opt/*|.local/bin/*|.local/share/fonts/*|.local/share/icons/Lilzieus-Obsidian|.local/share/icons/Lilzieus-Obsidian/*|.local/share/lilzieus-session/dconf-profile|.local/share/lilzieus-session/config/gtk-3.0|.local/share/lilzieus-session/config/gtk-3.0/*|.local/share/lilzieus-session/config/gtk-4.0|.local/share/lilzieus-session/config/gtk-4.0/*|.icons/Lilzieus-Obsidian)
+            return 1 ;;
+        .local/share/lilzieus-session|.local/share/lilzieus-session/*)
+            # App configs inside lilzieus-session/config are already migrated out by
+            # preserve_session_app_configs before removal; remaining items are symlinks + GTK files.
             return 1 ;;
         *)
             return 0 ;;
@@ -571,6 +659,18 @@ archive_before_remove() {
 
 if [[ "$SKIP_SYSTEMCTL" -eq 0 ]]; then
     systemctl --user disable --now wallpaper-random.timer >/dev/null 2>&1 || true
+fi
+
+# Always rescue any real user/app profiles written under ~/.local/share/lilzieus-session/config
+# BEFORE any manifest/legacy path removes ~/.local/share/lilzieus-session.
+if [[ "$PURGE" -eq 0 ]]; then
+    preserve_session_app_configs "$SAFETY_DIR" "$STAMP"
+    if [[ -d "$SAFETY_DIR/session-config" ]]; then
+        ARCHIVED_LIST+=("session-config")
+        archived_any=1
+    fi
+else
+    preserve_session_app_configs "" "$STAMP"
 fi
 
 # System/GDM files: restore if existed before install, otherwise remove
@@ -737,7 +837,7 @@ fi
 # Safely revert ONLY groups added by installer (and still active)
 if [[ "${#REVERT_GROUPS[@]}" -gt 0 && "$NO_SUDO" -eq 0 ]]; then
     for grp in "${REVERT_GROUPS[@]}"; do
-        if run_privileged gpasswd -d "$USER" "$grp" >/dev/null 2>&1; then
+        if run_privileged gpasswd -d "$CURRENT_USER" "$grp" >/dev/null 2>&1; then
             echo "  Đã hoàn nguyên nhóm hệ thống installer đã thêm: $grp"
         fi
     done

@@ -12,9 +12,23 @@ export PATH
 # export LD_LIBRARY_PATH="$HYPR_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export XDG_DATA_DIRS="$HYPR_PREFIX/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
-# Auto-sync ~/.config entries into lilzieus-session/config while keeping GTK3/GTK4 isolated for Hyprland
-mkdir -p "$XDG_CONFIG_HOME"
-for item in "$HOME/.config"/* "$HOME/.config"/.[!.]*; do
+# Auto-sync ~/.config entries into lilzieus-session/config while keeping GTK3/GTK4 isolated for Hyprland.
+# First migrate any real (non-symlink, non-GTK) app configs created inside lilzieus-session/config
+# back into ~/.config so newly installed apps share profiles with GNOME and survive uninstall/upgrade.
+mkdir -p "$HOME/.config" "$XDG_CONFIG_HOME"
+for entry in "$XDG_CONFIG_HOME"/* "$XDG_CONFIG_HOME"/.[!.]* "$XDG_CONFIG_HOME"/..?*; do
+  [ -e "$entry" ] || [ -L "$entry" ] || continue
+  [ -L "$entry" ] && continue
+  name="$(basename "$entry")"
+  case "$name" in
+    gtk-3.0|gtk-4.0) continue ;;
+  esac
+  if [ ! -e "$HOME/.config/$name" ] && [ ! -L "$HOME/.config/$name" ]; then
+    mv "$entry" "$HOME/.config/$name"
+  fi
+done
+
+for item in "$HOME/.config"/* "$HOME/.config"/.[!.]* "$HOME/.config"/..?*; do
   [ -e "$item" ] || continue
   name="$(basename "$item")"
   case "$name" in

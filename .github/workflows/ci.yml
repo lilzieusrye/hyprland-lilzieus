@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck jq patchelf python3
-          pipx install ruff || pip3 install --user ruff
+          pipx install ruff || pip3 install --user --break-system-packages ruff
 
       - name: Run full repository check suite (ShellCheck, Python, JSON, Keybind sync, Security, Install/Uninstall tests)
         env:
