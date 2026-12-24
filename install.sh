@@ -948,7 +948,7 @@ chmod +x "$HOME/.config/quickshell/scripts/"* 2>/dev/null || true
 mkdir -p "$HOME/.config/systemd/user"
 for su in "${SYSTEMD_USER_ITEMS[@]}"; do
     backup_path "$su"
-    rm -rf "$HOME/$su"
+    rm -rf "${HOME:?}/$su"
     src_rel="${su#.config/}"
     if [[ -e "$SCRIPT_DIR/config/$src_rel" ]]; then
         mkdir -p "$(dirname "$HOME/$su")"
