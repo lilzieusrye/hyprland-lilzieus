@@ -65,7 +65,7 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- Scratchpad floating kitty drawer (SUPER + Z, top-right, slide down from top)
+-- Scratchpad floating kitty drawer (SUPER + R, top-right, slide down from top)
 hl.window_rule({
     name = "kitty-scratchpad",
     match = { class = "^kitty-scratch$" },
