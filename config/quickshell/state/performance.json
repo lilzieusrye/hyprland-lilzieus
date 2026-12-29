@@ -13,6 +13,8 @@
     "resizeOnBorder": true,
     "allowTearing": false,
     "layout": "dwindle",
+    "floatNew": true,
+    "ownWorkspace": true,
     "rounding": 20,
     "blurSize": 5,
     "blurPasses": 2,

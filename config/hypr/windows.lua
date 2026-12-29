@@ -44,6 +44,7 @@ local float_new = true
 local function refresh_rule()
     new_window_rule:set_enabled(float_new and hl.get_config("general:layout") ~= "scrolling")
 end
+M.refresh_rule = refresh_rule
 
 function M.set_float_new(on)
     float_new = on

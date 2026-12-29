@@ -183,6 +183,12 @@ do
         require("look")
     end
 
+    -- Sync float-new-windows rule with whatever layout look_state/look loaded
+    local w_ok, win = pcall(require, "windows")
+    if w_ok and win and win.refresh_rule then
+        win.refresh_rule()
+    end
+
     local border_state = home .. "/.config/quickshell/state/border.lua"
     local bf = io.open(border_state, "r")
     if bf then
