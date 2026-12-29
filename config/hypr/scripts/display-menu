@@ -148,17 +148,6 @@ monitor_lua() {
     fi
 }
 
-move_workspaces() {
-    local from_mon="$1" to_mon="$2"
-    local batch="" ws
-    while IFS= read -r ws; do
-        [[ -n "$ws" ]] && batch+="dispatch moveworkspacetomonitor $ws $to_mon;"
-    done < <(hyprctl -j workspaces 2>/dev/null | jq -r --arg m "$from_mon" '.[] | select(.monitor == $m and .id > 0) | .id' 2>/dev/null || true)
-    if [[ -n "$batch" ]]; then
-        hyprctl --batch "$batch" >/dev/null 2>&1 || true
-    fi
-}
-
 print_status() {
     local laptop ext
     laptop="$(detect_laptop)"
@@ -241,8 +230,6 @@ apply_mode() {
                 return 1
             fi
             if active "$ext"; then
-                move_workspaces "$ext" "$laptop"
-                sleep 0.08
                 hyprctl eval "hl.monitor({output='$ext', disabled=true})" >/dev/null
             fi
             ;;
@@ -258,8 +245,6 @@ apply_mode() {
                 return 1
             fi
             if active "$laptop"; then
-                move_workspaces "$laptop" "$ext"
-                sleep 0.08
                 hyprctl eval "hl.monitor({output='$laptop', disabled=true})" >/dev/null
             fi
             ;;

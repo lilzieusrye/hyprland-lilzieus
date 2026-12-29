@@ -291,7 +291,7 @@ bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sid
 bind(mainMod .. " + " .. files_key,         hl.dsp.exec_cmd(fileManager))
 bind(mainMod .. " + " .. browser_key,       hl.dsp.exec_cmd("python3 " .. home .. "/.config/hypr/scripts/default-browser.py"))
 bind(mainMod .. " + " .. close_key,         hl.dsp.window.close())
-bind(mainMod .. " + " .. lock_key,          hl.dsp.exec_cmd("qs ipc call lock lock"))
+bind(mainMod .. " + " .. lock_key,          hl.dsp.exec_cmd("qs ipc call lock lock"), { locked = true })
 bind(mainMod .. " + " .. power_key,         hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
 bind(mainMod .. " + " .. settings_key,      hl.dsp.exec_cmd("qs ipc call settings toggle"))
 bind(mainMod .. " + " .. wallpapers_key,    hl.dsp.exec_cmd("qs -n -p ~/.config/quickshell/hyprquickpaper"))
@@ -393,8 +393,8 @@ bind(mainMod .. " + mouse_up", function() zoomfunction(0.5) end, { repeating = t
 bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
 bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh up 5"), { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh down 5"), { locked = true, repeating = true })
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh up 5"), { locked = true, submap_universal = true, repeating = true })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("bash " .. home .. "/.config/hypr/scripts/brightness.sh down 5"), { locked = true, submap_universal = true, repeating = true })
 
 for i = 1, 10 do
     local key = i % 10
@@ -434,15 +434,15 @@ bind(mainMod .. " + SHIFT + L", function()
     hl.config({ general = { layout = nxt } })
     hl.exec_cmd("notify-send -t 1500 'Hyprland Layout' 'Switched to " .. nxt .. "'")
 end)
-bind(mainMod .. " + bracketleft", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize -conf"))
-bind(mainMod .. " + bracketright", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize +conf"))
+bind(mainMod .. " + bracketleft", hl.dsp.layout("colresize -conf"))
+bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +conf"))
 
-bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, submap_universal = true, repeating = true })
+bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, submap_universal = true, repeating = true })
+bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, submap_universal = true })
+bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, submap_universal = true })
+bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, submap_universal = true })
+bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, submap_universal = true })
 
 local mic_toggle_cmd = [==[sh -c '
 wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
@@ -450,7 +450,7 @@ if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then m=true; else m=
 qs ipc call mic state "$m"
 ']==]
 bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
-bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true })
+bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true, submap_universal = true })
 
 -- ── Game Passthrough submap (full Game Mode + input lock) ────────────────────
 -- Press SUPER+F1 (or your bound key): enables full Game Mode (disables border
