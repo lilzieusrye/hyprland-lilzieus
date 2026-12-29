@@ -49,7 +49,6 @@ set_pct() {
         else
             printf '{"bgAlpha": %s}\n' "$opacity" > "$state"
         fi
-        setsid qs > /dev/null 2>&1 &
     fi
 }
 

@@ -1,6 +1,7 @@
 [Unit]
 Description=Change Hyprland wallpaper randomly via awww
 After=graphical-session.target
+ConditionACPower=true
 
 [Service]
 Type=oneshot
