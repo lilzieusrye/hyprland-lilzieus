@@ -3,14 +3,22 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-REQUIRE_SHELLCHECK="${REQUIRE_SHELLCHECK:-0}"
+# 1 = a missing tool (shellcheck, luac) is a failure instead of a warning (set in CI)
+REQUIRE_TOOLS="${REQUIRE_TOOLS:-0}"
 FAILS=0
 
 pass() { printf '  [PASS] %s\n' "$1"; }
 warn() { printf '  [WARN] %s\n' "$1"; }
 fail() { printf '  [FAIL] %s\n' "$1" >&2; FAILS=$((FAILS + 1)); }
+missing_tool() {
+    if [[ "$REQUIRE_TOOLS" -eq 1 ]]; then
+        fail "$1 not installed (REQUIRE_TOOLS=1)"
+    else
+        warn "$1 not installed locally (enforced strictly in GitHub Actions CI)"
+    fi
+}
 
-echo "==> [1/9] Bash syntax check (bash -n)..."
+echo "==> [1/10] Bash syntax check (bash -n)..."
 SH_FILES=()
 while IFS= read -r -d '' f; do
     SH_FILES+=("$f")
@@ -30,7 +38,7 @@ for f in "${SH_FILES[@]}"; do
 done
 [[ "$bash_bad" -eq 0 ]] && pass "bash -n passed on ${#SH_FILES[@]} shell scripts"
 
-echo "==> [2/9] ShellCheck static analysis..."
+echo "==> [2/10] ShellCheck static analysis..."
 if command -v shellcheck >/dev/null 2>&1; then
     sc_targets=()
     for f in "${SH_FILES[@]}"; do
@@ -58,13 +66,11 @@ if command -v shellcheck >/dev/null 2>&1; then
     else
         fail "shellcheck reported errors on repo scripts"
     fi
-elif [[ "$REQUIRE_SHELLCHECK" -eq 1 ]]; then
-    fail "shellcheck not installed (REQUIRE_SHELLCHECK=1)"
 else
-    warn "shellcheck not installed locally (enforced strictly in GitHub Actions CI)"
+    missing_tool "shellcheck"
 fi
 
-echo "==> [3/9] Python syntax check (ast.parse — no .pyc side effects)..."
+echo "==> [3/10] Python syntax check (ast.parse — no .pyc side effects)..."
 py_bad=0
 py_count=0
 while IFS= read -r -d '' pyf; do
@@ -76,7 +82,7 @@ while IFS= read -r -d '' pyf; do
 done < <(find "$REPO_ROOT" -not -path "$REPO_ROOT/.git/*" -type f -name '*.py' -print0 | sort -z)
 [[ "$py_bad" -eq 0 ]] && pass "Python syntax check passed on ${py_count} files"
 
-echo "==> [4/9] JSON validation..."
+echo "==> [4/10] JSON validation..."
 json_bad=0
 json_count=0
 while IFS= read -r -d '' jf; do
@@ -92,7 +98,7 @@ while IFS= read -r -d '' jf; do
 done < <(find "$REPO_ROOT" -not -path "$REPO_ROOT/.git/*" -type f -name '*.json' -print0 | sort -z)
 [[ "$json_bad" -eq 0 ]] && pass "valid JSON on ${json_count} files"
 
-echo "==> [5/9] Hardcoded /home/lilzieus path leak check..."
+echo "==> [5/10] Hardcoded /home/lilzieus path leak check..."
 if grep -rnI --exclude-dir=__pycache__ "/home/lilzieus" \
     "$REPO_ROOT/install.sh" \
     "$REPO_ROOT/uninstall.sh" \
@@ -107,7 +113,7 @@ else
     pass "zero /home/lilzieus leaks in shippable files"
 fi
 
-echo "==> [6/9] 3-way Keybind default sync check..."
+echo "==> [6/10] 3-way Keybind default sync check..."
 if python3 - "$REPO_ROOT" <<'PYEOF'
 import re, sys
 from pathlib import Path
@@ -150,7 +156,7 @@ else
     fail "keybind default mismatch across Lua/QML files"
 fi
 
-echo "==> [7/9] Build reproducibility pin & --locked verification..."
+echo "==> [7/10] Build reproducibility pin & --locked verification..."
 if bash "$REPO_ROOT/scripts/build-binaries.sh" --check-pins >/dev/null; then
     pass "all 16 upstream repos have valid 40-char commit SHAs in scripts/versions.env"
 else
@@ -163,7 +169,7 @@ else
     fail "cargo build without --locked found in scripts/build-binaries.sh"
 fi
 
-echo "==> [8/9] Security invariants (Lock IPC, bt-agent, uninstall manifest)..."
+echo "==> [8/10] Security invariants (Lock IPC, bt-agent, uninstall manifest)..."
 if python3 - "$REPO_ROOT" <<'PYEOF'
 import re, sys
 from pathlib import Path
@@ -217,7 +223,43 @@ else
     fail "security invariant check failed"
 fi
 
-echo "==> [9/9] Install/Uninstall/Rollback integration test suite..."
+echo "==> [9/10] Lua syntax & Hyprland dispatch syntax..."
+LUAC="$(command -v luac5.5 || command -v luac5.4 || command -v luac || true)"
+if [[ -n "$LUAC" ]]; then
+    if find "$REPO_ROOT/config" -name '*.lua' -not -path '*/templates/*' -print0 | xargs -0 -n1 "$LUAC" -p; then
+        pass "Lua syntax check passed"
+    else
+        fail "Lua syntax errors in config/"
+    fi
+else
+    missing_tool "luac"
+fi
+# With a Lua config, `hyprctl dispatch` only accepts Lua (hl.dsp...). The old names fail at runtime.
+if python3 - "$REPO_ROOT/config" <<'PYEOF'
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+old = re.compile(r"""(?:hyprctl|hypr_ipc)\b[^\n]*?\bdispatch["',\s]+(?!hl\b)[a-z]""")
+bad = 0
+for d in ("hypr", "quickshell", "lilzieus/bin"):
+    for f in sorted((root / d).rglob("*")):
+        if not f.is_file() or f.suffix == ".pyc" or "tests" in f.parts:
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for m in old.finditer(text):
+            line = text.count("\n", 0, m.start()) + 1
+            print(f"{f.relative_to(root.parent)}:{line}: {m.group(0)}...", file=sys.stderr)
+            bad = 1
+sys.exit(bad)
+PYEOF
+then
+    pass "no pre-Lua hyprctl dispatch calls"
+else
+    fail "pre-Lua hyprctl dispatch syntax found (use hl.dsp...)"
+fi
+
+echo "==> [10/10] Install/Uninstall/Rollback integration test suite..."
 if bash "$REPO_ROOT/tests/test-install-uninstall.sh"; then
     pass "integration tests passed"
 else
