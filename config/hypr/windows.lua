@@ -1,7 +1,7 @@
 -- ~/.config/hypr/windows.lua
 -- Floating window helpers: new windows open centered at 85% (Settings > Appearance >
 -- FLOAT NEW WINDOWS), a new app gets its own workspace, SUPER + arrows tile a floating
--- window, and dragging snaps to edges.
+-- window, dragging snaps to edges, and a clicked notification leads to its app.
 
 local M = {}
 
@@ -353,5 +353,39 @@ hl.on("window.close", function(w)
     sent[w.address] = nil
     if trip ~= nil then return_from(trip) end
 end)
+
+---- CLICKED NOTIFICATION ----
+
+-- 0 = the class is one of the names, 1 = it contains one as whole words, nil = no match.
+-- Names come from SidePanel.qml: lower case, with "-" for everything but letters and digits.
+local function match_app(w, names)
+    local class = "-" .. w.class:lower():gsub("[^a-z0-9]+", "-") .. "-"
+    local best
+    for _, name in ipairs(names) do
+        if class == "-" .. name .. "-" then return 0 end
+        if class:find("-" .. name .. "-", 1, true) then best = 1 end
+    end
+    return best
+end
+
+-- Go to the app's window: the one asking for attention, else the last one used.
+function M.focus_app(names)
+    local urgent = hl.get_urgent_window()
+    local best, rank
+    for _, w in ipairs(hl.get_windows()) do
+        local m = w.workspace ~= nil and match_app(w, names)
+        if m then
+            local asks = urgent ~= nil and urgent.address == w.address
+            local r = asks and -1 or m * 1000 + w.focus_history_id
+            if rank == nil or r < rank then best, rank = w, r end
+        end
+    end
+    if best == nil then return end
+    if best.workspace.special and M.drawers[best.class] ~= nil then
+        M.drawers[best.class]()
+    else
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. best.address }))
+    end
+end
 
 return M

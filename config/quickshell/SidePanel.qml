@@ -819,6 +819,26 @@ Scope {
     function copyText(s, b) { Quickshell.execDetached(["wl-copy", b !== "" ? s + "\n" + b : s]); }
     function copyRaw(s) { Quickshell.execDetached(["wl-copy", s]); }
 
+    // Go to the window of the app that sent a notification (hypr/windows.lua picks it).
+    // Names are cut down to a-z 0-9 "-", so they are safe inside the Lua string.
+    function goToApp(desktopEntry, app) {
+        const de = DesktopEntries.heuristicLookup(desktopEntry || app)
+        const names = [desktopEntry, app, de ? de.id : "", de ? de.startupClass : ""]
+            .map(s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))
+            .filter(s => s !== "")
+        if (names.length === 0) return
+        goToTimer.names = names
+        goToTimer.restart()
+    }
+    // Short wait: the app may ask for focus itself after its action, which tells the exact window
+    Timer {
+        id: goToTimer
+        property var names: []
+        interval: 150
+        onTriggered: Quickshell.execDetached(["hyprctl", "eval",
+            "require('windows').focus_app({'" + names.join("','") + "'})"])
+    }
+
     // ---- history ----
     ListModel { id: history }
     ListModel { id: rows }
@@ -919,7 +939,7 @@ Scope {
             rows.append({
                 rowType: "header", groupName: name,
                 summary: first.summary, body: "", appName: first.appName,
-                appIcon: first.appIcon, image: "", time: first.time,
+                appIcon: first.appIcon, image: "", time: first.time, desktopEntry: "",
                 hIndex: -1, grpCount: idxs.length, collapsed: coll,
                 expanded: false, rowKey: ""
             })
@@ -934,7 +954,7 @@ Scope {
                 rows.append({
                     rowType: "item", groupName: name,
                     summary: e.summary, body: e.body, appName: e.appName,
-                    appIcon: e.appIcon, image: e.image, time: e.time,
+                    appIcon: e.appIcon, image: e.image, time: e.time, desktopEntry: e.desktopEntry,
                     hIndex: idxs[j], grpCount: total, collapsed: false,
                     expanded: expandedSet[key] === true, rowKey: key
                 })
@@ -943,7 +963,7 @@ Scope {
                 rows.append({
                     rowType: "pager", groupName: name,
                     summary: (off + 1) + "–" + end + " of " + total, body: "", appName: "",
-                    appIcon: "", image: "", time: 0,
+                    appIcon: "", image: "", time: 0, desktopEntry: "",
                     hIndex: off, grpCount: total, collapsed: false,
                     expanded: false, rowKey: ""
                 })
@@ -970,6 +990,7 @@ Scope {
                         appName: String(e.appName || ""),
                         appIcon: String(e.appIcon || ""),
                         image: String(e.image || ""),
+                        desktopEntry: String(e.desktopEntry || ""),
                         time: Number(e.time) || 0
                     })
                 }
@@ -1025,7 +1046,7 @@ Scope {
             const out = []
             for (let i = 0; i < history.count; i++) {
                 const e = history.get(i)
-                out.push({ summary: e.summary, body: e.body, appName: e.appName, appIcon: e.appIcon, image: e.image, time: e.time })
+                out.push({ summary: e.summary, body: e.body, appName: e.appName, appIcon: e.appIcon, image: e.image, desktopEntry: e.desktopEntry, time: e.time })
             }
             store.setText(JSON.stringify(out))
         }
@@ -1081,6 +1102,7 @@ Scope {
                 appName: n.appName || "",
                 appIcon: n.appIcon || "",
                 image: img,
+                desktopEntry: n.desktopEntry || "",
                 time: Date.now()
             })
             if (history.count > root.maxHistory) history.remove(root.maxHistory, history.count - root.maxHistory)
@@ -1343,6 +1365,15 @@ Scope {
                                 shown = false
                                 gone.start()
                             }
+                            // left click: do what the app offers for a click, then show its window
+                            function open() {
+                                if (leaving || notificationClosed) return
+                                const n = modelData
+                                root.goToApp(n.desktopEntry, n.appName)
+                                const act = n.actions.find(a => a.identifier === "default")
+                                if (act) act.invoke()
+                                close(false)
+                            }
                             Component.onCompleted: shown = true
 
                             Timer {
@@ -1388,12 +1419,15 @@ Scope {
                                 Behavior on y { NumberAnimation { duration: root.toastAnim; easing.type: Easing.OutCubic } }
                                 Behavior on opacity { NumberAnimation { duration: root.toastAnim; easing.type: Easing.InOutQuad } }
                                 HoverHandler { id: hh }
-                                // click (left or right) dismisses the toast cleanly
+                                // left click goes to the app, right click only dismisses
                                 MouseArea {
                                     anchors.fill: parent
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    cursorShape: stackDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                    onClicked: wrapper.close(false)
+                                    cursorShape: stackDrag.active ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                    onClicked: mouse => {
+                                        if (mouse.button === Qt.LeftButton) wrapper.open()
+                                        else wrapper.close(false)
+                                    }
                                 }
 
                                 Row {
@@ -1909,6 +1943,7 @@ Scope {
                                                 required property string summary
                                                 required property string body
                                                 required property string appName
+                                                required property string desktopEntry
                                                 required property string appIcon
                                                 required property string image
                                                 required property real time
@@ -2070,6 +2105,15 @@ Scope {
                                                         NumberAnimation { target: slideTr; property: "y"; to: 0; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
                                                         NumberAnimation { target: itemBox; property: "opacity"; to: 1; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
                                                         NumberAnimation { target: itemBox; property: "scale"; to: 1; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
+                                                    }
+                                                    // click goes to the app that sent it
+                                                    MouseArea {
+                                                        anchors.fill: parent
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: {
+                                                            root.goToApp(rowItem.desktopEntry, rowItem.appName)
+                                                            root.closePanel()
+                                                        }
                                                     }
                                                     // wheel scrolls through the group's entries; at either end
                                                     // the event is passed on so the whole list scrolls
