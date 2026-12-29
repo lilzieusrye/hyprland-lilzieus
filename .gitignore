@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 *.tar.gz
 dist/
+.pytest_cache/
+graphify-out/
+lucii-backup-before-fix/
+config/quickshell/imgs/pfp_custom
+
