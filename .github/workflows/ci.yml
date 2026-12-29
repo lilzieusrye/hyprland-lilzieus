@@ -23,12 +23,12 @@ jobs:
       - name: Install lint & test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y shellcheck jq patchelf python3
+          sudo apt-get install -y shellcheck jq patchelf python3 lua5.4
           pipx install ruff || pip3 install --user --break-system-packages ruff
 
-      - name: Run full repository check suite (ShellCheck, Python, JSON, Keybind sync, Security, Install/Uninstall tests)
+      - name: Run full repository check suite (ShellCheck, Python, JSON, Lua, Keybind sync, Security, Install/Uninstall tests)
         env:
-          REQUIRE_SHELLCHECK: "1"
+          REQUIRE_TOOLS: "1"
         run: bash scripts/check-repo.sh
 
       - name: Lint Python scripts with ruff
