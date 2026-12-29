@@ -59,7 +59,7 @@ Scope {
         {
             group: "Visual", key: "appearance", name: "Appearance", shortName: "Appear",
             icon: "palette", page: "AppearancePage",
-            keywords: "blur gaps border rounding corner animation layout font opacity performance battery shadow speed"
+            keywords: "blur gaps border rounding corner animation layout float workspace font opacity performance battery shadow speed"
         },
         {
             group: "Visual", key: "themes", name: "Themes", shortName: "Themes",

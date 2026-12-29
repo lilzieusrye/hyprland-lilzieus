@@ -50,7 +50,7 @@ hl.window_rule({
 hl.window_rule({
     name = "games-and-stream",
     match = {
-        class = "^(GeForceNOW|steam_app_.*|gamescope|moonlight|com\\.moonlight_stream\\.Moonlight|chiaki|chiaki-ng|retroarch|rpcs3|dolphin-emu|pcsx2-qt|duckstation-qt|cemu|yuzu|ryujinx|hl2_linux|cs2|dota2)$",
+        class = "^(" .. require("windows").games .. ")$",
     },
     content = "game",
     idle_inhibit = "focus",

@@ -85,7 +85,8 @@ Item {
     // Fixed binds hardcoded in keybinds.lua & hyprland.lua (display only, not editable)
     readonly property var fixedBinds: [
         { id: "fx_focus",     label: "FOCUS WINDOW",               chord: "ALT + A / S / W / D" },
-        { id: "fx_move",      label: "MOVE TILED WINDOW",          chord: "ALT + SHIFT + A / S / W / D" },
+        { id: "fx_move",      label: "MOVE / SWAP WINDOW",         chord: "ALT + SHIFT + A / S / W / D" },
+        { id: "fx_snap",      label: "SNAP TO HALF / QUARTER",     chord: "SUPER + Arrows" },
         { id: "fx_resize",    label: "RESIZE WINDOW",              chord: "SUPER + CTRL + H / J / K / L" },
         { id: "fx_layout_wm", label: "TOGGLE DWINDLE / SCROLLING", chord: "SUPER + SHIFT + L" },
         { id: "fx_col_width", label: "SCROLLING COLUMN WIDTH",     chord: "SUPER + [ / ]" },
