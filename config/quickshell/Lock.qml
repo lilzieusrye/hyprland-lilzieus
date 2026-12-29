@@ -107,7 +107,6 @@ Scope {
     // profile picture (same files as the system page) + name
     readonly property string imgDir: Quickshell.env("HOME") + "/.config/quickshell/imgs"
     readonly property string pfpCustom: imgDir + "/pfp_custom"
-    readonly property string pfpDefault: imgDir + "/pfp3.png"
     readonly property string userDisplay: cfg.userText !== "" ? cfg.userText : sessionOwner
 
     // layout name -> short label (hyprlock's $LAYOUT[en,ru])
@@ -915,7 +914,7 @@ Scope {
 
                 Item {
                     id: pfpBox
-                    visible: root.cfg.showPfp
+                    visible: root.cfg.showPfp && pfpImg.status === Image.Ready
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: root.cfg.pfpSize * lv.ui
                     height: width
@@ -923,8 +922,7 @@ Scope {
                     AnimatedImage {
                         id: pfpImg
                         anchors.fill: parent
-                        property bool useDefault: false
-                        source: "file://" + (useDefault ? root.pfpDefault : root.pfpCustom)
+                        source: "file://" + root.pfpCustom
                         sourceSize: Qt.size(512, 512)
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
@@ -933,8 +931,6 @@ Scope {
                         cache: false
                         playing: true
                         visible: false          // drawn through the circular mask below
-                        // no custom picture (or unreadable) -> default one
-                        onStatusChanged: if (status === Image.Error) useDefault = true
                     }
                     Item {
                         id: pfpMask
@@ -948,6 +944,7 @@ Scope {
                     }
                     MultiEffect {
                         anchors.fill: pfpImg
+                        visible: pfpImg.status === Image.Ready
                         source: pfpImg
                         maskEnabled: true
                         maskSource: pfpMask

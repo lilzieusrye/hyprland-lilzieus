@@ -20,9 +20,8 @@ Item {
     // ── Paths ─────────────────────────────────────────────────
     readonly property string homeDir: Quickshell.env("HOME")
     readonly property string imgDir: homeDir + "/.config/quickshell/imgs"
-    readonly property string defaultAvatar: imgDir + "/pfp3.png"
     readonly property string customAvatar: imgDir + "/pfp_custom"
-    readonly property string fastfetchLogo: imgDir + "/pfp_anim.gif" 
+    readonly property string fastfetchLogo: imgDir + "/pfp_anim.gif"
 
     // ── Avatar opacity (scroll over the picture to change, saved to disk) ──
     readonly property string stateDir: homeDir + "/.config/quickshell/state"
@@ -617,8 +616,9 @@ Process {
     property string mode: "auto"
     command: ["sh", "-c",
         "mkdir -p \"$(dirname \"$2\")\"; " +
-        "if [ -f \"$1\" ]; then src=\"$1\"; else src=\"$3\"; fi; " +
-        "if [ \"$4\" != force ] && [ -f \"$2\" ] && [ \"$2\" -nt \"$src\" ]; then exit 0; fi; " +
+        "if [ ! -f \"$1\" ]; then rm -f -- \"$2\"; exit 0; fi; " +
+        "src=\"$1\"; " +
+        "if [ \"$3\" != force ] && [ -f \"$2\" ] && [ \"$2\" -nt \"$src\" ]; then exit 0; fi; " +
         "if command -v magick >/dev/null; then IM=magick; " +
         "elif command -v convert >/dev/null; then IM=convert; " +
         "else cp -f -- \"$src\" \"$2\"; exit 0; fi; " +
@@ -628,7 +628,7 @@ Process {
         "null: \"$mask\" -gravity center -compose DstIn -layers composite " +
         "\"$2.tmp.gif\" && mv -f \"$2.tmp.gif\" \"$2\"; " +
         "rm -f \"$mask\" \"$2.tmp.gif\"",
-        "sh", page.customAvatar, page.fastfetchLogo, page.defaultAvatar, mode]
+        "sh", page.customAvatar, page.fastfetchLogo, mode]
 }
     // ── Timers (paused while the page is hidden) ──────────────
     Timer {
@@ -729,6 +729,25 @@ Process {
                             border.color: Theme.alpha(Theme.accentSolid, 0.55)
                         }
 
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 120
+                            height: 120
+                            radius: 60
+                            color: Theme.bgCard
+                            visible: avatar.status !== Image.Ready
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: (Quickshell.env("USER") || "U").slice(0, 1).toUpperCase()
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 44
+                                font.weight: Font.Bold
+                                color: Theme.accentSolid
+                                opacity: page.avatarOpacity
+                            }
+                        }
+
                         AnimatedImage {
                             id: avatar
                             playing: page.visible
@@ -742,12 +761,6 @@ Process {
                             asynchronous: true
                             cache: true
                             visible: false
-
-                            onStatusChanged: {
-                                var def = "file://" + page.defaultAvatar
-                                if (status === Image.Error && source.toString() !== def)
-                                    source = def
-                            }
                         }
 
                         Item {
@@ -763,6 +776,7 @@ Process {
 
                         MultiEffect {
                             anchors.fill: avatar
+                            visible: avatar.status === Image.Ready
                             source: avatar
                             maskEnabled: true
                             maskSource: avatarMask
