@@ -5,77 +5,37 @@
 -- Defaults (synced 1:1 with state/binds.lua, KeybindsPage.qml, and README.md).
 -- Overrides come from state/binds.lua as kb_* (never reuse
 -- terminal/browser — those globals are the program names from hyprland.lua).
-local terminal_key          = "T"
-local launcher_key          = "A"
-local sidepanel_key         = "N"
-local files_key             = "D"
-local browser_key           = "B"
-local close_key             = "Q"
-local lock_key              = "L"
-local power_key             = "GRAVE"
-local settings_key          = "S"
-local wallpapers_key        = "W"
-local colorpicker_key       = "SHIFT + C"
-local fullscreen_key        = "F"
-local opacity_key           = "O"
-local theme_key             = "period"
-local todo_key              = "C"
-local bar_key               = "SHIFT + W"
-local clipboard_key         = "V"
-local layout_key            = "SHIFT + X"
-local float_key             = "Space"
-local shot_key              = "ALT + GRAVE"
-local shot_area_key         = "SUPER + SHIFT + S"
-local mic_key               = "M"
-local overview_key          = "G"
-local scratch_kitty_key     = "R"
-local scratch_editor_key    = "E"
-local display_key           = "P"
-local wallpaper_random_key  = "ALT + W"
-local im_toggle_key         = "ALT + Z"
-local game_passthrough_key  = "F1"
-
-do
-    local f = os.getenv("HOME") .. "/.config/quickshell/state/binds.lua"
-    local fh = io.open(f, "r")
-    if fh then
-        fh:close()
-        local ok, err = pcall(dofile, f)
-        if not ok then
-            print("state/binds.lua failed: " .. tostring(err))
-        else
-            if kb_terminal      then terminal_key      = kb_terminal end
-            if kb_launcher      then launcher_key      = kb_launcher end
-            if kb_sidepanel     then sidepanel_key     = kb_sidepanel end
-            if kb_files         then files_key         = kb_files end
-            if kb_browser       then browser_key       = kb_browser end
-            if kb_close         then close_key         = kb_close end
-            if kb_lock          then lock_key          = kb_lock end
-            if kb_power         then power_key         = kb_power end
-            if kb_settings      then settings_key      = kb_settings end
-            if kb_wallpapers    then wallpapers_key    = kb_wallpapers end
-            if kb_colorpicker   then colorpicker_key   = kb_colorpicker end
-            if kb_fullscreen    then fullscreen_key    = kb_fullscreen end
-            if kb_opacity       then opacity_key       = kb_opacity end
-            if kb_theme         then theme_key         = kb_theme end
-            if kb_todo          then todo_key          = kb_todo end
-            if kb_bar           then bar_key           = kb_bar end
-            if kb_clipboard     then clipboard_key     = kb_clipboard end
-            if kb_layout        then layout_key        = kb_layout end
-            if kb_float         then float_key         = kb_float end
-            if kb_shot          then shot_key          = kb_shot end
-            if kb_shot_area     then shot_area_key     = kb_shot_area end
-            if kb_mic           then mic_key           = kb_mic end
-            if kb_overview      then overview_key      = kb_overview end
-            if kb_scratch_kitty then scratch_kitty_key = kb_scratch_kitty end
-            if kb_scratch_editor then scratch_editor_key = kb_scratch_editor end
-            if kb_display       then display_key       = kb_display end
-            if kb_wallpaper_random then wallpaper_random_key = kb_wallpaper_random end
-            if kb_im_toggle     then im_toggle_key     = kb_im_toggle end
-            if kb_game_passthrough then game_passthrough_key = kb_game_passthrough end
-        end
-    end
-end
+local keymap = {
+    terminal         = "T",
+    launcher         = "A",
+    sidepanel        = "N",
+    files            = "D",
+    browser          = "B",
+    close            = "Q",
+    lock             = "L",
+    power            = "GRAVE",
+    settings         = "S",
+    wallpapers       = "W",
+    colorpicker      = "SHIFT + C",
+    fullscreen       = "F",
+    opacity          = "O",
+    theme            = "period",
+    todo             = "C",
+    bar              = "SHIFT + W",
+    clipboard        = "V",
+    layout           = "SHIFT + X",
+    float            = "Space",
+    shot             = "ALT + GRAVE",
+    shot_area        = "SUPER + SHIFT + S",
+    mic              = "M",
+    overview         = "G",
+    scratch_kitty    = "R",
+    scratch_editor   = "E",
+    display          = "P",
+    wallpaper_random = "ALT + W",
+    im_toggle        = "ALT + Z",
+    game_passthrough = "F1",
+}
 
 -- Symbols are not valid Hyprland key names, so map them to their xkb keysym
 -- names. The settings GUI can emit them (e.g. "." for the theme bind), and an
@@ -114,35 +74,19 @@ local function normalize_key(value)
     return table.concat(parts, " + ")
 end
 
-terminal_key      = normalize_key(terminal_key)
-launcher_key      = normalize_key(launcher_key)
-sidepanel_key     = normalize_key(sidepanel_key)
-files_key         = normalize_key(files_key)
-browser_key       = normalize_key(browser_key)
-close_key         = normalize_key(close_key)
-lock_key          = normalize_key(lock_key)
-power_key         = normalize_key(power_key)
-settings_key      = normalize_key(settings_key)
-wallpapers_key    = normalize_key(wallpapers_key)
-colorpicker_key   = normalize_key(colorpicker_key)
-fullscreen_key    = normalize_key(fullscreen_key)
-opacity_key       = normalize_key(opacity_key)
-theme_key         = normalize_key(theme_key)
-todo_key          = normalize_key(todo_key)
-bar_key           = normalize_key(bar_key)
-clipboard_key     = normalize_key(clipboard_key)
-layout_key        = normalize_key(layout_key)
-float_key         = normalize_key(float_key)
-shot_key          = normalize_key(shot_key)
-shot_area_key     = normalize_key(shot_area_key)
-mic_key           = normalize_key(mic_key)
-overview_key      = normalize_key(overview_key)
-scratch_kitty_key = normalize_key(scratch_kitty_key)
-scratch_editor_key = normalize_key(scratch_editor_key)
-display_key       = normalize_key(display_key)
-wallpaper_random_key = normalize_key(wallpaper_random_key)
-im_toggle_key     = normalize_key(im_toggle_key)
-game_passthrough_key = normalize_key(game_passthrough_key)
+do
+    local f = os.getenv("HOME") .. "/.config/quickshell/state/binds.lua"
+    local fh = io.open(f, "r")
+    local ok, err = false, nil
+    if fh then
+        fh:close()
+        ok, err = pcall(dofile, f)
+        if not ok then print("state/binds.lua failed: " .. tostring(err)) end
+    end
+    for id, default in pairs(keymap) do
+        keymap[id] = normalize_key(ok and _G["kb_" .. id] or default)
+    end
+end
 
 -- A single bad key string must not take the rest of the config down with it.
 local function bind(keys, ...)
@@ -280,34 +224,34 @@ local toggle_scratch_editor = make_scratchpad_toggle(
     "left"
 )
 
-bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
-bind(mainMod .. " + " .. scratch_kitty_key, toggle_scratch_kitty)
-bind(mainMod .. " + " .. scratch_editor_key, toggle_scratch_editor)
-bind(mainMod .. " + " .. display_key,       hl.dsp.exec_cmd("qs ipc call display toggle"))
-bind(mainMod .. " + " .. wallpaper_random_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-random.sh"))
-bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("qs ipc call launcher toggle"))
-bind(mainMod .. " + " .. overview_key,      hl.dsp.exec_cmd("qs ipc call overview toggle"))
-bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
-bind(mainMod .. " + " .. files_key,         hl.dsp.exec_cmd(fileManager))
-bind(mainMod .. " + " .. browser_key,       hl.dsp.exec_cmd("python3 " .. home .. "/.config/hypr/scripts/default-browser.py"))
-bind(mainMod .. " + " .. close_key,         hl.dsp.window.close())
-bind(mainMod .. " + " .. lock_key,          hl.dsp.exec_cmd("qs ipc call lock lock"), { locked = true })
-bind(mainMod .. " + " .. power_key,         hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
-bind(mainMod .. " + " .. settings_key,      hl.dsp.exec_cmd("qs ipc call settings toggle"))
-bind(mainMod .. " + " .. wallpapers_key,    hl.dsp.exec_cmd("qs -n -p ~/.config/quickshell/hyprquickpaper"))
-bind(mainMod .. " + " .. colorpicker_key, hl.dsp.exec_cmd("qs ipc call colorpicker toggle"))
-bind(mainMod .. " + " .. fullscreen_key,    hl.dsp.window.fullscreen({ mode = 0 }))
-bind(mainMod .. " + " .. opacity_key,       hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacity.sh"))
-bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/lilzieus/bin/theme.py toggle"))
-bind(mainMod .. " + " .. todo_key,          hl.dsp.exec_cmd("qs ipc call todo toggle"))
+bind(mainMod .. " + " .. keymap.terminal,      hl.dsp.exec_cmd(terminal))
+bind(mainMod .. " + " .. keymap.scratch_kitty, toggle_scratch_kitty)
+bind(mainMod .. " + " .. keymap.scratch_editor, toggle_scratch_editor)
+bind(mainMod .. " + " .. keymap.display,       hl.dsp.exec_cmd("qs ipc call display toggle"))
+bind(mainMod .. " + " .. keymap.wallpaper_random, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/wallpaper-random.sh"))
+bind(mainMod .. " + " .. keymap.launcher,      hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+bind(mainMod .. " + " .. keymap.overview,      hl.dsp.exec_cmd("qs ipc call overview toggle"))
+bind(mainMod .. " + " .. keymap.sidepanel,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
+bind(mainMod .. " + " .. keymap.files,         hl.dsp.exec_cmd(fileManager))
+bind(mainMod .. " + " .. keymap.browser,       hl.dsp.exec_cmd("python3 " .. home .. "/.config/hypr/scripts/default-browser.py"))
+bind(mainMod .. " + " .. keymap.close,         hl.dsp.window.close())
+bind(mainMod .. " + " .. keymap.lock,          hl.dsp.exec_cmd("qs ipc call lock lock"), { locked = true })
+bind(mainMod .. " + " .. keymap.power,         hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
+bind(mainMod .. " + " .. keymap.settings,      hl.dsp.exec_cmd("qs ipc call settings toggle"))
+bind(mainMod .. " + " .. keymap.wallpapers,    hl.dsp.exec_cmd("qs -n -p ~/.config/quickshell/hyprquickpaper"))
+bind(mainMod .. " + " .. keymap.colorpicker, hl.dsp.exec_cmd("qs ipc call colorpicker toggle"))
+bind(mainMod .. " + " .. keymap.fullscreen,    hl.dsp.window.fullscreen({ mode = 0 }))
+bind(mainMod .. " + " .. keymap.opacity,       hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/opacity.sh"))
+bind(mainMod .. " + " .. keymap.theme,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/lilzieus/bin/theme.py toggle"))
+bind(mainMod .. " + " .. keymap.todo,          hl.dsp.exec_cmd("qs ipc call todo toggle"))
 
 bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-bind(mainMod .. " + " .. bar_key, hl.dsp.exec_cmd("qs ipc call bar toggle"))
-bind(mainMod .. " + " .. clipboard_key, hl.dsp.exec_cmd("qs ipc call launcher clipboard"))
+bind(mainMod .. " + " .. keymap.bar, hl.dsp.exec_cmd("qs ipc call bar toggle"))
+bind(mainMod .. " + " .. keymap.clipboard, hl.dsp.exec_cmd("qs ipc call launcher clipboard"))
 
-bind(shot_key, hl.dsp.exec_cmd([==[sh -c '
+bind(keymap.shot, hl.dsp.exec_cmd([==[sh -c '
 conf="$HOME/.config/quickshell/state/screenshot.conf"
 [ -r "$conf" ] && . "$conf"
 stamp="$(date +%F_%H-%M-%S).png"
@@ -322,7 +266,7 @@ grim "$file" || exit 1
 if [ "${shot_full_clip:-1}" = 1 ]; then wl-copy --type image/png < "$file"; fi
 qs ipc call screenshot-osd notify "$file"
 ']==]))
-bind(shot_area_key, hl.dsp.exec_cmd("qs ipc call screenshot toggle"))
+bind(keymap.shot_area, hl.dsp.exec_cmd("qs ipc call screenshot toggle"))
 bind("Print", hl.dsp.exec_cmd("qs ipc call screenshot toggle"))
 
 -- Custom binds created in Settings > Keybinds (state/custom_binds.lua).
@@ -349,9 +293,9 @@ do
     end
 end
 
-bind(im_toggle_key, hl.dsp.exec_cmd("fcitx5-remote -t"))
+bind(keymap.im_toggle, hl.dsp.exec_cmd("fcitx5-remote -t"))
 
-bind(mainMod .. " + " .. layout_key, hl.dsp.exec_cmd([==[sh -c '
+bind(mainMod .. " + " .. keymap.layout, hl.dsp.exec_cmd([==[sh -c '
 layouts="$(hyprctl getoption input:kb_layout -j 2>/dev/null | jq -r .str 2>/dev/null)"
 if [ "$(printf "%s\n" "$layouts" | tr "," "\n" | grep -c .)" -gt 1 ]; then
     hyprctl switchxkblayout current next
@@ -360,7 +304,7 @@ elif command -v fcitx5-remote >/dev/null 2>&1; then
 fi
 ']==]))
 
-bind(mainMod .. " + " .. float_key, function()
+bind(mainMod .. " + " .. keymap.float, function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     local w = hl.get_active_window()
     if w ~= nil and w.floating then
@@ -449,7 +393,7 @@ wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then m=true; else m=false; fi
 qs ipc call mic state "$m"
 ']==]
-bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
+bind(mainMod .. " + " .. keymap.mic, hl.dsp.exec_cmd(mic_toggle_cmd))
 bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true, submap_universal = true })
 
 -- ── Game Passthrough submap (full Game Mode + input lock) ────────────────────
@@ -457,7 +401,7 @@ bind("XF86AudioMicMute", hl.dsp.exec_cmd(mic_toggle_cmd), { locked = true, subma
 -- drag-resize, compositor FX, dock/bar hover, live wallpaper, fcitx5 & all other
 -- Hyprland keybinds) so 100% of keyboard/mouse input goes straight to the game.
 -- Press again to restore desktop keybinds, look, and fcitx5.
-local game_key_label = mainMod .. "+" .. game_passthrough_key
+local game_key_label = mainMod .. "+" .. keymap.game_passthrough
 
 local function toggle_game_passthrough()
     local gm_ok, gamemode = pcall(require, "gamemode")
@@ -474,8 +418,8 @@ local function toggle_game_passthrough()
     end
 end
 
-bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
+bind(mainMod .. " + " .. keymap.game_passthrough, toggle_game_passthrough)
 
 hl.define_submap("game", function()
-    bind(mainMod .. " + " .. game_passthrough_key, toggle_game_passthrough)
+    bind(mainMod .. " + " .. keymap.game_passthrough, toggle_game_passthrough)
 end)

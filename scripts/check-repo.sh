@@ -127,7 +127,8 @@ keys = [
 def parse_lua(text, pattern):
     return {m.group(1): m.group(2) for m in re.finditer(pattern, text, re.MULTILINE)}
 
-a = parse_lua(kb_lua, r'^\s*local\s+(\w+)_key\s*=\s*"([^"]+)"')
+keymap = re.search(r'^local keymap = \{\n(.*?)^\}', kb_lua, re.S | re.M).group(1)
+a = parse_lua(keymap, r'^\s*(\w+)\s*=\s*"([^"]+)"')
 b = parse_lua(binds_lua, r'^\s*kb_(\w+)\s*=\s*"([^"]+)"')
 c = parse_lua(kb_qml, r'id:\s*"(\w+)"[^}\n]*?def:\s*"([^"]+)"')
 
