@@ -173,6 +173,8 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
                 if scratch_gen[win_class] ~= gen then return end
                 scratch_hiding[win_class] = false
                 scratch_timers[win_class] = nil
+                -- Hyprland refuses to move a pinned window to a special workspace
+                hl.dispatch(hl.dsp.window.pin({ action = "disable", window = addr }))
                 hl.dispatch(hl.dsp.window.move({
                     workspace = "special:" .. special_name,
                     follow = false,
@@ -198,6 +200,8 @@ local function make_scratchpad_toggle(win_class, special_name, launch_cmd, side)
                         window = addr,
                     }))
                 end
+                -- Pinned windows stay above every other window, even after a click on those
+                hl.dispatch(hl.dsp.window.pin({ action = "enable", window = addr }))
                 hl.dispatch(hl.dsp.focus({ window = addr }))
                 scratch_timers[win_class] = hl.timer(function()
                     if scratch_gen[win_class] ~= gen then return end

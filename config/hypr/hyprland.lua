@@ -80,6 +80,8 @@ hl.config({
         workspace_swipe_direction_lock = true,
         workspace_swipe_invert = true,
     },
+    -- SUPER + F must still work on pinned windows (scratchpads, PiP)
+    binds = { allow_pin_fullscreen = true },
 })
 
 -- 3-finger horizontal touchpad swipe: 1 workspace per swipe
