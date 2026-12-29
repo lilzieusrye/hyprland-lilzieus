@@ -72,6 +72,7 @@ Tùy chọn phổ biến (xem đủ bằng `./install.sh --help`):
 | `SUPER + B` / `SUPER + D` | Trình duyệt / Quản lý file |
 | `SUPER + Q` | Đóng cửa sổ |
 | `SUPER + F` / `SUPER + Space` | Toàn màn hình / Floating |
+| `SUPER + ←` `→` `↑` `↓` | Ghim nửa hoặc góc màn hình (`↑` về 85%, `↓` về chỗ cũ) |
 | `SUPER + G` | Workspace Overview |
 | `SUPER + N` | Dynamic Island (Lịch · Thời tiết · Lyrics) |
 | `SUPER + S` | Cài đặt (xem & sửa toàn bộ phím tắt ở tab **Keybinds**) |

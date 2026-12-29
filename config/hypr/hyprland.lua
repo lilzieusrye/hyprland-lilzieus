@@ -165,6 +165,7 @@ end
 ---- SPLIT-OUT FILES ----
 
 require("monitors")
+require("windows")
 require("keybinds")
 require("rules")
 do

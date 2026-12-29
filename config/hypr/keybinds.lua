@@ -304,23 +304,15 @@ elif command -v fcitx5-remote >/dev/null 2>&1; then
 fi
 ']==]))
 
-bind(mainMod .. " + " .. keymap.float, function()
-    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-    local w = hl.get_active_window()
-    if w ~= nil and w.floating then
-        local mon = hl.get_active_monitor()
-        if mon ~= nil then
-            local target_w = math.floor(mon.width * 0.85)
-            local target_h = math.floor(mon.height * 0.85)
-            hl.dispatch(hl.dsp.window.resize({ x = target_w, y = target_h, relative = false }))
-            local mon_x = mon.x or 0
-            local mon_y = mon.y or 0
-            local target_x = mon_x + math.floor((mon.width - target_w) / 2)
-            local target_y = mon_y + math.max(36, math.floor((mon.height - target_h) / 2) - 10)
-            hl.dispatch(hl.dsp.window.move({ x = target_x, y = target_y, relative = false }))
-        end
-    end
-end)
+local windows = require("windows")
+windows.drawers["kitty-scratch"] = toggle_scratch_kitty
+windows.drawers["org.gnome.TextEditor"] = toggle_scratch_editor
+bind(mainMod .. " + " .. keymap.float, windows.toggle_float)
+
+-- Tile a floating window: halves, then quarters; Up = 85%, Down = back where it was
+for key, dir in pairs({ Left = "left", Right = "right", Up = "up", Down = "down" }) do
+    bind(mainMod .. " + " .. key, function() windows.snap(dir) end)
+end
 
 local function zoomfunction(value)
     local zoomvalue = hl.get_config("cursor:zoom_factor")
@@ -353,18 +345,9 @@ bind("ALT + S", hl.dsp.focus({ direction = "down" }))
 bind("ALT + W", hl.dsp.focus({ direction = "up" }))
 bind("ALT + D", hl.dsp.focus({ direction = "right" }))
 
-local function move_tiled(dir)
-    return function()
-        local w = hl.get_active_window()
-        if w == nil or w.floating then return end
-        hl.dispatch(hl.dsp.window.move({ direction = dir }))
-    end
+for key, dir in pairs({ A = "left", S = "down", W = "up", D = "right" }) do
+    bind("ALT + SHIFT + " .. key, function() windows.move(dir) end)
 end
-
-bind("ALT + SHIFT + A", move_tiled("left"))
-bind("ALT + SHIFT + S", move_tiled("down"))
-bind("ALT + SHIFT + W", move_tiled("up"))
-bind("ALT + SHIFT + D", move_tiled("right"))
 
 bind(mainMod .. " + CTRL + H", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
 bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
@@ -375,7 +358,7 @@ bind(mainMod .. " + CTRL + J", hl.dsp.window.resize({ x = 0, y = 40, relative = 
 bind(mainMod .. " + SHIFT + L", function()
     local cur = hl.get_config("general:layout")
     local nxt = (cur == "scrolling") and "dwindle" or "scrolling"
-    hl.config({ general = { layout = nxt } })
+    windows.set_layout(nxt)
     hl.exec_cmd("notify-send -t 1500 'Hyprland Layout' 'Switched to " .. nxt .. "'")
 end)
 bind(mainMod .. " + bracketleft", hl.dsp.layout("colresize -conf"))

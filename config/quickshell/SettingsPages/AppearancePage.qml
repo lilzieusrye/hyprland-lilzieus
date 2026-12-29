@@ -79,6 +79,8 @@ Item {
         resizeOnBorder: true,
         allowTearing: false,
         layout: "dwindle",
+        floatNew: true,
+        ownWorkspace: true,
         rounding: 8,
         blurSize: 4,
         blurPasses: 1,
@@ -372,6 +374,8 @@ Item {
         + (layerBlur ? "true" : "false")
         + ", blur_popups = false"
         + ", ignore_alpha = " + round2(effectiveBlurAlpha) + " })")
+        stmts.push("require(\"windows\").set_float_new(" + (l.floatNew ? "true" : "false") + ")")
+        stmts.push("require(\"windows\").set_own_workspace(" + (l.ownWorkspace ? "true" : "false") + ")")
         return stmts
     }
 
@@ -1191,6 +1195,23 @@ Item {
                         options: page.layoutOptions
                         current: page.look.layout
                         onPicked: v => page.setLook("layout", v)
+                    }
+
+                    Cols {
+                        ToggleRow {
+                            label: "FLOAT NEW WINDOWS"; checked: page.look.floatNew
+                            onToggled: v => page.setLook("floatNew", v)
+                        }
+                        ToggleRow {
+                            label: "NEW APP, OWN WORKSPACE"; checked: page.look.ownWorkspace
+                            onToggled: v => page.setLook("ownWorkspace", v)
+                        }
+                    }
+                    Note {
+                        text: "New windows open centered at 85% (tiled in the scrolling layout). SUPER + arrows: halves and quarters, Up for 85%, Down to go back."
+                    }
+                    Note {
+                        text: "A new app moves to the next empty workspace when the app here is at 85% or fullscreen. When an app here is tiled or snapped, the new one opens next to it the same way."
                     }
                 }
             }
