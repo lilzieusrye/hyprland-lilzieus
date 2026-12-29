@@ -898,6 +898,16 @@ for d in "${CORE_CONFIG_DIRS[@]}"; do
     fi
 done
 
+# Populate Quickshell UI fonts from the single canonical copy in fonts/lilzieus/
+if [[ -d "$HOME/.config/quickshell" && -d "$SCRIPT_DIR/fonts/lilzieus" ]]; then
+    mkdir -p "$HOME/.config/quickshell/fonts"
+    for qf in GoogleSansFlex.ttf LucidPoster.ttf TablerIconsBar.ttf OFL-Barlow.txt OFL-GoogleSansFlex.txt; do
+        if [[ -f "$SCRIPT_DIR/fonts/lilzieus/$qf" ]]; then
+            cp -a "$SCRIPT_DIR/fonts/lilzieus/$qf" "$HOME/.config/quickshell/fonts/$qf"
+        fi
+    done
+fi
+
 if [[ "$KEEP_SHELL" -eq 0 ]]; then
     for d in "${SHELL_CONFIG_DIRS[@]}"; do
         backup_path ".config/$d"

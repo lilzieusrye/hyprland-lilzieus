@@ -6,31 +6,31 @@
 
 ## Demo
 
-![Desktop](assets/screenshots/01-desktop.png)
+![Desktop](docs/assets/screenshots/01-desktop.webp)
 
 | Terminal (`btop` · `cmatrix` · `cava` · `fastfetch`) | Dynamic Island & Live Lyrics |
 | --- | --- |
-| ![Terminal](assets/screenshots/02-terminal.png) | ![Dynamic Island](assets/screenshots/05-sidepanel.png) |
+| ![Terminal](docs/assets/screenshots/02-terminal.webp) | ![Dynamic Island](docs/assets/screenshots/05-sidepanel.webp) |
 
 | Launcher (`APPS`) | Theme Picker (`27 presets + Matugen`) |
 | --- | --- |
-| ![Launcher](assets/screenshots/03-launcher.png) | ![Theme Picker](assets/screenshots/04-theme-picker.png) |
+| ![Launcher](docs/assets/screenshots/03-launcher.webp) | ![Theme Picker](docs/assets/screenshots/04-theme-picker.webp) |
 
 | Settings | Keybinds |
 | --- | --- |
-| ![Settings](assets/screenshots/06-settings.png) | ![Keybinds](assets/screenshots/07-settings-keybinds.png) |
+| ![Settings](docs/assets/screenshots/06-settings.webp) | ![Keybinds](docs/assets/screenshots/07-settings-keybinds.webp) |
 
 | Wallpaper & Live MP4 Picker | Opacity Switcher |
 | --- | --- |
-| ![Wallpapers](assets/screenshots/08-wallpapers.png) | ![Opacity](assets/screenshots/09-opacity.png) |
+| ![Wallpapers](docs/assets/screenshots/08-wallpapers.webp) | ![Opacity](docs/assets/screenshots/09-opacity.webp) |
 
 | Workspace Overview | Lock Screen |
 | --- | --- |
-| ![Overview](assets/screenshots/10-overview.png) | ![Lock Screen](assets/screenshots/11-lockscreen.png) |
+| ![Overview](docs/assets/screenshots/10-overview.webp) | ![Lock Screen](docs/assets/screenshots/11-lockscreen.webp) |
 
 | Scratchpads (`kitty` · Text Editor) | Bottom Notch Dock & AudioWave |
 | --- | --- |
-| ![Scratchpads](assets/screenshots/12-scratchpads.png) | ![Dock](assets/screenshots/13-dock.png) |
+| ![Scratchpads](docs/assets/screenshots/12-scratchpads.webp) | ![Dock](docs/assets/screenshots/13-dock.webp) |
 
 ## Cài đặt
 
