@@ -119,9 +119,6 @@ function M.apply(on, skip_exec)
                 hover_icon_on_border = true,
                 extend_border_grab_area = 15,
             },
-            decoration = {
-                dim_inactive = true,
-            },
             cursor = {
                 hide_on_key_press = true,
                 inactive_timeout = 3,

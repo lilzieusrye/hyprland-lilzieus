@@ -487,7 +487,6 @@ Item {
     function gameRestoreStatement() {
         return "if hl.get_current_submap() == \"game\" then hl.dispatch(hl.dsp.submap(\"reset\")); hl.exec_cmd(\"setsid -f fcitx5 -d --replace >/dev/null 2>&1\") end; "
             + "hl.config({ general = { hover_icon_on_border = true, extend_border_grab_area = 15 }, "
-            + "decoration = { dim_inactive = true }, "
             + "cursor = { hide_on_key_press = true, inactive_timeout = 3 }, "
             + "misc = { render_unfocused_fps = 15 } })"
     }

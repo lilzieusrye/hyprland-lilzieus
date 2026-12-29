@@ -36,7 +36,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("exec hyprsunset")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper-restore.sh")
     hl.exec_cmd("exec ~/.config/hypr/scripts/live-wallpaper-pause.sh --watch-power")
-    hl.exec_cmd("exec env QS_ICON_THEME=Papirus qs")
+    -- Quickshell draws the lock screen, so bring it back if it dies (-n: never run two copies)
+    hl.exec_cmd('while [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] && ! env QS_ICON_THEME=Papirus qs -n; do sleep 2; done')
 end)
 
 ---- ENVIRONMENT VARIABLES ----
