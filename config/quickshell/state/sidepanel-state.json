@@ -1,7 +1,7 @@
 {
   "hidden": [],
   "dnd": false,
-  "night": true,
+  "night": false,
   "accentSource": "accent",
   "defaultView": "calendar",
   "toastSet": true,

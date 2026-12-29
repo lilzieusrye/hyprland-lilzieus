@@ -137,6 +137,11 @@ function M.apply(on, skip_exec)
             pcall(dofile, look_fallback)
         end
 
+        local w_ok, win = pcall(require, "windows")
+        if w_ok and win and win.refresh_rule then
+            win.refresh_rule()
+        end
+
         local bf = io.open(border_state, "r")
         if bf then
             bf:close()
