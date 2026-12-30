@@ -1,369 +1,388 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HYPRLAND LILZIEUS — Prebuilt Quickshell Desktop for Ubuntu 26.04</title>
-  <meta name="description" content="Hyprland 0.57.2 + Quickshell prebuilt desktop for Ubuntu 26.04 x86_64: Dynamic Island with Live Lyrics, Dynamic Cursors, 74 wallpapers (55 PNG + 19 Live MP4), Minimal Opacity Pill, AudioWave, and 27 themes." />
-  <link rel="preload" href="assets/fonts/GoogleSansFlex.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="preload" href="assets/fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>lilzieus: Hyprland for Ubuntu 26.04</title>
+  <meta name="description" content="One script installs Hyprland, a top bar, launcher, scratchpads, lock screen and 27 themes beside GNOME on Ubuntu 26.04.">
+  <link rel="preload" href="walls/38.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="themes.js" defer></script>
+  <script src="files.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="wm.js" defer></script>
+  <script src="apps.js" defer></script>
 </head>
 <body>
-  <!-- Sticky Full-Width Architectural Header -->
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 12 4l7 14-7-3.5L5 18Z"/></svg>
-        </span>
-        <span>LILZIEUS</span>
-        <span class="brand-ver">0.57.2</span>
-      </a>
 
-      <nav class="main-nav" aria-label="Pages">
-        <a href="index.html" aria-current="page">Overview</a>
-        <a href="tour.html">Tour</a>
-        <a href="docs.html">Keybinds &amp; Docs</a>
-        <a href="#install">Install</a>
-      </nav>
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 2.992z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0 7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15 13v.01M18 11v.01"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 5 5M13 14l3-3 5 5M15 8h.01"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="m12 4 8 8-8 8-8-8z" fill="currentColor"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.8"/><rect x="14" y="4" width="6" height="6" rx="1.8"/><rect x="4" y="14" width="6" height="6" rx="1.8"/><rect x="14" y="14" width="6" height="6" rx="1.8"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-vol-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m21 9-6 6M15 9l6 6"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.300 1.400-4.300-2.500-6-3m12 5v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12.300 12.300 0 0 0-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 4v7M6 15v2M12 7v9M12 20v.01M18 4v4M18 12v8"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M9 12h10"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-float" viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="2.500"/><path d="M20 9v9a2 2 0 0 1-2 2H9"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" stroke-width="3"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 6 9 12l10 6z" fill="currentColor"/><path d="M5 6v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 6l10 6-10 6z" fill="currentColor"/><path d="M19 6v12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></symbol>
+</svg>
 
-      <div class="header-tools">
-        <a class="tool-btn" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-          <span data-gh-stars>GitHub</span>
-        </a>
-        <button class="tool-btn icon-only" id="pal-toggle" type="button" aria-label="Palette switcher" aria-expanded="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg>
-        </button>
-        <button class="tool-btn icon-only" id="mode-toggle" type="button" aria-label="Toggle theme"></button>
-        <button class="tool-btn icon-only mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Pages" aria-expanded="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </button>
+<div class="walls" aria-hidden="true"><img src="walls/38.webp" alt=""></div>
+<canvas class="wave" id="wave" aria-hidden="true"></canvas>
 
-        <div class="popover" id="pal-popover" role="dialog" aria-label="Appearance and palette">
-          <div class="pop-label">Mode</div>
-          <div class="seg-row">
-            <button type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
-          </div>
-          <div class="pop-label">Palette</div>
-          <div class="pop-palettes" id="pop-palettes"></div>
+<header class="bar">
+  <nav class="pill bar-left" aria-label="Workspaces">
+    <span class="brand">lilzieus</span>
+    <a class="ws" href="#desktop" data-ws="1" aria-label="Workspace 1, desktop">1</a>
+    <a class="ws" href="#island" data-ws="2" aria-label="Workspace 2, Dynamic Island">2</a>
+    <a class="ws" href="#themes" data-ws="3" aria-label="Workspace 3, launcher and themes">3</a>
+    <a class="ws" href="#tiling" data-ws="4" aria-label="Workspace 4, tiling">4</a>
+    <a class="ws" href="#install" data-ws="5" aria-label="Workspace 5, install">5</a>
+    <a class="ws" href="#free" data-ws="6" aria-label="Workspace 6, empty">6</a>
+    <span class="bar-apps" id="bar-apps"></span>
+  </nav>
+  <button class="pill bar-clock" id="clock" aria-expanded="false" aria-controls="panel" aria-label="Open Dynamic Island">
+    <time class="t-short">00:00</time><span class="d-short"></span>
+  </button>
+  <div class="pill bar-right">
+    <button id="bar-media" class="ib bar-media" aria-label="Play get away (Ultra Slowed)"><svg><use href="#i-play"/></svg><span id="bar-track">get away (Ultra Slowed)</span></button>
+    <button id="bar-vol" class="ib bar-vol" aria-label="Volume 50%, scroll to adjust"><svg><use href="#i-vol"/></svg><span id="vol-pct">50%</span></button>
+    <button id="open-themes" class="ib bar-theme" aria-label="Open theme picker"><svg><use href="#i-theme"/></svg><span class="theme-name">Matugen</span></button>
+    <button id="next-wall" class="ib" aria-label="Next wallpaper"><svg><use href="#i-image"/></svg></button>
+    <button id="mode" class="ib" aria-label="Light mode" aria-pressed="false"><svg><use href="#i-half"/></svg></button>
+    <button id="lock-btn" class="ib bar-lock" aria-label="Lock screen"><svg><use href="#i-lock"/></svg></button>
+    <button class="ib bar-whole" data-act="whole" aria-label="Use the whole screen" title="Use the whole screen"><svg><use href="#i-full"/></svg></button>
+    <button class="ib bar-power" data-act="power" aria-label="Power menu"><svg><use href="#i-power"/></svg></button>
+    <a class="ib gh" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener noreferrer" aria-label="lilzieus on GitHub"><svg><use href="#i-github"/></svg></a>
+  </div>
+</header>
+
+<section class="island" id="panel" aria-label="Dynamic Island">
+  <div class="is-cal">
+    <div class="is-time"><time class="t-long">00:00</time><span class="t-sec">:00</span><span class="is-date"></span></div>
+    <div class="cal-head">
+      <button class="ib" id="cal-prev" aria-label="Previous month"><svg><use href="#i-left"/></svg></button>
+      <strong id="cal-title"></strong>
+      <button class="ib" id="cal-next" aria-label="Next month"><svg><use href="#i-right"/></svg></button>
+    </div>
+    <table class="cal"><thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead><tbody id="cal-body"></tbody></table>
+  </div>
+
+  <div class="is-side">
+    <div class="toggles">
+      <button class="tg" data-toggle="wave" aria-pressed="true"><svg><use href="#i-wave"/></svg><span>Wave</span></button>
+      <button class="tg" data-toggle="night" aria-pressed="false"><svg><use href="#i-moon"/></svg><span>Night light</span></button>
+      <button class="tg" data-toggle="dnd" aria-pressed="false"><svg><use href="#i-minus"/></svg><span>Quiet</span></button>
+      <button class="tg" data-toggle="game" aria-pressed="false"><svg><use href="#i-game"/></svg><span>Game mode</span></button>
+    </div>
+    <div class="notes">
+      <h3>Notifications <span id="note-count"></span></h3>
+      <ul id="notes">
+        <li><div><strong>install.sh</strong><p>Your old config is backed up.</p></div><button class="ib" aria-label="Dismiss install.sh"><svg><use href="#i-x"/></svg></button></li>
+        <li><div><strong>Theme</strong><p>Colours now follow the wallpaper.</p></div><button class="ib" aria-label="Dismiss Theme"><svg><use href="#i-x"/></svg></button></li>
+      </ul>
+      <p class="notes-empty" hidden></p>
+    </div>
+  </div>
+
+  <div class="is-media">
+    <img class="cover" id="track-cover" src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02905adce4e0d9e23e6c46b663" alt="" width="56" height="56" loading="lazy" decoding="async">
+    <div class="track">
+      <div class="track-head">
+        <div class="track-meta">
+          <strong id="track-title">get away (Ultra Slowed)</strong>
+          <span id="track-artist">dxxm, Raingen</span>
         </div>
-
-        <div class="popover mobile-drawer" id="mobile-popover">
-          <a href="index.html" aria-current="page">01 / Overview</a>
-          <a href="tour.html">02 / Tour</a>
-          <a href="docs.html">03 / Keybinds &amp; Docs</a>
-          <a href="#install">04 / Install</a>
-        </div>
+        <a class="ib track-ext" id="track-link" href="https://open.spotify.com/track/2SKprnEy7XURcCTQjKzbQH" target="_blank" rel="noopener noreferrer" aria-label="Open full track on Spotify" title="Open full track on Spotify"><svg><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="track-ctrl">
+        <button type="button" class="ib" id="prev" aria-label="Previous track"><svg><use href="#i-prev"/></svg></button>
+        <button type="button" class="play" id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+        <button type="button" class="ib" id="next" aria-label="Next track"><svg><use href="#i-next"/></svg></button>
+        <input id="seek" type="range" min="0" max="30" step="0.1" value="0" aria-label="Track position">
+        <span class="track-time" id="track-time">0:00 / 0:30</span>
       </div>
     </div>
-  </header>
+    <div class="tracks"><ol id="tracks" aria-label="Playlist"></ol></div>
+  </div>
+</section>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero-band">
-      <div class="wrap hero">
-        <div class="hero-top">
-          <div class="hero-lead-col">
-            <div class="eyebrow">Hyprland 0.57.2 · Quickshell · Ubuntu 26.04</div>
-            <h1 class="hero-title">
-              lilzieus is your<br />
-              <span class="hero-cycle-wrap" id="hero-cycle"><span class="ht-word in">whole desktop.</span></span>
-            </h1>
-          </div>
+<aside class="drawer drawer-right" id="drawer-term" aria-label="kitty-scratch terminal" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="drawer-dot"></span>
+    <strong>kitty-scratch</strong>
+    <span class="drawer-path">~/.config/hypr</span>
+    <span class="drawer-kbd"><kbd>R</kbd></span>
+    <button class="ib drawer-close" data-close="term" aria-label="Close terminal"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="term-chips" role="group" aria-label="Quick commands">
+    <button type="button" data-cmd="fastfetch">fastfetch</button>
+    <button type="button" data-cmd="theme list">theme list</button>
+    <button type="button" data-cmd="theme matrix">theme matrix</button>
+    <button type="button" data-cmd="wall next">wall next</button>
+    <button type="button" data-cmd="lock">lock</button>
+    <button type="button" data-cmd="help">help</button>
+  </div>
+  <div class="tty"></div>
+</aside>
 
-          <div class="hero-aside">
-            <p class="hero-lede">
-              A self-contained Hyprland &amp; Quickshell desktop for Ubuntu 26.04 x86_64 — floating top bar, Dynamic Island with live lyrics, vector cursor theme, minimal bottom opacity pill, 74 wallpapers, and 27 palettes synced to your wallpaper.
-            </p>
-            <div class="cta-row">
-              <a class="btn btn-primary" href="#install">Install</a>
-              <a class="btn btn-outline" href="tour.html">Tour</a>
-              <a class="btn btn-outline" href="docs.html">Keybinds</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="monitor-frame" data-open-lb="0" data-rise>
-          <div class="monitor-chrome">
-            <div class="chrome-left">
-              <span class="chrome-squares"><i></i><i></i><i></i></span>
-              <span>Desktop · Floating Bar &amp; AudioWave</span>
-            </div>
-            <span class="chrome-hint">1920×1080 · Click to zoom ↗</span>
-          </div>
-          <div class="monitor-stage">
-            <img src="assets/screenshots/01-desktop.webp" alt="Hyprland lilzieus desktop with floating top bar and AudioWave visualizer" width="1920" height="1080" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 01 // Ecosystem Matrix -->
-    <section class="band" id="ecosystem">
-      <div class="wrap">
-        <div class="sec-header" data-rise>
-          <div class="sec-index">01 <span>// ECOSYSTEM</span></div>
-          <div class="sec-title">
-            <h2>Everything between logging in and logging out.</h2>
-            <p>Built on Quickshell and Hyprland Lua config. Ships prebuilt binaries for Ubuntu 26.04 with its own isolated GTK3/GTK4/dconf session so Ubuntu GNOME stays untouched.</p>
-          </div>
-        </div>
-
-        <div class="eco-matrix" data-rise>
-          <div class="eco-col">
-            <div class="eco-col-head">THE SHELL <span>06</span></div>
-            <a class="eco-item" href="tour.html"><span class="eco-num">01</span><div><strong>Floating Top Bar</strong><small>System metrics, workspaces, hover Wi-Fi &amp; Bluetooth popups</small></div></a>
-            <a class="eco-item" href="#modules"><span class="eco-num">02</span><div><strong>Dynamic Island &amp; Lyrics</strong><small>Hover clock drop-down with lrclib.net + SponsorBlock sync</small></div></a>
-            <a class="eco-item" href="#modules"><span class="eco-num">03</span><div><strong>Unified Launcher</strong><small>Apps, image-preview clipboard &amp; live theme switcher</small></div></a>
-            <a class="eco-item" href="#workspace"><span class="eco-num">04</span><div><strong>Workspace Overview</strong><small>Fullscreen grid + 3-finger vertical touchpad swipe</small></div></a>
-            <a class="eco-item" href="#modules"><span class="eco-num">05</span><div><strong>Minimal Opacity Pill</strong><small>Bottom-anchored scrubber &amp; scroll-anywhere window alpha</small></div></a>
-            <a class="eco-item" href="tour.html"><span class="eco-num">06</span><div><strong>Lock Screen &amp; Hypridle</strong><small>Blurred wallpaper, weather, media controls &amp; auto-dim</small></div></a>
-          </div>
-
-          <div class="eco-col">
-            <div class="eco-col-head">ITS TOOLS <span>06</span></div>
-            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">01</span><div><strong>Screenshot Suite</strong><small>Region capture, annotate, floating PinBoard &amp; GIF recorder</small></div></a>
-            <a class="eco-item" href="#workspace"><span class="eco-num">02</span><div><strong>HyprQuickPaper</strong><small>3D strip carousel for 55 PNGs &amp; 19 live VAAPI MP4s</small></div></a>
-            <a class="eco-item" href="#workspace"><span class="eco-num">03</span><div><strong>Settings Center</strong><small>Blur, gaps, interactive keybind recorder &amp; power profiles</small></div></a>
-            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">04</span><div><strong>Smart Brightness &amp; Night Light</strong><small>brightnessctl + external DDC/CI + hyprsunset CTM</small></div></a>
-            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">05</span><div><strong>Dwindle &amp; Scrolling Layout</strong><small>One-key Niri-style column layout toggle (SUPER+SHIFT+L)</small></div></a>
-            <a class="eco-item" href="docs.html#keybinds"><span class="eco-num">06</span><div><strong>Pure Game Passthrough</strong><small>SUPER+F1 pauses fcitx5, cava, mpvpaper, cursors &amp; binds</small></div></a>
-          </div>
-
-          <div class="eco-col">
-            <div class="eco-col-head">ITS LOOK <span>06</span></div>
-            <a class="eco-item" href="#palette"><span class="eco-num">01</span><div><strong>Matugen + 27 Presets</strong><small>Recolours shell, GTK, kitty, rofi, btop, cava &amp; folder icons</small></div></a>
-            <a class="eco-item" href="#palette"><span class="eco-num">02</span><div><strong>Lilzieus-Obsidian Cursor</strong><small>Vector Hyprcursor crossfading smoothly to active palette</small></div></a>
-            <a class="eco-item" href="docs.html#install"><span class="eco-num">03</span><div><strong>Dynamic Cursors Plugin</strong><small>Rotates on movement &amp; scales up smoothly on shake</small></div></a>
-            <a class="eco-item" href="tour.html"><span class="eco-num">04</span><div><strong>Top / Bottom AudioWave</strong><small>Stereo cava spectrum with 0% idle CPU &amp; bar-fade mask</small></div></a>
-            <a class="eco-item" href="docs.html#install"><span class="eco-num">05</span><div><strong>Isolated GTK &amp; dconf Session</strong><small>Separate XDG_CONFIG_HOME &amp; DCONF_PROFILE away from GNOME</small></div></a>
-            <a class="eco-item" href="#modules"><span class="eco-num">06</span><div><strong>Kitty · Zsh · Starship</strong><small>Neovide cursor trail, eza, fastfetch preview &amp; pastel tools</small></div></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 // Interactive Core Modules Console -->
-    <section class="band" id="modules">
-      <div class="wrap">
-        <div class="sec-header" data-rise>
-          <div class="sec-index">02 <span>// CORE MODULES</span></div>
-          <div class="sec-title">
-            <h2>Drawn by the shell, synced to your wallpaper.</h2>
-            <p>Select a module on the left to inspect its live frame — including the redesigned minimal bottom-pill Opacity Switcher.</p>
-          </div>
-        </div>
-
-        <div class="console-grid" data-rise>
-          <div class="console-tabs" role="tablist" aria-label="Desktop modules">
-            <button class="console-tab" type="button" role="tab" aria-selected="true">
-              <div class="tab-kicker"><span>01</span><span>SUPER + N</span></div>
-              <strong>Dynamic Island &amp; Live Lyrics</strong>
-              <p>Hover the top bar clock for calendar, quick toggles, grouped notifications, and live lrclib.net synced lyrics with SponsorBlock MV intro offset.</p>
-            </button>
-            <button class="console-tab" type="button" role="tab" aria-selected="false">
-              <div class="tab-kicker"><span>02</span><span>SUPER + A / V</span></div>
-              <strong>Launcher, Clipboard &amp; 27 Themes</strong>
-              <p>Launch apps, focus open windows across workspaces, browse image clipboard history, and flip presets or Matugen auto-colours live.</p>
-            </button>
-            <button class="console-tab" type="button" role="tab" aria-selected="false">
-              <div class="tab-kicker"><span>03</span><span>SUPER + T / R</span></div>
-              <strong>Terminal Stack &amp; Scratchpads</strong>
-              <p>Native Wayland kitty with Neovide cursor trail, zsh + Obsidian starship, fastfetch wallpaper preview, and pastel btop / cava / cmatrix.</p>
-            </button>
-            <button class="console-tab" type="button" role="tab" aria-selected="false">
-              <div class="tab-kicker"><span>04</span><span>SUPER + O</span></div>
-              <strong>Minimal Opacity Pill</strong>
-              <p>Compact bottom-anchored capsule scrubber that never blocks your window. Scroll anywhere on screen (±5%, Shift ±1%) or tap 5 quick presets.</p>
-            </button>
-          </div>
-
-          <div class="console-stage">
-            <div class="stage-toolbar">
-              <div class="stage-meta">
-                <span id="console-label">01 / DYNAMIC ISLAND &amp; LYRICS</span>
-              </div>
-              <div class="stage-subtabs" id="console-subtabs"></div>
-            </div>
-            <div class="stage-viewport" id="console-viewport" data-open-lb="2">
-              <img id="console-img" src="assets/screenshots/05-sidepanel.webp" alt="Selected module screenshot" loading="lazy" />
-            </div>
-            <div class="stage-foot">
-              <div class="tag-row" id="console-tags"></div>
-              <span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-3)">CLICK FRAME TO ZOOM ↗</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 // Workspace Plates -->
-    <section class="band" id="workspace">
-      <div class="wrap">
-        <div class="sec-header" data-rise>
-          <div class="sec-index">03 <span>// WORKSPACE</span></div>
-          <div class="sec-title">
-            <h2>Visual control over every pixel and shortcut.</h2>
-          </div>
-        </div>
-
-        <div class="plates-grid" data-rise>
-          <figure class="plate" data-open-lb="7">
-            <div class="plate-head"><strong>HyprQuickPaper (55 PNG + 19 Live MP4)</strong><span>SUPER + W</span></div>
-            <div class="plate-img"><img src="assets/screenshots/08-wallpapers.webp" alt="HyprQuickPaper wallpaper carousel" loading="lazy" /></div>
-          </figure>
-          <figure class="plate" data-open-lb="5">
-            <div class="plate-head"><strong>Settings — Appearance, Blur &amp; Game Mode</strong><span>SUPER + S</span></div>
-            <div class="plate-img"><img src="assets/screenshots/06-settings.webp" alt="Quickshell Settings Appearance and Game Mode" loading="lazy" /></div>
-          </figure>
-          <figure class="plate" data-open-lb="6">
-            <div class="plate-head"><strong>Interactive Keybinds Recorder</strong><span>SETTINGS → KEYBINDS</span></div>
-            <div class="plate-img"><img src="assets/screenshots/07-settings-keybinds.webp" alt="Interactive Keybinds Editor" loading="lazy" /></div>
-          </figure>
-          <figure class="plate" data-open-lb="9">
-            <div class="plate-head"><strong>Workspace Overview &amp; 3-Finger Swipe</strong><span>SUPER + G</span></div>
-            <div class="plate-img"><img src="assets/screenshots/10-overview.webp" alt="Fullscreen Workspace Overview" loading="lazy" /></div>
-          </figure>
-          <figure class="plate" data-open-lb="11">
-            <div class="plate-head"><strong>Slide-Down Scratchpads (kitty &amp; Text Editor)</strong><span>SUPER + R / E</span></div>
-            <div class="plate-img"><img src="assets/screenshots/12-scratchpads.webp" alt="Floating kitty and GNOME Text Editor scratchpads" loading="lazy" /></div>
-          </figure>
-          <figure class="plate" data-open-lb="12">
-            <div class="plate-head"><strong>Bottom Notch Dock &amp; Stereo AudioWave</strong><span>AUTO-HIDE · CAVA</span></div>
-            <div class="plate-img"><img src="assets/screenshots/13-dock.webp" alt="Bottom notch Dock with stereo AudioWave visualizer" loading="lazy" /></div>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 // Palette Engine -->
-    <section class="band" id="palette">
-      <div class="wrap">
-        <div class="sec-header" data-rise>
-          <div class="sec-index">04 <span>// PALETTE ENGINE</span></div>
-          <div class="sec-title">
-            <h2>Wear any palette.</h2>
-            <p><code>theme.py</code> builds a full semantic palette from your wallpaper via Matugen — or wears any of 27 fixed presets in dark or light — and propagates it to Quickshell, GTK3/4, Kitty, Rofi, Btop, Cava, folder icons, and your vector cursor. Pick one below and this page wears it live. Click any swatch to copy.</p>
-          </div>
-        </div>
-
-        <div class="palette-instrument" data-rise>
-          <div class="pal-left">
-            <div class="pal-mode-bar">
-              <span>SELECT PRESET (6 OF 27)</span>
-              <div class="stage-subtabs">
-                <button type="button" data-set-theme="dark" aria-pressed="true">DARK</button>
-                <button type="button" data-set-theme="light" aria-pressed="false">LIGHT</button>
-              </div>
-            </div>
-            <div class="pal-list" id="palette-cards"></div>
-          </div>
-
-          <div class="pal-right">
-            <div class="pal-mode-bar">
-              <span>LIVE SEMANTIC TOKENS</span>
-              <span>CLICK TO COPY HEX</span>
-            </div>
-            <div class="swatch-grid" id="role-swatches"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 // Keybinds & Deploy -->
-    <section class="band" id="install">
-      <div class="wrap">
-        <div class="sec-header" data-rise>
-          <div class="sec-index">05 <span>// DEPLOY</span></div>
-          <div class="sec-title">
-            <h2>Three commands on Ubuntu 26.04 x86_64.</h2>
-          </div>
-        </div>
-
-        <div class="deploy-grid" data-rise>
-          <div class="deploy-col">
-            <div>
-              <h3>Essential keybinds</h3>
-              <p>Fast defaults in <code>keybinds.lua</code>, fully rebindable in Settings.</p>
-              <div class="kb-compact">
-                <div class="kb-compact-row"><span>Terminal / Scratchpad</span><kbd>SUPER + T / R</kbd></div>
-                <div class="kb-compact-row"><span>Launcher (Apps · Clip · Theme)</span><kbd>SUPER + A</kbd></div>
-                <div class="kb-compact-row"><span>Dynamic Island &amp; Lyrics</span><kbd>SUPER + N</kbd></div>
-                <div class="kb-compact-row"><span>Minimal Opacity Pill</span><kbd>SUPER + O</kbd></div>
-                <div class="kb-compact-row"><span>Wallpaper &amp; Live MP4 Picker</span><kbd>SUPER + W</kbd></div>
-                <div class="kb-compact-row"><span>Screenshot / Record / GIF</span><kbd>SUPER + SHIFT + S</kbd></div>
-                <div class="kb-compact-row"><span>Vietnamese input &amp; Game mode</span><kbd>ALT + Z / SUPER + F1</kbd></div>
-              </div>
-            </div>
-            <div class="inline-links">
-              <a href="docs.html#keybinds">ALL 33 KEYBINDS &amp; GESTURES →</a>
-            </div>
-          </div>
-
-          <div class="deploy-col">
-            <div>
-              <h3>Install &amp; boot into Hyprland</h3>
-              <p>Installs verified prebuilt Hyprland 0.57.2, Quickshell, fonts, optional extended wallpaper pack, and registers a separate GDM session without modifying GNOME.</p>
-              <div class="term-box">
-                <div class="term-head">
-                  <span>kitty — zsh</span>
-                  <button class="copy-btn" type="button" data-copy="git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git&#10;cd hyprland-lilzieus&#10;./install.sh">COPY</button>
-                </div>
-                <div class="term-body">
-                  <div class="term-line"><span class="term-prompt">$</span>git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git</div>
-                  <div class="term-line"><span class="term-prompt">$</span>cd hyprland-lilzieus</div>
-                  <div class="term-line"><span class="term-prompt">$</span>./install.sh</div>
-                </div>
-              </div>
-              <p style="font-size:0.86rem;margin-bottom:16px">Log out → click the bottom-right gear icon on GDM → choose <strong>Hyprland lilzieus (0.57.2)</strong>.</p>
-            </div>
-            <div class="inline-links">
-              <a href="docs.html#install">INSTALL &amp; UNINSTALL DOCS →</a>
-              <a href="tour.html">OPEN TOUR →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Minimal Architectural Footer -->
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span>HYPRLAND LILZIEUS 0.57.2 // UBUNTU 26.04 X86_64</span>
-      <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="index.html">Overview</a>
-        <a href="tour.html">Tour</a>
-        <a href="docs.html">Keybinds &amp; Docs</a>
-        <a href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/lilzieusrye/hyprland-lilzieus/releases" target="_blank" rel="noopener">Releases</a>
-      </nav>
-      <span>BUILT ON QUICKSHELL</span>
-    </div>
-  </footer>
-
-  <!-- Lightbox Viewer -->
-  <dialog class="viewer" id="lightbox" aria-label="Screenshot viewer">
-    <div class="viewer-top">
-      <div class="viewer-caption">
-        <strong id="lb-title">Desktop</strong>
-        <span id="lb-count">01 / 13</span>
-      </div>
-      <div class="viewer-actions">
-        <button class="viewer-btn" id="lb-prev" type="button">← PREV</button>
-        <button class="viewer-btn" id="lb-next" type="button">NEXT →</button>
-        <button class="viewer-btn" id="lb-close" type="button">ESC</button>
+<aside class="drawer drawer-left" id="drawer-editor" aria-label="look.lua live editor" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="drawer-dot"></span>
+    <strong>look.lua</strong>
+    <span class="drawer-path">~/.config/hypr</span>
+    <button type="button" class="drawer-reset" id="look-reset">Reset</button>
+    <button class="ib drawer-close" data-close="editor" aria-label="Close look.lua editor"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="code"><div>
+    <pre class="lua-code" id="lua-code" aria-hidden="true"></pre>
+    <textarea id="lua-text" class="lua-code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="look.lua, edit to change the desktop"></textarea>
+  </div></div>
+  <div class="lua-controls">
+    <label class="lua-row">
+      <span>Rounding <b data-look-val="radius">20px</b></span>
+      <input type="range" data-look="radius" min="0" max="28" value="20">
+    </label>
+    <label class="lua-row">
+      <span>Window opacity <b data-look-val="alpha">94%</b></span>
+      <input type="range" data-look="alpha" min="72" max="100" value="94">
+    </label>
+    <label class="lua-row">
+      <span>Gap between windows <b data-look-val="gapsIn">5px</b></span>
+      <input type="range" data-look="gapsIn" min="0" max="20" value="5">
+    </label>
+    <div class="lua-row lua-seg-row">
+      <span>AudioWave</span>
+      <div class="seg" role="group" aria-label="AudioWave position">
+        <button type="button" data-wavepos="top" aria-pressed="true">Top</button>
+        <button type="button" data-wavepos="bottom" aria-pressed="false">Dock</button>
+        <button type="button" data-wavepos="off" aria-pressed="false">Off</button>
       </div>
     </div>
-    <div class="viewer-stage">
-      <img id="lb-img" src="assets/screenshots/01-desktop.webp" alt="Screenshot preview" />
-    </div>
-    <div class="viewer-thumbs" id="lb-thumbs"></div>
-  </dialog>
+  </div>
+</aside>
 
-  <script src="app.js"></script>
+<main class="spaces" id="spaces">
+  <section class="space ws-desktop" id="desktop" data-n="1" aria-labelledby="h-desktop">
+    <div class="win" data-card="Welcome"><div class="body scrolls term">
+      <h1 id="h-desktop">Hyprland for Ubuntu&nbsp;26.04, already set up.</h1>
+      <p>One script installs the compositor, a top bar, launcher, scratchpads, lock screen and 27 themes beside GNOME. Your GNOME session stays as it was, and a second script takes it all out again.</p>
+      <pre class="cmd" tabindex="0" aria-label="Install commands"><code><i>❯</i> git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git
+<i>❯</i> cd hyprland-lilzieus &amp;&amp; ./install.sh</code></pre>
+      <div class="row">
+        <button class="btn" id="copy">Copy the install commands</button>
+        <a class="link" href="#install">Install options</a>
+      </div>
+      <div class="thumbs" role="group" aria-label="Wallpaper" id="thumbs"></div>
+      <p class="desk-hint mouse">Try it from here: <kbd>T</kbd> terminal <kbd>D</kbd> files <kbd>B</kbd> browser <kbd>S</kbd> settings <kbd>Q</kbd> close</p>
+    </div></div>
+  </section>
+
+  <section class="space ws-island" id="island" data-n="2" aria-labelledby="h-island">
+    <div class="win" data-card="Dynamic Island"><div class="body scrolls">
+      <h2 id="h-island">The clock opens your calendar, alerts and lyrics.</h2>
+      <p><span class="mouse">Click or hover the clock and the panel drops from the bar. </span>Lyrics come from lrclib.net and stay in time with the player, even when a video starts with an intro.</p>
+    </div></div>
+    <div class="win tries" data-card="Try it here"><div class="body scrolls">
+      <h3>Try it here</h3>
+      <ul>
+        <li><b>Pick a track</b> to play Spotify previews and drive the wave</li>
+        <li><b>Game mode</b> drops motion, shadows and rounding</li>
+        <li><b>Night light</b> warms the whole screen</li>
+      </ul>
+      <p class="real">On your desktop: <kbd>SUPER</kbd> <kbd>N</kbd></p>
+    </div></div>
+  </section>
+
+  <section class="space ws-themes" id="themes" data-n="3" aria-labelledby="h-themes">
+    <div class="win" data-card="Themes"><div class="body scrolls">
+      <h2 id="h-themes">One launcher for apps, clipboard and 27 themes.</h2>
+      <p>Matugen reads your wallpaper and recolours the bar, window borders, kitty, GTK apps, btop and the cursor. Pick a preset to use its colours instead, or type math like <code>1920/2</code>.</p>
+      <p class="real">On your desktop: <kbd>SUPER</kbd> <kbd>A</kbd></p>
+    </div></div>
+  </section>
+
+  <section class="space ws-tiling" id="tiling" data-n="4" aria-labelledby="h-tiling">
+    <div class="win" data-card="Tiling"><div class="body scrolls">
+      <h2 id="h-tiling">Windows find their own place.</h2>
+      <p><span class="touch">On a desktop, a new window splits the one you are on. On this screen you see one app at a time.</span><span class="mouse">A new window splits the one you are on. Drag a window by the dots in its corner to move it, or pull the gap between two to resize them.</span></p>
+      <div class="row">
+        <button class="btn" data-open="kitty">Open a terminal</button>
+        <button class="link" data-act="overview">See every workspace</button>
+      </div>
+      <p class="real">On your desktop: <kbd>SUPER</kbd> + drag</p>
+    </div></div>
+  </section>
+
+  <section class="space ws-install" id="install" data-n="5" aria-labelledby="h-install">
+    <div class="win builder" data-card="Install"><div class="body scrolls">
+      <h2 id="h-install">Choose what gets installed.</h2>
+      <p>For Ubuntu 26.04 on x86_64. The config you have now is backed up first.</p>
+      <fieldset id="flags">
+        <legend>Install options</legend>
+        <label><input type="checkbox" value="--dry-run"><span><b>Preview only</b> Lists every change and touches nothing</span></label>
+        <label><input type="checkbox" value="--keep-shell"><span><b>Keep my terminal setup</b> .zshrc, kitty, starship, btop, cava, fastfetch</span></label>
+        <label><input type="checkbox" value="--no-vietnamese"><span><b>No Vietnamese typing</b> Leaves out fcitx5</span></label>
+        <label><input type="checkbox" value="--skip-wallpapers"><span><b>One wallpaper only</b> Skips the pack of 74, about 250 MB</span></label>
+      </fieldset>
+      <pre class="cmd" tabindex="0" aria-label="Your install commands"><code><i>❯</i> git clone --depth 1 https://github.com/lilzieusrye/hyprland-lilzieus.git
+<i>❯</i> cd hyprland-lilzieus &amp;&amp; <output id="command">./install.sh</output></code></pre>
+      <button class="btn" id="copy-built">Copy these commands</button>
+    </div></div>
+    <div class="win" data-card="Log in"><div class="body scrolls">
+      <h3>Then log in to it</h3>
+      <ol class="steps">
+        <li>Log out of GNOME</li>
+        <li>Click the gear in the bottom right of the login screen</li>
+        <li>Choose <b>Hyprland lilzieus (0.57.2)</b></li>
+      </ol>
+    </div></div>
+    <div class="win" data-card="Uninstall"><div class="body scrolls">
+      <h3>Take it out again</h3>
+      <p><code>./uninstall.sh</code> puts back the config and binaries you had before. APT packages stay.</p>
+      <div class="row">
+        <button class="link" data-open="browser">Read the docs</button>
+        <a class="link" href="https://github.com/lilzieusrye/hyprland-lilzieus" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="space ws-free" id="free" data-n="6" aria-label="Workspace 6"></section>
+</main>
+
+<section class="ov" id="ov" aria-label="Overview" aria-hidden="true">
+  <p><b>Workspaces</b> <span id="ov-count"></span><span class="ov-hint mouse">Click to jump. Drag a window to another workspace. Middle-click closes it.</span></p>
+</section>
+
+<section class="launcher" id="launcher" aria-label="Launcher">
+  <div class="l-tabs">
+    <button data-mode="apps">Apps</button>
+    <button data-mode="clip">Clip</button>
+    <button data-mode="theme">Theme</button>
+    <span id="l-count"></span>
+  </div>
+  <label class="l-search"><b id="l-tag">/</b><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="results" aria-label="Search" autocomplete="off" spellcheck="false"></label>
+  <ul id="results" role="listbox" aria-label="Results"></ul>
+  <p class="l-hint">[Enter] select &nbsp; [↑ ↓] move &nbsp; [Esc] close</p>
+</section>
+
+<nav class="dock" id="dock" aria-label="Desktop dock">
+  <button class="dock-btn" data-act="launcher" data-tip="Launcher" data-kbd="A" aria-label="Launcher (A)">
+    <svg><use href="#i-apps"/></svg><span class="dock-lbl">Launcher</span>
+  </button>
+  <button class="dock-btn" data-open="kitty" data-tip="Terminal" data-kbd="T" aria-label="New terminal (T)">
+    <svg><use href="#i-term"/></svg><span class="dock-lbl">Terminal</span>
+  </button>
+  <button class="dock-btn" data-open="files" data-tip="Files" data-kbd="D" aria-label="Files (D)">
+    <svg><use href="#i-folder"/></svg><span class="dock-lbl">Files</span>
+  </button>
+  <button class="dock-btn dock-desk" data-open="browser" data-tip="Browser" data-kbd="B" aria-label="Browser (B)">
+    <svg><use href="#i-globe"/></svg><span class="dock-lbl">Browser</span>
+  </button>
+  <button class="dock-btn dock-desk" data-open="settings" data-tip="Settings" data-kbd="S" aria-label="Settings (S)">
+    <svg><use href="#i-gear"/></svg><span class="dock-lbl">Settings</span>
+  </button>
+  <span class="dock-sep dock-desk" aria-hidden="true"></span>
+  <button class="dock-btn dock-desk" data-act="editor" data-tip="look.lua" data-kbd="E" aria-label="look.lua editor (E)">
+    <svg><use href="#i-code"/></svg><span class="dock-lbl">look.lua</span>
+  </button>
+  <button class="dock-btn" data-act="overview" data-tip="Overview" data-kbd="G" aria-label="Overview (G)">
+    <svg><use href="#i-grid"/></svg><span class="dock-lbl">Overview</span>
+  </button>
+  <button class="dock-btn dock-desk" data-act="wall" data-tip="Wallpaper" data-kbd="W" aria-label="Next wallpaper (W)">
+    <svg><use href="#i-image"/></svg><span class="dock-lbl">Wall</span>
+  </button>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button class="dock-btn dock-nav" id="go" data-act="step" data-tip="Next workspace" data-kbd="→" aria-label="Next workspace">
+    <svg><use href="#i-right"/></svg><span class="dock-lbl" id="go-lbl">Next</span>
+  </button>
+</nav>
+
+<section class="lock" id="lock" aria-label="Lock screen" aria-hidden="true">
+  <div class="lock-bg" id="lock-bg" aria-hidden="true"></div>
+  <div class="lock-inner">
+    <time class="lock-time" id="lock-time">00:00</time>
+    <p class="lock-date" id="lock-date"></p>
+    <p class="lock-user">lilzieus</p>
+    <form class="lock-form" id="lock-form">
+      <input id="lock-pass" type="password" autocomplete="off" placeholder="Press Enter to unlock…" aria-label="Unlock lock screen preview">
+      <button type="submit" class="lock-go" aria-label="Unlock"><svg><use href="#i-right"/></svg></button>
+    </form>
+    <div class="lock-media">
+      <span id="lock-track">get away (Ultra Slowed) · dxxm, Raingen</span>
+      <button type="button" class="ib" id="lock-prev" aria-label="Previous track"><svg><use href="#i-prev"/></svg></button>
+      <button type="button" class="ib" id="lock-play" aria-label="Play get away (Ultra Slowed)"><svg><use href="#i-play"/></svg></button>
+      <button type="button" class="ib" id="lock-next" aria-label="Next track"><svg><use href="#i-next"/></svg></button>
+    </div>
+    <p class="lock-hint">Preview · Enter or click Unlock · Esc returns to desktop</p>
+  </div>
+</section>
+
+<div class="ctx" id="ctx" role="menu" aria-label="Desktop menu" hidden>
+  <button role="menuitem" data-ctx="launcher"><svg><use href="#i-apps"/></svg><span>Launcher</span><kbd>A</kbd></button>
+  <button role="menuitem" data-ctx="kitty"><svg><use href="#i-term"/></svg><span>Terminal</span><kbd>T</kbd></button>
+  <button role="menuitem" data-ctx="files"><svg><use href="#i-folder"/></svg><span>Files</span><kbd>D</kbd></button>
+  <button role="menuitem" data-ctx="settings"><svg><use href="#i-gear"/></svg><span>Settings</span><kbd>S</kbd></button>
+  <button role="menuitem" data-ctx="editor"><svg><use href="#i-code"/></svg><span>Edit look.lua</span><kbd>E</kbd></button>
+  <button role="menuitem" data-ctx="island"><svg><use href="#i-clock"/></svg><span>Dynamic Island</span><kbd>N</kbd></button>
+  <button role="menuitem" data-ctx="overview"><svg><use href="#i-grid"/></svg><span>Workspace Overview</span><kbd>G</kbd></button>
+  <hr>
+  <button role="menuitem" data-ctx="wall"><svg><use href="#i-image"/></svg><span>Next wallpaper</span><kbd>W</kbd></button>
+  <button role="menuitem" data-ctx="themes"><svg><use href="#i-theme"/></svg><span>Switch theme</span></button>
+  <button role="menuitem" data-ctx="mode"><svg><use href="#i-half"/></svg><span>Toggle Dark / Light</span><kbd>.</kbd></button>
+  <button role="menuitem" data-ctx="opacity"><svg><use href="#i-window"/></svg><span>Toggle opacity</span><kbd>O</kbd></button>
+  <hr>
+  <button role="menuitem" data-ctx="lock"><svg><use href="#i-lock"/></svg><span>Lock screen</span><kbd>L</kbd></button>
+  <button role="menuitem" data-ctx="power"><svg><use href="#i-power"/></svg><span>Power</span><kbd>`</kbd></button>
+</div>
+
+<div class="osd" id="osd" role="status" aria-live="polite">
+  <span id="osd-text"></span>
+  <span class="osd-bar" id="osd-bar" hidden><i id="osd-fill"></i></span>
+</div>
+<div class="cfg-error" id="cfg-error" role="alert" hidden></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<section class="power" id="power" aria-label="Power menu" aria-hidden="true">
+  <button data-power="shutdown"><svg><use href="#i-power"/></svg><span>Shut down</span></button>
+  <button data-power="reboot"><svg><use href="#i-restart"/></svg><span>Reboot</span></button>
+  <button data-power="suspend"><svg><use href="#i-moon"/></svg><span>Suspend</span></button>
+  <button data-power="logout"><svg><use href="#i-out"/></svg><span>Log out</span></button>
+</section>
+<div class="off" id="off" role="status"></div>
+<div class="night" aria-hidden="true"></div>
 </body>
 </html>
